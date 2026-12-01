@@ -246,6 +246,13 @@
       "when": 1794963801328,
       "tag": "0034_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796097659721,
+      "tag": "0035_db_pressure_notifications_index_traffic_rls",
+      "breakpoints": true
     }
   ]
 }
