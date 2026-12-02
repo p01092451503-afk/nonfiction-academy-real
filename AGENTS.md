@@ -33,4 +33,3 @@
 - Training materials use private service-transported storage and owner-bound expiring tickets; every transport request revalidates current education/attendance scope and validates file bytes before publication. Why: public signed storage URLs survive permission revocation and extension-only checks admit mismatched files.
 - Owned online time projections read existing learning sessions with the existing session cap and rounding; attendance projections intersect current registry/profile scope. Why: integrated reads must neither omit actual time nor retain transferred employees' prior branch records.
 - Live admin KPI uses `kpi_is_ops_admin()` + `kpi_ops_tenant()`; My Growth KPI keeps reviewer scope. Why: approved live.
-- Edge function AI calls use `npm:@lovable.dev/ai-gateway` streaming with low reasoning effort and no abort timer (types in `supabase/functions/_shared/ai-gateway/`). Why: timer-aborted reasoning calls returned 500 and never saved the translation.

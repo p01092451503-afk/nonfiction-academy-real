@@ -1,0 +1,1 @@
+- Edge function AI calls use `npm:@lovable.dev/ai-gateway` streaming with low reasoning effort and no abort timer (types in `supabase/functions/_shared/ai-gateway/`). Why: timer-aborted reasoning calls returned 500 and never saved the translation.
