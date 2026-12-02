@@ -147,7 +147,15 @@ const invokeQuestionTranslation = async (questionId: string, targetLang: Assessm
     QUESTION_TRANSLATION_TIMEOUT_MS,
     "Translation request timed out. Please try again.",
   );
-  if (error) throw error;
+  if (error) {
+    // "non-2xx" 한 줄만 남지 않도록 함수가 돌려준 실제 상태·사유를 오류에 담는다.
+    const response = (error as any)?.context;
+    if (response && typeof response.text === "function") {
+      const body = await response.text().catch(() => "");
+      throw new Error(`translate-question-now [${response.status ?? "?"}]: ${body.slice(0, 300) || error.message}`);
+    }
+    throw error;
+  }
   if ((data as any)?.error) throw new Error((data as any).error);
   return data;
 };

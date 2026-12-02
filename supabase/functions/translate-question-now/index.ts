@@ -4,12 +4,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
 import { z } from "npm:zod@3.24.2";
-import { generateText } from "npm:ai";
-import {
-  createLovableAiGatewayProvider,
-  getLovableAiGatewayResponseHeaders,
-  getLovableAiGatewayRunId,
-} from "../_shared/ai-gateway.ts";
+import { streamChatCompletion } from "npm:@lovable.dev/ai-gateway@0.1.21";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+
+const RUN_ID_HEADER = "X-Lovable-AIG-Run-ID";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,8 +33,6 @@ const TERM_TRANSLATION_HINT: Record<string, string> = {
   en: "Translate Korean text into English while preserving official framework acronyms such as IDENTIFY or S.T.Y.L.E.",
 };
 
-const AI_TIMEOUT_MS = 12_000;
-
 const hasHangul = (value: unknown): boolean => /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(JSON.stringify(value ?? ""));
 
 const isCompleteDisplayTranslation = (translation: any, source: any): boolean => {
@@ -48,9 +44,9 @@ const isCompleteDisplayTranslation = (translation: any, source: any): boolean =>
     !hasHangul(translation.options);
 };
 
-async function translateBatch(texts: string[], targetLang: string, apiKey: string, request: Request): Promise<{ texts: string[]; headers: Headers }> {
+async function translateBatch(texts: string[], targetLang: string, request: Request): Promise<{ texts: string[]; runId?: string }> {
   const items = texts.map((t, i) => ({ i, t: (t ?? "").toString() })).filter((x) => x.t.trim());
-  if (items.length === 0) return { texts: texts.map(() => ""), headers: new Headers() };
+  if (items.length === 0) return { texts: texts.map(() => "") };
   const keyed = Object.fromEntries(items.map((x) => [String(x.i), x.t]));
   const prompt = `Translate each input text to ${LANG_LABEL[targetLang]}.
 Return ONLY a JSON object whose keys exactly match the input keys and whose values are translated strings.
@@ -61,35 +57,30 @@ For assessment choices, keep each option aligned with the same input key and do 
 ${TERM_TRANSLATION_HINT[targetLang] || ""}
 
 ${JSON.stringify(keyed)}`;
-  const gateway = createLovableAiGatewayProvider(apiKey, getLovableAiGatewayRunId(request));
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  let result;
-  try {
-    result = await generateText({
-      model: gateway("google/gemini-3.6-flash"),
-      system: `You are a professional LMS assessment translator into ${LANG_LABEL[targetLang]}. Be accurate and natural. Translate Korean, English, and mixed-language input. Do not output Korean unless it is an official brand/product name.`,
-      prompt,
-      temperature: 0.2,
-      abortSignal: controller.signal,
-      maxRetries: 1,
-    });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw new Error("AI translation timed out");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
+  // 추론을 최소화해 2~3초 안에 끝나게 하고, 중간에 끊지 않고 끝까지 받아 저장한다.
+  // (이전에는 12초 타이머로 끊겨 번역이 저장되지 못하고 500 오류가 났다.)
+  const stream = await streamChatCompletion({
+    model: "google/gemini-3.8-flash",
+    messages: [
+      { role: "system", content: `You are a professional LMS assessment translator into ${LANG_LABEL[targetLang]}. Be accurate and natural. Translate Korean, English, and mixed-language input. Do not output Korean unless it is an official brand/product name.` },
+      { role: "user", content: prompt },
+    ],
+    temperature: 0.2,
+    reasoning_effort: "minimal",
+    response_format: { type: "json_object" },
+  }, { runId: request.headers.get(RUN_ID_HEADER)?.trim() || undefined });
+  let raw = "";
+  for await (const event of stream) {
+    if ("choices" in event) raw += event.choices?.[0]?.delta?.content ?? "";
   }
-  const content = result.text.trim().replace(/^```json?\n?/, "").replace(/\n?```$/, "").trim();
+  const content = raw.trim().replace(/^```json?\n?/, "").replace(/\n?```$/, "").trim();
   const parsed = JSON.parse(content);
   const out = texts.map((t) => t ?? "");
   items.forEach((x) => {
     const v = parsed[String(x.i)];
     if (typeof v === "string" && v.trim()) out[x.i] = v;
   });
-  return { texts: out, headers: getLovableAiGatewayResponseHeaders(result.response.headers) };
+  return { texts: out, runId: stream.runId };
 }
 
 serve(async (req) => {
@@ -115,8 +106,6 @@ serve(async (req) => {
       });
     }
     const { question_id, target_lang } = parsedRequest.data;
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
     const backendUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -186,7 +175,7 @@ serve(async (req) => {
     inputs.push(orig.hint || "");
     inputs.push(orig.explanation || "");
 
-    const translated = await translateBatch(inputs, target_lang, apiKey, req);
+    const translated = await translateBatch(inputs, target_lang, req);
     const out = translated.texts;
     const tQ = (out[0] || "").trim();
     const tOpts = out.slice(optStart, optEnd).map((s) => (s || "").trim());
@@ -208,7 +197,11 @@ serve(async (req) => {
     if (ue) throw new Error(`upsert failed: ${ue.message}`);
 
     return new Response(JSON.stringify({ ok: true, translation: payload }), {
-      headers: getLovableAiGatewayResponseHeaders(translated.headers, { ...corsHeaders, "Content-Type": "application/json" }),
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        ...(translated.runId ? { [RUN_ID_HEADER]: translated.runId, "Access-Control-Expose-Headers": RUN_ID_HEADER } : {}),
+      },
     });
   } catch (e) {
     console.error("translate-question-now error:", e);
