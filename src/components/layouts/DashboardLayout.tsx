@@ -310,6 +310,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: "myPage", label: t("nav.myPage"), href: "/mypage", icon: UserCircle, protected: true },
   ];
   const trainerNav: NavItem[] = [
+    { key: 'growthStats', label: growthText("성장 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
     { key: 'growthTraining', label: '본사 집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
     { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
     { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
@@ -318,7 +319,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthInstructors', label: '트레이너 목록', href: '/trainer/my-growth/instructors', icon: UserCog, protected: true },
     { key: 'growthMaterials', label: '교육자료 관리', href: '/trainer/my-growth/materials', icon: FileText, protected: true },
     { key: 'growthReport', label: '교육·코칭 시간 보고서', href: '/trainer/my-growth/reports', icon: BarChart3, protected: true },
-    { key: 'growthStats', label: growthText("성장 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
     { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
     { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/trainer/my-growth/review-access', icon: ShieldCheck, protected: true },
   ];
@@ -335,6 +335,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
     place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
     place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
+    // 성장 통계는 묶음 맨 위, 본사 집합 교육 위에 둔다.
+    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("성장 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
     ...(canOpenGrowthWork(caps, 'can_educate') ? [
       place("교육·코칭 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
       place("교육·코칭 운영", { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
@@ -344,7 +346,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       place("교육·코칭 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
     ] : []),
     place("교육·코칭 운영", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
-    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("성장 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
     place("교육·코칭 운영", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
     place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
     place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),
