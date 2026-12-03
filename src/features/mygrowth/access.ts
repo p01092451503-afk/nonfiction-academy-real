@@ -32,8 +32,15 @@ export function usesAdminShell(roles: readonly string[] | null | undefined, serv
  * 로그인 직후 검수 계정이 처음 보는 화면. 관리자 권한도 가진 트레이너는 마이그로스가 합쳐진 기존 관리자 화면에서 시작한다.
  * 이동할 주소만 정하며, 각 화면의 접근은 기존 관리자 권한과 서버 범위가 따로 지킨다.
  */
-export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean } | undefined): string {
+export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean; manager?: boolean } | undefined): string {
   if (caps?.trainer === true) return usesAdminShell(roles, true) ? '/admin' : '/trainer/my-growth/workspace/training';
   if (caps?.administrator === true) return '/admin/my-growth/status';
+  if (caps?.manager === true) return '/my-growth/workspace/staff';
   return existingHome(roles ?? []) === '/admin' ? '/admin' : '/my-growth';
+}
+
+/** Display preference belongs to this signed-in account, never to a previous login. */
+export function managerDisplayMode(userId: string | undefined, selection: { userId: string; mode: 'manager' | 'learner' } | undefined, pathname: string): 'manager' | 'learner' {
+  if (pathname.startsWith('/my-growth/workspace/')) return 'manager';
+  return userId && selection?.userId === userId ? selection.mode : 'manager';
 }

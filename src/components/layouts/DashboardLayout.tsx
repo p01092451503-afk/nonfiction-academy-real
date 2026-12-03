@@ -24,7 +24,7 @@ import NotificationBell from "@/components/NotificationBell";
 import GuidedTourButton from "@/components/GuidedTourButton";
 import nonfictionLogo from "@/assets/nonfiction-logo.png";
 import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
-import { usesAdminShell } from '@/features/mygrowth/access';
+import { usesAdminShell, managerDisplayMode } from '@/features/mygrowth/access';
 import { buildAdminNavGroups, type GrowthPlacement } from './adminNavGroups';
 import { useCapabilities } from '@/features/mygrowth/screens/data';
 import { canOpenGrowthWork } from '@/features/mygrowth/rolePolicy';
@@ -95,7 +95,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const [hasNewAnnouncement, setHasNewAnnouncement] = useState(false);
   const [hasNewBoardPost, setHasNewBoardPost] = useState(false);
   const [hasAssignedTracks, setHasAssignedTracks] = useState(false);
-  const { profile, signOut } = useUser();
+  const { user, profile, signOut } = useUser();
   const { primaryRole, roles } = useUserRole();
   const { t, i18n } = useTranslation();
   const { teacherRoleEnabled, isMenuVisible } = useSystemSettings();
@@ -109,24 +109,19 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   // 관리자 권한도 가진 트레이너는 트레이너 주소에서도 기존 관리자 메뉴를 그대로 본다 (화면 구성만, 권한 부여 아님).
   const trainerAdminShell = usesAdminShell(roles, trainerView);
   const adminMenu = activeRole === "admin" || trainerAdminShell;
-  const [seniorView, setSeniorViewState] = useState<"manager" | "learner">(() => {
-    try { return sessionStorage.getItem("mygrowth-senior-view") === "learner" ? "learner" : "manager"; } catch { return "manager"; }
-  });
+  const [seniorSelection, setSeniorSelection] = useState<{ userId: string; mode: 'manager' | 'learner' }>();
+  const seniorView = managerDisplayMode(user?.id, seniorSelection, location.pathname);
   useEffect(() => {
     const update = (event: Event) => {
-      const mode = (event as CustomEvent<unknown>).detail;
-      if (mode === 'manager' || mode === 'learner') setSeniorViewState(mode);
+      const detail = (event as CustomEvent<{ userId?: string; mode?: string }>).detail;
+      if (user?.id && detail?.userId === user.id && (detail.mode === 'manager' || detail.mode === 'learner')) {
+        setSeniorSelection({ userId: user.id, mode: detail.mode });
+      }
     };
     window.addEventListener('mygrowth-role-view', update);
     return () => window.removeEventListener('mygrowth-role-view', update);
-  }, []);
-  const setSeniorView = (mode: "manager" | "learner") => {
-    setSeniorViewState(mode);
-    try { sessionStorage.setItem("mygrowth-senior-view", mode); } catch { /* noop */ }
-    navigate(mode === "manager" ? "/my-growth/workspace/staff" : "/student");
-  };
+  }, [user?.id]);
   const managerView = isSeniorManager && seniorView === "manager";
-  const learnerView = isSeniorManager && seniorView === "learner";
   useEffect(() => {
     if (managerView && location.pathname === "/student") navigate("/my-growth/workspace/staff", { replace: true });
   }, [managerView, location.pathname, navigate]);

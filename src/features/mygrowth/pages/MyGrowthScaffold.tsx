@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useUser } from '@/contexts/UserContext';
-import { existingHome } from '../access';
+import { existingHome, growthLanding } from '../access';
+import { useCapabilities } from '../screens/data';
 import MyGrowthAssignments from './MyGrowthAssignments';
 import MyGrowthRecords from './MyGrowthRecords';
 import MyGrowthTraining from './MyGrowthTraining';
@@ -22,7 +23,13 @@ import KpiGuide from '../kpi/KpiGuide';
 import KpiValues from '../kpi/KpiValues';
 import { Instructors, MaterialOverview, OfflineCourses } from './MyGrowthCatalog';
 /** 마이그로스 첫 화면은 기존 역할의 홈이다. 관리자 권한이 있으면 관리자 홈으로 간다. */
-function GrowthHome() { const { roles } = useUser(); return <Navigate to={existingHome(roles ?? [])} replace/>; }
+function GrowthHome() {
+  const { roles } = useUser();
+  const caps = useCapabilities();
+  if (caps.isPending) return null;
+  const landing = growthLanding(roles, caps.isError ? undefined : caps.data);
+  return <Navigate to={landing === '/my-growth' ? existingHome(roles ?? []) : landing} replace/>;
+}
 export default function MyGrowthScaffold() { return <Routes><Route index element={<GrowthHome/>}/><Route path="kpi" element={<KpiValues/>}/><Route path="workspace/kpi-values" element={<KpiValues/>}/><Route path="workspace/kpi" element={<StaffGuard kind="can_appoint"><KpiAdmin/></StaffGuard>}/><Route path="workspace/kpi/guide" element={<StaffGuard kind="can_appoint"><KpiGuide/></StaffGuard>}/><Route path="timeline/:yyyymm" element={<MonthTimeline/>}/><Route path="learning" element={<Navigate to="/dashboard/courses" replace/>}/><Route path="followup" element={<GrowthList kind="field" followup/>}/><Route path="coaching" element={<GrowthList kind="field"/>}/><Route path="manager-coaching" element={<GrowthList kind="manager"/>}/><Route path="detail/:key" element={<GrowthDetail/>}/><Route path="material-download/:ticket" element={<MaterialDownload/>}/><Route path="plans" element={<MyGrowthPlans/>}/><Route path="records" element={<MyGrowthRecords/>}/><Route path="workspace/staff" element={<StaffGuard kind="plans"><StaffDirectory/></StaffGuard>}/><Route path="workspace/staff/:employee" element={<StaffGuard kind="plans"><StaffJourney/></StaffGuard>}/><Route path="workspace/staff/:employee/detail/:training" element={<StaffGuard kind="plans"><StaffRecordDetail/></StaffGuard>}/><Route path="workspace/team" element={<StaffGuard kind="team"><TeamGrowth/></StaffGuard>}/><Route path="workspace" element={<Workspace/>}/><Route path="workspace/assignments" element={<Navigate to="/student" replace/>}/><Route path="workspace/training" element={<Navigate to="/student" replace/>}/><Route path="workspace/coaching" element={<StaffGuard kind="manager"><MyGrowthTraining coaching/></StaffGuard>}/><Route path="workspace/manager-coaching" element={<StaffGuard kind="manager"><MyGrowthTraining manager/></StaffGuard>}/><Route path="workspace/plans" element={<StaffGuard kind="plans"><MyGrowthPlans staffOnly/></StaffGuard>}/><Route path="training" element={<Navigate to="/my-growth/workspace/training" replace/>}/><Route path="assignments" element={<Navigate to="/student" replace/>}/><Route path="stats" element={<StaffGuard kind="can_appoint"><GrowthStats/></StaffGuard>}/><Route path="reports" element={<TimeReport/>}/><Route path="*" element={<Navigate to="/student" replace/>}/></Routes>; }
 
 /** Admin-area growth management: education-team screens only, kept inside the admin layout. */

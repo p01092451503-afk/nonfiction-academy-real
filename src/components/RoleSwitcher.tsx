@@ -24,7 +24,7 @@ const roleConfig = {
 
 const RoleSwitcher = () => {
   const { roles, primaryRole, isAdmin, isTeacher, isStudent } = useUserRole();
-  const { profile } = useUser();
+  const { user, profile } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -65,8 +65,7 @@ const RoleSwitcher = () => {
         {growthViews.map(view => <DropdownMenuItem key={view.key} onClick={() => {
           if (view.key === 'employee' || view.key === 'store_manager') {
             const mode = view.key === 'employee' ? 'learner' : 'manager';
-            try { sessionStorage.setItem('mygrowth-senior-view', mode); } catch { /* display only */ }
-            window.dispatchEvent(new CustomEvent('mygrowth-role-view', { detail: mode }));
+            window.dispatchEvent(new CustomEvent('mygrowth-role-view', { detail: { userId: user?.id, mode } }));
           }
           navigate(view.path);
         }} className="text-xs gap-2"><Users className="h-3.5 w-3.5" />{view.label}</DropdownMenuItem>)}

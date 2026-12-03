@@ -7,7 +7,7 @@ import RoleBasedRedirect from './RoleBasedRedirect';
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), user: { id: 'employee' } as { id: string } | null, role: 'student', teacherEnabled: true }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: mocks.rpc } }));
 vi.mock('@/contexts/UserContext', () => ({ useUser: () => ({ user: mocks.user, isLoading: false }) }));
-vi.mock('@/hooks/useUserRole', () => ({ useUserRole: () => ({ primaryRole: mocks.role }) }));
+vi.mock('@/hooks/useUserRole', () => ({ useUserRole: () => ({ primaryRole: mocks.role, roles: [mocks.role] }) }));
 vi.mock('@/hooks/useSystemSettings', () => ({ useSystemSettings: () => ({ teacherRoleEnabled: mocks.teacherEnabled, isLoading: false }) }));
 // Only the redirect's capability query is relevant to these tests.
 vi.mock('@/features/mygrowth/screens/data', async () => {
@@ -23,7 +23,7 @@ function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/dashboard']}><Routes>
     <Route path="/dashboard" element={<RoleBasedRedirect />} />
-    {['/my-growth', '/student', '/teacher', '/admin', '/', '/trainer/my-growth/workspace/training', '/admin/my-growth/status'].map(path => <Route key={path} path={path} element={<div data-testid={path} />} />)}
+    {['/my-growth', '/student', '/teacher', '/admin', '/', '/trainer/my-growth/workspace/training', '/admin/my-growth/status', '/my-growth/workspace/staff'].map(path => <Route key={path} path={path} element={<div data-testid={path} />} />)}
   </Routes></MemoryRouter></QueryClientProvider>);
 }
 
@@ -34,10 +34,14 @@ describe('시연 계정 로그인 시작 화면', () => {
     mocks.rpc.mockResolvedValue({ data: true, error: null }); mount();
     await screen.findByTestId('/my-growth'); expect(mocks.rpc).toHaveBeenCalledWith('is_mygrowth_reviewer');
   });
-  it('정식 트레이너는 관리자 역할 유무와 관계없이 본사 교육 화면으로 이동합니다', async () => {
+  it('관리자 권한이 있는 트레이너는 기존 관리자 화면으로 이동합니다', async () => {
     mocks.role = 'admin';
     mocks.rpc.mockImplementation(async (name: string) => ({ data: name === 'is_mygrowth_reviewer' ? true : { trainer: true, administrator: true }, error: null }));
-    mount(); await screen.findByTestId('/trainer/my-growth/workspace/training');
+    mount(); await screen.findByTestId('/admin');
+  });
+  it('스토어매니저 검수 계정은 학습 홈 대신 담당 직원 화면으로 이동합니다', async () => {
+    mocks.rpc.mockImplementation(async (name: string) => ({ data: name === 'is_mygrowth_reviewer' ? true : { manager: true, trainer: false, administrator: false }, error: null }));
+    mount(); await screen.findByTestId('/my-growth/workspace/staff');
   });
   it('트레이너가 아닌 지정 관리자는 관리 현황으로 이동합니다', async () => {
     mocks.rpc.mockImplementation(async (name: string) => ({ data: name === 'is_mygrowth_reviewer' ? true : { trainer: false, administrator: true }, error: null }));
