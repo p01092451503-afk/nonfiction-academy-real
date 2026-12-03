@@ -4685,6 +4685,10 @@ export type Database = {
         Args: { _plan_id: string }
         Returns: boolean
       }
+      mygrowth_growth_stats: {
+        Args: { _branch?: string; _from: string; _to: string }
+        Returns: Json
+      }
       mygrowth_has_branch_role: {
         Args: { _branch_id: string; _role: string }
         Returns: boolean

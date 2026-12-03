@@ -9,6 +9,7 @@ import {
   PanelLeftClose, PanelLeftOpen, ChevronsLeftRight, ChevronsRightLeft, Languages, Layers, Archive, Smartphone,
   Info, Globe2, Database, BookMarked,
   Sprout,
+  TrendingUp,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -317,6 +318,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthInstructors', label: '트레이너 목록', href: '/trainer/my-growth/instructors', icon: UserCog, protected: true },
     { key: 'growthMaterials', label: '교육자료 관리', href: '/trainer/my-growth/materials', icon: FileText, protected: true },
     { key: 'growthReport', label: '교육·코칭 시간 보고서', href: '/trainer/my-growth/reports', icon: BarChart3, protected: true },
+    { key: 'growthStats', label: growthText("성장 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
     { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
     { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/trainer/my-growth/review-access', icon: ShieldCheck, protected: true },
   ];
@@ -342,6 +344,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       place("교육·코칭 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
     ] : []),
     place("교육·코칭 운영", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
+    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("성장 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
     place("교육·코칭 운영", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
     place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
     place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),

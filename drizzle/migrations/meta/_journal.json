@@ -435,6 +435,13 @@
       "when": 1796289246465,
       "tag": "0061_mygrowth_offline_course_schedules_no_client_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796289437271,
+      "tag": "0062_mygrowth_growth_stats",
+      "breakpoints": true
     }
   ]
 }
