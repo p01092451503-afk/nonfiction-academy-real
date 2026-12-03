@@ -1,6 +1,7 @@
 import { Info, Layers, Server, Cloud, Shield, FileText, Database, Globe, Cpu, Lock, Languages, KeyRound, ShieldCheck, FileCheck2, GitBranch, Boxes, Smartphone } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PWAStatusCard from "./PWAStatusCard";
+import { PASSWORD_POLICY } from "@/lib/passwordPolicy";
 
 interface SpecRow {
   name: string;
@@ -74,7 +75,7 @@ const securityWhitepaper: SpecGroup[] = [
       { name: "다중 역할 권한 모델", desc: "Super Admin · Admin · 강사 · 학습자 4단계 역할 분리. 별도 user_roles 테이블에 저장하여 권한 상승 공격(Privilege Escalation) 차단." },
       { name: "JWT 토큰 인증", desc: "RFC 7519 표준. Access Token 1시간 / Refresh Token 7일, 자동 회전(rotation)으로 탈취 위험 최소화." },
       { name: "이메일 인증", desc: "신규 가입 시 이메일 검증 필수. 관리자 일괄 등록 시에만 엣지 함수로 우회(서버 검증된 안전 경로)." },
-      { name: "비밀번호 정책", desc: "최소 8자 이상, bcrypt 해시 저장. 평문 비밀번호 DB 미저장." },
+      { name: "비밀번호 정책", desc: `최소 ${PASSWORD_POLICY.minLength}자 이상, 유출된 적이 있는 비밀번호 차단, bcrypt 해시 저장. 평문 비밀번호 DB 미저장.` },
       { name: "세션 관리", desc: "HttpOnly · Secure · SameSite 쿠키. XSS·CSRF 공격 방어." },
     ],
   },

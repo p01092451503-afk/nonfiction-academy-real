@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { passwordRejection, tooShort } from "../_shared/passwordError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,9 +51,16 @@ Deno.serve(async (req) => {
     }
 
     const { userId, newPassword } = await req.json();
-    if (!userId || typeof newPassword !== "string" || newPassword.length < 6) {
-      return new Response(JSON.stringify({ error: "userId and newPassword (min 6 chars) required" }), {
+    if (!userId || typeof newPassword !== "string") {
+      return new Response(JSON.stringify({ error: "userId and newPassword required" }), {
         status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const short = tooShort(newPassword);
+    if (short) {
+      return new Response(JSON.stringify(short), {
+        status: 422,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -73,7 +81,17 @@ Deno.serve(async (req) => {
     }
 
     const { error } = await adminClient.auth.admin.updateUserById(userId, { password: newPassword });
-    if (error) throw error;
+    if (error) {
+      // Pass the auth server's own reasons through so the screen can explain them.
+      const rejected = passwordRejection(error);
+      if (rejected) {
+        return new Response(JSON.stringify(rejected), {
+          status: 422,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      throw error;
+    }
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

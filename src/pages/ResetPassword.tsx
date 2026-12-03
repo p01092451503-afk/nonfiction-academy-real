@@ -6,12 +6,15 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "react-i18next";
+import { PASSWORD_POLICY, meetsPasswordPolicy, passwordPolicyHint, passwordRejectionMessages, passwordRejectionText } from "@/lib/passwordPolicy";
 
 type SessionState = "checking" | "valid" | "invalid";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -90,8 +93,8 @@ const ResetPassword = () => {
       toast({ title: "오류", description: "비밀번호가 일치하지 않습니다.", variant: "destructive" });
       return;
     }
-    if (password.length < 6) {
-      toast({ title: "오류", description: "비밀번호는 6자 이상이어야 합니다.", variant: "destructive" });
+    if (!meetsPasswordPolicy(password)) {
+      toast({ title: "오류", description: passwordRejectionMessages(["length"], t).join(" "), variant: "destructive" });
       return;
     }
     setIsLoading(true);
@@ -103,7 +106,7 @@ const ResetPassword = () => {
       toast({ title: "완료", description: "비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요." });
       navigate("/", { replace: true });
     } catch (error: any) {
-      toast({ title: "오류", description: error.message, variant: "destructive" });
+      toast({ title: "오류", description: passwordRejectionText(error, t), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -152,12 +155,12 @@ const ResetPassword = () => {
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type={showPassword ? "text" : "password"}
-              placeholder="새 비밀번호 (6자 이상)"
+              placeholder={`새 비밀번호 (${t("passwordPolicy.placeholder", "{{min}}자 이상", { min: PASSWORD_POLICY.minLength })})`}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="h-12 pl-11 pr-11 bg-white border border-border rounded-xl text-sm placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-foreground/20"
               required
-              minLength={6}
+              minLength={PASSWORD_POLICY.minLength}
             />
             <button
               type="button"
@@ -168,6 +171,7 @@ const ResetPassword = () => {
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          <p className="text-xs text-muted-foreground">{passwordPolicyHint(t)}</p>
           <div className="relative">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -177,7 +181,7 @@ const ResetPassword = () => {
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="h-12 pl-11 bg-white border border-border rounded-xl text-sm placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-foreground/20"
               required
-              minLength={6}
+              minLength={PASSWORD_POLICY.minLength}
             />
           </div>
           <Button type="submit" variant="login" size="xl" className="w-full" disabled={isLoading}>

@@ -6,8 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Download, Upload, FileSpreadsheet, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { isPasswordRejection, passwordRejectionText } from "@/lib/passwordPolicy";
 
-type RowResult = { row: number; email: string; status: "created" | "skipped" | "error"; message?: string };
+type RowResult = { row: number; email: string; status: "created" | "skipped" | "error"; message?: string; code?: string; reasons?: string[] };
 
 interface Props {
   open: boolean;
@@ -83,7 +84,11 @@ const StaffBulkUploadDialog = ({ open, onOpenChange, onComplete }: Props) => {
       });
       if (error) throw error;
       const res = data as { summary: any; results: RowResult[] };
-      setResults(res.results);
+      setResults(
+        res.results.map((r) =>
+          r.status === "error" && isPasswordRejection(r) ? { ...r, message: passwordRejectionText(r, t) } : r,
+        ),
+      );
       toast.success(
         `완료 — 생성 ${res.summary.created} · 건너뜀 ${res.summary.skipped} · 실패 ${res.summary.errors}`,
       );

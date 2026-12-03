@@ -1244,11 +1244,9 @@
     "changePassword": "パスワード変更",
     "changePasswordDesc": "新しいパスワードを入力してください。",
     "newPassword": "新しいパスワード",
-    "newPasswordPlaceholder": "6文字以上入力してください",
     "confirmPassword": "パスワード確認",
     "confirmPasswordPlaceholder": "パスワードをもう一度入力してください",
     "passwordChanged": "パスワードが変更されました。",
-    "passwordMinLength": "パスワードは6文字以上である必要があります。",
     "passwordMismatch": "パスワードが一致しません。",
     "certificatesTab": "修了証",
     "certificateManagement": "修了証管理",
@@ -1263,13 +1261,10 @@
     "legacyCompleted": "修了",
     "legacyNotCompleted": "未修了",
     "passwordRequirements": "パスワード要件",
-    "pwReqLength": "8文字以上",
     "pwReqLetter": "英字を含む (a-z, A-Z)",
     "pwReqNumber": "数字を含む (0-9)",
     "pwReqSpecial": "特殊文字を含む (!@#$ など)",
-    "pwReqHint": "漏洩したことのあるパスワード(例: password、12345678など)は使用できません。",
-    "passwordRequirementsNotMet": "パスワード要件をすべて満たす必要があります。",
-    "passwordWeak": "このパスワードは漏洩したことがあるか、単純すぎます。別のパスワードを使用してください。"
+    "passwordRequirementsNotMet": "パスワード要件をすべて満たす必要があります。"
   },
   "assessment": {
     "title": "評価",
@@ -1693,5 +1688,20 @@
     "tip1": "アプリストアからのダウンロードではなく、ホーム画面にショートカットを追加する方式のため、容量はほとんど使いません。",
     "tip2": "インストールしたアプリでも、現在のアカウントと学習履歴がそのまま引き継がれます。",
     "tip3": "動画学習にはインターネット接続が必要です。"
+  },
+  "passwordPolicy": {
+    "hintLength": "{{min}}文字以上で入力してください。",
+    "hintCharacters": "{{sets}}をすべて含める必要があります。",
+    "hintLeaked": "他所で漏洩したことのあるパスワードは使用できません。",
+    "setLetter": "英字",
+    "setNumber": "数字",
+    "setSpecial": "記号",
+    "placeholder": "{{min}}文字以上",
+    "reqLength": "{{min}}文字以上",
+    "rejectLength": "パスワードが短すぎます。{{min}}文字以上で入力してください。",
+    "rejectCharacters": "文字の組み合わせが不足しています。英大文字・小文字、数字、記号を組み合わせて入力してください。",
+    "rejectLeaked": "他所で漏洩したことのあるパスワードのため使用できません。別のパスワードを入力してください。",
+    "rejectSame": "現在のパスワードと同じです。別のパスワードを入力してください。",
+    "rejectUnknown": "パスワードが拒否されましたが、理由を確認できません。別のパスワードでもう一度お試しください。"
   }
 }

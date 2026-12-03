@@ -1247,11 +1247,9 @@
     "changePassword": "Change Password",
     "changePasswordDesc": "Enter a new password below.",
     "newPassword": "New Password",
-    "newPasswordPlaceholder": "At least 6 characters",
     "confirmPassword": "Confirm Password",
     "confirmPasswordPlaceholder": "Re-enter your password",
     "passwordChanged": "Password changed successfully.",
-    "passwordMinLength": "Password must be at least 6 characters.",
     "passwordMismatch": "Passwords do not match.",
     "certificatesTab": "Certificates",
     "certificateManagement": "Certificate Management",
@@ -1266,13 +1264,10 @@
     "legacyCompleted": "Completed",
     "legacyNotCompleted": "Not Completed",
     "passwordRequirements": "Password Requirements",
-    "pwReqLength": "At least 8 characters",
     "pwReqLetter": "Contains letters (a-z, A-Z)",
     "pwReqNumber": "Contains numbers (0-9)",
     "pwReqSpecial": "Contains special characters (!@#$ etc.)",
-    "pwReqHint": "Passwords known to be compromised (e.g., password, 12345678) cannot be used.",
-    "passwordRequirementsNotMet": "All password requirements must be met.",
-    "passwordWeak": "This password has been compromised or is too simple. Please use a different one."
+    "passwordRequirementsNotMet": "All password requirements must be met."
   },
   "assessment": {
     "title": "Assessment",
@@ -1738,5 +1733,20 @@
     "tip1": "It is not an app store download — it adds a shortcut to your home screen, so it uses almost no storage.",
     "tip2": "Your account and learning history carry over to the installed app.",
     "tip3": "Video lessons require an internet connection."
+  },
+  "passwordPolicy": {
+    "hintLength": "Enter at least {{min}} characters.",
+    "hintCharacters": "It must include all of: {{sets}}.",
+    "hintLeaked": "Passwords that have been leaked elsewhere cannot be used.",
+    "setLetter": "letters",
+    "setNumber": "numbers",
+    "setSpecial": "special characters",
+    "placeholder": "At least {{min}} characters",
+    "reqLength": "At least {{min}} characters",
+    "rejectLength": "The password is too short. Enter at least {{min}} characters.",
+    "rejectCharacters": "The character mix is not enough. Combine upper and lower case letters, numbers and special characters.",
+    "rejectLeaked": "This password has been leaked elsewhere and cannot be used. Enter a different password.",
+    "rejectSame": "This is the same as your current password. Enter a different password.",
+    "rejectUnknown": "The password was rejected, but the reason could not be confirmed. Try a different password."
   }
 }

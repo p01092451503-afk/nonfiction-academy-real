@@ -1244,11 +1244,9 @@
     "changePassword": "更改密码",
     "changePasswordDesc": "输入新密码。",
     "newPassword": "新密码",
-    "newPasswordPlaceholder": "请输入6个字符以上",
     "confirmPassword": "确认密码",
     "confirmPasswordPlaceholder": "请再次输入密码",
     "passwordChanged": "密码已更改。",
-    "passwordMinLength": "密码必须至少包含6个字符。",
     "passwordMismatch": "密码不匹配。",
     "certificatesTab": "证书",
     "certificateManagement": "证书管理",
@@ -1263,13 +1261,10 @@
     "legacyCompleted": "已完成",
     "legacyNotCompleted": "未完成",
     "passwordRequirements": "密码要求",
-    "pwReqLength": "至少8个字符",
     "pwReqLetter": "包含英文字母 (a-z, A-Z)",
     "pwReqNumber": "包含数字 (0-9)",
     "pwReqSpecial": "包含特殊字符 (!@#$ 等)",
-    "pwReqHint": "曾经泄露过的密码(如 password、12345678 等)无法使用。",
-    "passwordRequirementsNotMet": "必须满足所有密码要求。",
-    "passwordWeak": "该密码曾被泄露或过于简单,请使用其他密码。"
+    "passwordRequirementsNotMet": "必须满足所有密码要求。"
   },
   "assessment": {
     "title": "评估",
@@ -1693,5 +1688,20 @@
     "tip1": "这不是从应用商店下载，而是在主屏幕上添加快捷方式，几乎不占用存储空间。",
     "tip2": "安装后的应用会沿用当前账号和学习记录。",
     "tip3": "观看视频课程需要网络连接。"
+  },
+  "passwordPolicy": {
+    "hintLength": "请输入至少{{min}}个字符。",
+    "hintCharacters": "必须同时包含{{sets}}。",
+    "hintLeaked": "曾在其他地方泄露过的密码无法使用。",
+    "setLetter": "字母",
+    "setNumber": "数字",
+    "setSpecial": "特殊字符",
+    "placeholder": "至少{{min}}个字符",
+    "reqLength": "至少{{min}}个字符",
+    "rejectLength": "密码太短。请输入至少{{min}}个字符。",
+    "rejectCharacters": "字符组合不足。请混合使用大小写字母、数字和特殊字符。",
+    "rejectLeaked": "该密码曾在其他地方泄露过，无法使用。请输入其他密码。",
+    "rejectSame": "与当前密码相同。请输入其他密码。",
+    "rejectUnknown": "密码被拒绝，但无法确认原因。请换一个密码再试。"
   }
 }

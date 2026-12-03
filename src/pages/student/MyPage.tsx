@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { generateCertificateImage, downloadBlob } from "@/lib/certificateGenerator";
+import { PASSWORD_POLICY, passwordRequirements, passwordRejectionText } from "@/lib/passwordPolicy";
 
 const MyPage = () => {
   const { user, profile, refreshProfile } = useUser();
@@ -36,13 +37,8 @@ const MyPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPw, setIsChangingPw] = useState(false);
 
-  const pwChecks = useMemo(() => ({
-    length: newPassword.length >= 8,
-    letter: /[A-Za-z]/.test(newPassword),
-    number: /\d/.test(newPassword),
-    special: /[^A-Za-z0-9]/.test(newPassword),
-  }), [newPassword]);
-  const pwAllValid = pwChecks.length && pwChecks.letter && pwChecks.number && pwChecks.special;
+  const pwChecks = useMemo(() => passwordRequirements(newPassword), [newPassword]);
+  const pwAllValid = pwChecks.every((r) => r.ok);
 
   const handleSaveProfile = async () => {
     if (!user) return;
@@ -87,14 +83,7 @@ const MyPage = () => {
       setNewPassword("");
       setConfirmPassword("");
     } catch (e: any) {
-      const raw = (e?.message || "").toLowerCase();
-      let desc = e?.message;
-      if (raw.includes("weak") || raw.includes("pwned") || raw.includes("known to be")) {
-        desc = t("mypage.passwordWeak", "이 비밀번호는 유출된 적이 있거나 너무 단순합니다. 다른 비밀번호를 사용해 주세요.");
-      } else if (raw.includes("should be at least") || raw.includes("at least")) {
-        desc = t("mypage.passwordTooShort", "비밀번호가 너무 짧습니다.");
-      }
-      toast({ title: t("common.error"), description: desc, variant: "destructive" });
+      toast({ title: t("common.error"), description: passwordRejectionText(e, t), variant: "destructive" });
     } finally {
       setIsChangingPw(false);
     }
@@ -518,9 +507,9 @@ const MyPage = () => {
                         type={showPassword ? "text" : "password"}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder={t("mypage.newPasswordPlaceholder")}
+                        placeholder={t("passwordPolicy.placeholder", "{{min}}자 이상", { min: PASSWORD_POLICY.minLength })}
                         className="h-11 rounded-xl border-border pr-11"
-                        minLength={8}
+                        minLength={PASSWORD_POLICY.minLength}
                       />
                       <button
                         type="button"
@@ -534,19 +523,24 @@ const MyPage = () => {
                     {/* Password requirements */}
                     <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-1.5">
                       <p className="text-xs font-medium text-foreground mb-1.5">{t("mypage.passwordRequirements", "비밀번호 요구사항")}</p>
-                      {[
-                        { ok: pwChecks.length, label: t("mypage.pwReqLength", "최소 8자 이상") },
-                        { ok: pwChecks.letter, label: t("mypage.pwReqLetter", "영문자 포함 (a-z, A-Z)") },
-                        { ok: pwChecks.number, label: t("mypage.pwReqNumber", "숫자 포함 (0-9)") },
-                        { ok: pwChecks.special, label: t("mypage.pwReqSpecial", "특수문자 포함 (!@#$ 등)") },
-                      ].map((r, i) => (
+                      {pwChecks.map((c) => ({
+                        ok: c.ok,
+                        label:
+                          c.key === "length"
+                            ? t("passwordPolicy.reqLength", "{{min}}자 이상", { min: PASSWORD_POLICY.minLength })
+                            : c.key === "letter"
+                              ? t("mypage.pwReqLetter", "영문자 포함 (a-z, A-Z)")
+                              : c.key === "number"
+                                ? t("mypage.pwReqNumber", "숫자 포함 (0-9)")
+                                : t("mypage.pwReqSpecial", "특수문자 포함 (!@#$ 등)"),
+                      })).map((r, i) => (
                         <div key={i} className={`flex items-center gap-2 text-xs ${r.ok ? "text-emerald-600" : "text-muted-foreground"}`}>
                           {r.ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
                           <span>{r.label}</span>
                         </div>
                       ))}
                       <p className="text-[11px] text-muted-foreground pt-1.5 border-t border-border/60 mt-2">
-                        {t("mypage.pwReqHint", "유출된 적이 있는 비밀번호(예: password, 12345678 등)는 사용할 수 없습니다.")}
+                        {t("passwordPolicy.hintLeaked", "다른 곳에서 유출된 적이 있는 비밀번호는 사용할 수 없습니다.")}
                       </p>
                     </div>
                   </div>

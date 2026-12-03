@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { passwordRejection, tooShort } from "../_shared/passwordError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -102,7 +103,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const results: Array<{ row: number; email: string; status: "created" | "skipped" | "error"; message?: string }> = [];
+    const results: Array<{ row: number; email: string; status: "created" | "skipped" | "error"; message?: string; code?: string; reasons?: string[] }> = [];
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -127,8 +128,9 @@ Deno.serve(async (req) => {
         results.push({ row: rowNum, email, status: "error", message: "email/password required" });
         continue;
       }
-      if (password.length < 6) {
-        results.push({ row: rowNum, email, status: "error", message: "password must be >= 6 chars" });
+      const short = tooShort(password);
+      if (short) {
+        results.push({ row: rowNum, email, status: "error", message: short.error, code: short.code, reasons: short.reasons });
         continue;
       }
 
@@ -163,6 +165,11 @@ Deno.serve(async (req) => {
         let uid: string | undefined = created?.user?.id;
 
         if (error) {
+          const rejected = passwordRejection(error);
+          if (rejected) {
+            results.push({ row: rowNum, email, status: "error", message: rejected.error, code: rejected.code, reasons: rejected.reasons });
+            continue;
+          }
           const msg = error.message || "create failed";
           if (msg.toLowerCase().includes("already") || msg.toLowerCase().includes("registered")) {
             // Find existing user and update password + roles + profile
@@ -173,7 +180,12 @@ Deno.serve(async (req) => {
             const found = users.find((u: any) => u.email?.toLowerCase() === email);
             if (found) {
               uid = found.id;
-              await admin.auth.admin.updateUserById(uid!, { password, email_confirm: true });
+              const { error: updateError } = await admin.auth.admin.updateUserById(uid!, { password, email_confirm: true });
+              const updateRejected = updateError ? passwordRejection(updateError) : null;
+              if (updateRejected) {
+                results.push({ row: rowNum, email, status: "error", message: updateRejected.error, code: updateRejected.code, reasons: updateRejected.reasons });
+                continue;
+              }
             } else {
               results.push({ row: rowNum, email, status: "error", message: msg });
               continue;

@@ -1244,11 +1244,9 @@
     "changePassword": "更改密碼",
     "changePasswordDesc": "請輸入新密碼。",
     "newPassword": "新密碼",
-    "newPasswordPlaceholder": "最少8個字元，包含字母/數字/特殊符號",
     "confirmPassword": "確認密碼",
     "confirmPasswordPlaceholder": "請再次輸入密碼",
     "passwordChanged": "密碼經已更改咗。",
-    "passwordMinLength": "密碼最少要6個字元。",
     "passwordMismatch": "密碼唔符合。",
     "certificatesTab": "證書",
     "certificateManagementDesc": "你可以下載已完成課程嘅證書。",
@@ -1263,13 +1261,10 @@
     "legacyNotCompleted": "未完成",
     "passwordRequirements": "密碼要求",
     "certificateManagement": "證書管理",
-    "pwReqLength": "最少 8 個字元",
     "pwReqLetter": "包含英文字母 (a-z, A-Z)",
     "pwReqNumber": "包含數字 (0-9)",
     "pwReqSpecial": "包含特殊字元 (!@#$ 等)",
-    "pwReqHint": "唔可以用曾經洩露過嘅密碼 (例如: password, 12345678 等)。",
-    "passwordRequirementsNotMet": "要合晒所有密碼要求㗎。",
-    "passwordWeak": "呢個密碼曾經外洩過或者太簡單喇。請用另一個密碼啦。"
+    "passwordRequirementsNotMet": "要合晒所有密碼要求㗎。"
   },
   "assessment": {
     "title": "評估",
@@ -1693,5 +1688,20 @@
     "tip1": "唔係由應用程式商店下載，而係喺主畫面加捷徑，差唔多唔使用儲存空間。",
     "tip2": "安裝咗嘅應用程式會沿用而家嘅帳戶同學習記錄。",
     "tip3": "睇影片課程需要網絡連線。"
+  },
+  "passwordPolicy": {
+    "hintLength": "請輸入最少{{min}}個字元。",
+    "hintCharacters": "必須同時包含{{sets}}。",
+    "hintLeaked": "曾經喺其他地方外洩過嘅密碼唔可以用。",
+    "setLetter": "英文字母",
+    "setNumber": "數字",
+    "setSpecial": "特殊字元",
+    "placeholder": "最少{{min}}個字元",
+    "reqLength": "最少{{min}}個字元",
+    "rejectLength": "密碼太短。請輸入最少{{min}}個字元。",
+    "rejectCharacters": "字元組合唔夠。請混合使用大小楷英文字母、數字同特殊字元。",
+    "rejectLeaked": "呢個密碼曾經喺其他地方外洩過，唔可以用。請輸入另一個密碼。",
+    "rejectSame": "同而家嘅密碼一樣。請輸入另一個密碼。",
+    "rejectUnknown": "密碼被拒絕，但係確認唔到原因。請用另一個密碼再試。"
   }
 }

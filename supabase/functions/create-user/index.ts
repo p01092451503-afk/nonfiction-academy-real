@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { passwordRejection, tooShort } from "../_shared/passwordError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,6 +47,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    const short = tooShort(String(password));
+    if (short) {
+      return new Response(JSON.stringify(short), {
+        status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
     // Create user with auto-confirm
@@ -57,6 +65,12 @@ Deno.serve(async (req) => {
     });
 
     if (createError) {
+      const rejected = passwordRejection(createError);
+      if (rejected) {
+        return new Response(JSON.stringify(rejected), {
+          status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       return new Response(JSON.stringify({ error: createError.message }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

@@ -14,6 +14,7 @@ import { useUser } from "@/contexts/UserContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { PASSWORD_POLICY, isPasswordRejection, meetsPasswordPolicy, passwordPolicyHint, passwordRejectionText, readFunctionError } from "@/lib/passwordPolicy";
 import PageSkeleton from "@/components/PageSkeleton";
 import StatCard from "@/components/ui/stat-card";
 import { useDashboardSparklines, computeDelta } from "@/hooks/useDashboardSparklines";
@@ -86,8 +87,8 @@ const AdminUsers = () => {
           departmentId: effectiveDeptId || undefined,
         },
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error) throw await readFunctionError(error);
+      if (data?.error) throw { ...data, message: data.error };
       return data;
     },
     onSuccess: () => {
@@ -97,7 +98,7 @@ const AdminUsers = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
       queryClient.invalidateQueries({ queryKey: ["admin-user-roles"] });
     },
-    onError: (err: any) => toast.error(err.message),
+    onError: (err: any) => toast.error(isPasswordRejection(err) ? passwordRejectionText(err, t) : err?.message || t("common.error")),
   });
 
   // Delete user mutation
@@ -143,8 +144,8 @@ const AdminUsers = () => {
       const { data, error } = await supabase.functions.invoke("admin-reset-password", {
         body: { userId, newPassword: password },
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error) throw await readFunctionError(error);
+      if (data?.error) throw { ...data, message: data.error };
     },
     onSuccess: () => {
       toast.success(t("admin.passwordResetSuccess", "비밀번호가 변경되었습니다"));
@@ -152,7 +153,7 @@ const AdminUsers = () => {
       setNewPassword("");
     },
     onError: (err: any) => {
-      toast.error(err?.message || t("common.error"));
+      toast.error(isPasswordRejection(err) ? passwordRejectionText(err, t) : err?.message || t("common.error"));
     },
   });
 
@@ -541,6 +542,7 @@ const AdminUsers = () => {
             <div>
               <Label>{t("admin.tempPassword")}</Label>
               <Input type="password" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} placeholder="••••••••" className="mt-1" />
+              <p className="text-xs text-muted-foreground mt-1.5">{passwordPolicyHint(t)}</p>
             </div>
             <div>
               <Label>{t("branch.branchTitle")}</Label>
@@ -595,7 +597,7 @@ const AdminUsers = () => {
                 {t("admin.selectRoleMultiHint", "복수 역할 선택 가능 (예: 학습자 + 러닝리더)")}
               </p>
             </div>
-            <Button className="w-full rounded-xl" onClick={() => createUserMutation.mutate()} disabled={!newUser.name || !newUser.email || !newUser.password || createUserMutation.isPending}>
+            <Button className="w-full rounded-xl" onClick={() => createUserMutation.mutate()} disabled={!newUser.name || !newUser.email || !meetsPasswordPolicy(newUser.password) || createUserMutation.isPending}>
               {createUserMutation.isPending ? t("common.processing") : t("admin.addUser")}
             </Button>
           </div>
@@ -659,11 +661,11 @@ const AdminUsers = () => {
                 type="text"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t("admin.newPasswordPlaceholder", "최소 6자 이상")}
+                placeholder={t("passwordPolicy.placeholder", "{{min}}자 이상", { min: PASSWORD_POLICY.minLength })}
                 className="mt-1"
                 autoComplete="new-password"
               />
-              <p className="text-xs text-muted-foreground mt-1.5">{t("admin.newPasswordHint", "최소 6자 이상이어야 합니다.")}</p>
+              <p className="text-xs text-muted-foreground mt-1.5">{passwordPolicyHint(t)}</p>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => { setResetTarget(null); setNewPassword(""); }}>
@@ -671,7 +673,7 @@ const AdminUsers = () => {
               </Button>
               <Button
                 onClick={() => resetTarget && resetPasswordMutation.mutate({ userId: resetTarget.userId, password: newPassword })}
-                disabled={newPassword.length < 6 || resetPasswordMutation.isPending}
+                disabled={!meetsPasswordPolicy(newPassword) || resetPasswordMutation.isPending}
               >
                 {resetPasswordMutation.isPending ? t("common.processing") : t("common.save")}
               </Button>
