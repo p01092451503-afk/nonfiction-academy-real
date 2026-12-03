@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, BookOpen, ExternalLink, FileText, Pencil, Plus, UserRoundCog } from 'lucide-react';
+import { Archive, BookOpen, FileText, Pencil, Plus, UserRoundCog } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,7 +35,7 @@ function Header({ icon: Icon, title, sub, action }: { icon: typeof BookOpen; tit
 const sel = 'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
 export function OfflineCourses() { useTranslation(); const { roles } = useUser();
-  // 기존 관리자 권한이 있는 계정에만 온라인 강의 관리 화면으로 가는 연결을 보여 준다 (연결 표시만, 접근은 기존 관리자 권한이 지킨다).
+  // 관리자 화면에서는 메뉴 이름과 같은 제목을 쓴다. 이 화면은 오프라인 교육만 다루며 온라인 강의 안내·연결은 두지 않는다.
   const adminView = existingHome(roles ?? []) === '/admin';
   const client = useQueryClient();
   const query = useOfflineCourses();
@@ -47,8 +47,7 @@ export function OfflineCourses() { useTranslation(); const { roles } = useUser()
     if (error) throw error;
   }, onSuccess: async () => { await client.invalidateQueries({ queryKey: courseKey }); setForm(null); setNotice(growthText("교육 과정을 저장했습니다.")); }, onError: () => setNotice(growthText("저장하지 못했습니다. 입력을 확인해 주십시오.")) });
   return <div className="min-w-0 space-y-6">
-    <Header icon={BookOpen} title={adminView ? OFFLINE_COURSE_MENU_LABEL : growthText("강의 관리")} sub={growthText("오프라인 교육 과정 · 온라인 강의")} action={!form && <Button onClick={() => setForm({ id: null, title: '', type: '', minutes: '', description: '', active: true })}><Plus className="h-4 w-4" />{growthText("과정 추가")}</Button>} />
-    <section className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b-2 border-border/80 pb-4"><div className="min-w-0"><h2 className="font-semibold">{growthText("온라인 강의")}</h2><p className="text-sm text-muted-foreground">{growthText("온라인 강의는 기존 강의/평가 관리에서 그대로 관리합니다.")}</p></div>{adminView && <Button asChild variant="outline"><Link to="/admin/courses"><ExternalLink className="h-4 w-4" />{growthText("강의/평가 관리 열기")}</Link></Button>}</section>
+    <Header icon={BookOpen} title={adminView ? OFFLINE_COURSE_MENU_LABEL : growthText("강의 관리")} sub={growthText("오프라인 교육 과정")} action={!form && <Button onClick={() => setForm({ id: null, title: '', type: '', minutes: '', description: '', active: true })}><Plus className="h-4 w-4" />{growthText("과정 추가")}</Button>} />
     {notice && <Alert><AlertDescription>{notice}</AlertDescription></Alert>}
     {form && <form className="grid min-w-0 gap-4 border-b-2 border-border/80 pb-6" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
       <div className="grid min-w-0 gap-4 sm:grid-cols-3">
