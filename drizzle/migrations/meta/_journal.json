@@ -421,6 +421,20 @@
       "when": 1796283238024,
       "tag": "0059_mygrowth_remove_external_instructors",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796289095901,
+      "tag": "0060_mygrowth_offline_course_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796289246465,
+      "tag": "0061_mygrowth_offline_course_schedules_no_client_grants",
+      "breakpoints": true
     }
   ]
 }

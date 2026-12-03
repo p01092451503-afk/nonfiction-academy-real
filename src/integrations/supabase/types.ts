@@ -2733,11 +2733,66 @@ export type Database = {
           },
         ]
       }
+      mygrowth_offline_course_schedules: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string
+          end_time: string | null
+          id: string
+          location: string
+          note: string | null
+          session_date: string
+          start_time: string
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by: string
+          end_time?: string | null
+          id?: string
+          location: string
+          note?: string | null
+          session_date: string
+          start_time: string
+          tenant_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string
+          end_time?: string | null
+          id?: string
+          location?: string
+          note?: string | null
+          session_date?: string
+          start_time?: string
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_offline_course_schedules_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_offline_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_offline_courses: {
         Row: {
           active: boolean
           created_at: string
           created_by: string
+          default_location: string | null
           default_minutes: number
           description: string | null
           id: string
@@ -2751,6 +2806,7 @@ export type Database = {
           active?: boolean
           created_at?: string
           created_by: string
+          default_location?: string | null
           default_minutes: number
           description?: string | null
           id?: string
@@ -2763,6 +2819,7 @@ export type Database = {
           active?: boolean
           created_at?: string
           created_by?: string
+          default_location?: string | null
           default_minutes?: number
           description?: string | null
           id?: string
@@ -4462,14 +4519,43 @@ export type Database = {
         Returns: boolean
       }
       mygrowth_course_list: { Args: Record<PropertyKey, never>; Returns: Json }
-      mygrowth_course_save: {
+      mygrowth_course_save:
+        | {
+            Args: {
+              _active: boolean
+              _default_minutes: number
+              _description: string
+              _id: string
+              _title: string
+              _training_type: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _active: boolean
+              _default_location: string
+              _default_minutes: number
+              _description: string
+              _id: string
+              _title: string
+              _training_type: string
+            }
+            Returns: string
+          }
+      mygrowth_course_schedule_delete: {
+        Args: { _id: string }
+        Returns: undefined
+      }
+      mygrowth_course_schedule_save: {
         Args: {
-          _active: boolean
-          _default_minutes: number
-          _description: string
+          _course_id: string
+          _end_time: string
           _id: string
-          _title: string
-          _training_type: string
+          _location: string
+          _note: string
+          _session_date: string
+          _start_time: string
         }
         Returns: string
       }

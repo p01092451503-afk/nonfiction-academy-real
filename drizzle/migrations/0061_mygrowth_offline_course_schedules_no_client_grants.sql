@@ -1,0 +1,1 @@
+REVOKE ALL ON public.mygrowth_offline_course_schedules FROM anon, authenticated, public;
