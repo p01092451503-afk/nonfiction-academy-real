@@ -28,7 +28,7 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(() => new URLSearchParams(window.location.search).get("forgot-password") === "1");
   const [resetEmail, setResetEmail] = useState("");
   const [isResetting, setIsResetting] = useState(false);
   const [loginError, setLoginError] = useState<{ type: "invalid" | "not_confirmed" | "no_account" | "too_many" | "generic"; raw?: string } | null>(null);

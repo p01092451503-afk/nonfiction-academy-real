@@ -159,3 +159,31 @@ export async function readFunctionError(error: unknown): Promise<Record<string, 
   }
   return { message: (error as any)?.message ?? String(error) };
 }
+
+/** Own-password errors are distinct from new-password policy refusals. */
+export function ownPasswordErrorText(input: unknown, t: TFn): string {
+  const { code } = fields(input);
+  switch (code) {
+    case "current_password_empty":
+    case "current_password_required":
+      return t("passwordPolicy.currentRequired", "현재 비밀번호를 입력해 주세요.");
+    case "current_password_incorrect":
+      return t("passwordPolicy.currentIncorrect", "현재 비밀번호가 맞지 않습니다. 대소문자와 한/영 입력 상태를 확인해 주세요.");
+    case "current_password_unavailable":
+      return t("passwordPolicy.currentUnavailable", "비밀번호를 설정한 적이 없는 계정 등은 현재 비밀번호를 확인할 수 없습니다. 로그인 화면의 비밀번호 찾기를 이용해 주세요.");
+    case "session_not_found":
+    case "session_expired":
+    case "bad_jwt":
+      return t("passwordPolicy.sessionMissing", "로그인 세션이 없습니다. 다시 로그인한 뒤 변경해 주세요.");
+  }
+  if (isPasswordRejection(input)) {
+    const text = passwordRejectionText(input, t);
+    if (!classifyPasswordRejection(input).includes("unknown")) return text;
+    return `${text} (${t("passwordPolicy.errorCode", "오류 코드")}: ${code || "unknown_error"})`;
+  }
+  return `${t("passwordPolicy.changeFailed", "비밀번호 변경을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.")} (${t("passwordPolicy.errorCode", "오류 코드")}: ${code || "unknown_error"})`;
+}
+
+export function passwordChangedSignInText(t: TFn): string {
+  return t("passwordPolicy.changedSignIn", "비밀번호는 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요");
+}

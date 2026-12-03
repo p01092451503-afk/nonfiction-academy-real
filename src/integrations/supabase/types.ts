@@ -5164,6 +5164,10 @@ export type Database = {
         Args: { _branch: string; _tenant: string }
         Returns: boolean
       }
+      password_change_has_password: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {

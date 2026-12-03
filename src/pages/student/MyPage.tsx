@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { User, Lock, Camera, ArrowRight, UserCircle, BookOpen, Trophy, Star, TrendingUp, Award, Download, Archive, Eye, EyeOff, Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -12,12 +13,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { generateCertificateImage, downloadBlob } from "@/lib/certificateGenerator";
-import { PASSWORD_POLICY, passwordRequirements, passwordRejectionText } from "@/lib/passwordPolicy";
+import { PASSWORD_POLICY, passwordRequirements, ownPasswordErrorText, readFunctionError, passwordChangedSignInText } from "@/lib/passwordPolicy";
+import { changePasswordAndRenew } from "@/lib/ownPasswordChange";
 
 const MyPage = () => {
   const { user, profile, refreshProfile } = useUser();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   
 
   // Profile fields
@@ -31,6 +34,9 @@ const MyPage = () => {
 
 
   // Password
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -67,6 +73,11 @@ const MyPage = () => {
 
 
   const handleChangePassword = async () => {
+    setPasswordError("");
+    if (!currentPassword.length) {
+      setPasswordError(ownPasswordErrorText({ code: "current_password_empty" }, t));
+      return;
+    }
     if (!pwAllValid) {
       toast({ title: t("common.error"), description: t("mypage.passwordRequirementsNotMet", "비밀번호 요구사항을 모두 충족해야 합니다."), variant: "destructive" });
       return;
@@ -77,13 +88,32 @@ const MyPage = () => {
     }
     setIsChangingPw(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
-      if (error) throw error;
-      toast({ title: t("mypage.passwordChanged") });
+      const result = await changePasswordAndRenew(currentPassword, newPassword, {
+        change: async (current, next) => {
+          const { data, error } = await supabase.functions.invoke("change-own-password", {
+            body: { currentPassword: current, newPassword: next },
+          });
+          if (error) throw await readFunctionError(error);
+          return data;
+        },
+        renew: async (email, password) => {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          return !error && !!data.session;
+        },
+        // Never revoke other devices when this device cannot renew its login.
+        clearLocal: async () => { await supabase.auth.signOut({ scope: "local" }); },
+      });
+      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      if (result === "reauth_required") {
+        toast({ title: t("mypage.passwordChanged"), description: passwordChangedSignInText(t), duration: 15000 });
+        navigate("/", { replace: true });
+        return;
+      }
+      toast({ title: t("mypage.passwordChanged") });
     } catch (e: any) {
-      toast({ title: t("common.error"), description: passwordRejectionText(e, t), variant: "destructive" });
+      setPasswordError(ownPasswordErrorText(e, t));
     } finally {
       setIsChangingPw(false);
     }
@@ -497,9 +527,22 @@ const MyPage = () => {
               <div className="max-w-lg space-y-6">
                 <div className="space-y-1">
                   <h2 className="text-lg font-semibold">{t("mypage.changePassword")}</h2>
-                  <p className="text-sm text-muted-foreground">{t("mypage.changePasswordDesc")}</p>
+                  <p className="text-sm text-muted-foreground">{t("passwordPolicy.changeOwnDesc", "현재 비밀번호를 확인한 뒤 새 비밀번호로 변경합니다.")}</p>
                 </div>
                 <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label htmlFor="current-password" className="text-xs font-medium text-muted-foreground">{t("passwordPolicy.currentLabel", "현재 비밀번호")}</label>
+                    <div className="relative">
+                      <Input id="current-password" type={showCurrentPassword ? "text" : "password"} value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" required disabled={isChangingPw}
+                        className="h-11 rounded-xl border-border pr-12" />
+                      <Button type="button" variant="ghost" size="icon" onClick={() => setShowCurrentPassword((v) => !v)}
+                        className="absolute right-0 top-0 h-11 w-11" disabled={isChangingPw}
+                        aria-label={showCurrentPassword ? t("auth.hidePassword", "비밀번호 숨기기") : t("auth.showPassword", "비밀번호 보이기")}>
+                        {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                  </div>
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("mypage.newPassword")}</label>
                     <div className="relative">
@@ -507,6 +550,8 @@ const MyPage = () => {
                         type={showPassword ? "text" : "password"}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
+                        autoComplete="new-password"
+                        disabled={isChangingPw}
                         placeholder={t("passwordPolicy.placeholder", "{{min}}자 이상", { min: PASSWORD_POLICY.minLength })}
                         className="h-11 rounded-xl border-border pr-11"
                         minLength={PASSWORD_POLICY.minLength}
@@ -551,6 +596,8 @@ const MyPage = () => {
                         type={showConfirmPassword ? "text" : "password"}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
+                        autoComplete="new-password"
+                        disabled={isChangingPw}
                         placeholder={t("mypage.confirmPasswordPlaceholder")}
                         className="h-11 rounded-xl border-border pr-11"
                       />
@@ -568,9 +615,13 @@ const MyPage = () => {
                     )}
                   </div>
                 </div>
+                {passwordError && <p role="alert" className="text-sm text-destructive">{passwordError}</p>}
                 <Button onClick={handleChangePassword} disabled={isChangingPw || !pwAllValid || newPassword !== confirmPassword} className="rounded-xl gap-1.5">
                   {isChangingPw ? t("common.processing") : t("mypage.changePassword")}
                   <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button variant="link" className="px-0" onClick={() => navigate("/?forgot-password=1")} disabled={isChangingPw}>
+                  {t("auth.forgotPassword", "비밀번호 찾기")}
                 </Button>
               </div>
             </TabsContent>

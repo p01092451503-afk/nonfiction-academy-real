@@ -442,6 +442,13 @@
       "when": 1796289437271,
       "tag": "0062_mygrowth_growth_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796298293126,
+      "tag": "0063_own_password_presence",
+      "breakpoints": true
     }
   ]
 }
