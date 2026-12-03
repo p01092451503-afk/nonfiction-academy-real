@@ -1,0 +1,1 @@
+- Password hints and rejection text come only from `src/lib/passwordPolicy.ts`; admin functions pass the auth server's `code`/`reasons` through (422). Why: screens drifted from the real policy.
