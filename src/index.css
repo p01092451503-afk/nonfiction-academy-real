@@ -34,6 +34,9 @@
     --growth-icon-foreground: 0 0% 100%;
     --growth-plan-surface: 252 80% 97%;
     --growth-plan-foreground: 252 56% 43%;
+    --growth-hero-from: 211 94% 45%;
+    --growth-hero-to: 228 76% 57%;
+    --growth-hero-foreground: 0 0% 100%;
     --radius: 0.5rem;
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: 0;
@@ -60,6 +63,18 @@
     --warning-foreground: 36 93% 73%;
     --growth-plan-surface: 252 24% 20%;
     --growth-plan-foreground: 252 88% 83%;
+    --growth-hero-from: 213 58% 26%;
+    --growth-hero-to: 230 42% 33%;
+    --growth-hero-foreground: 210 32% 96%;
+  }
+  .growth-ui .growth-hero {
+    background-image: linear-gradient(135deg, hsl(var(--growth-hero-from)), hsl(var(--growth-hero-to)));
+    color: hsl(var(--growth-hero-foreground));
+  }
+  .growth-ui .growth-hero-avatar {
+    background: hsl(var(--growth-hero-foreground) / 0.18);
+    box-shadow: 0 0 0 2px hsl(var(--growth-hero-foreground) / 0.5);
+    color: hsl(var(--growth-hero-foreground));
   }
   .growth-ui h1, .growth-ui h2, .growth-ui h3 { letter-spacing: 0; }
   .growth-ui [role='tablist'] {

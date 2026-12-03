@@ -518,7 +518,7 @@ const StudentDashboard = () => {
             <BarChart3 className="h-5 w-5 sm:h-6 sm:w-6 text-primary" aria-hidden="true" />
             {t("dashboard.learningDashboard")}
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">{t("dashboard.hello")}</p>
+          {!growth.allowed && <p className="text-xs sm:text-sm text-muted-foreground mt-1">{t("dashboard.hello")}</p>}
         </div>
 
         {growth.allowed && <GrowthHome embedded />}
