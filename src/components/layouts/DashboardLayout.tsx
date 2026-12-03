@@ -8,6 +8,7 @@ import {
   LogOut, Menu, X, ChevronRight, ChevronDown, GraduationCap, CalendarCheck, Activity, Building2, Bell, Megaphone, FileText, BarChart3, Video,
   PanelLeftClose, PanelLeftOpen, Languages, Layers, Archive, Smartphone,
   Info, Globe2, Database, BookMarked,
+  Sprout,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -361,6 +362,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
 
   const renderNavLink = (item: NavItem) => {
     const isActive = location.pathname === item.href.split('?')[0];
+    // 마이그로스로 새로 생긴 메뉴 표시 (표시 전용)
+    const isGrowthItem = item.key.startsWith('growth') || item.key === 'coachingPlans';
     return (
       <Link key={item.href} to={item.href} onClick={() => setSidebarOpen(false)}
         className={`nav-item ${isActive ? "nav-item-active" : ""} ${sidebarCollapsed ? "justify-center px-2" : ""}`}
@@ -369,6 +372,9 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
         {...(item.tourId ? { "data-tour": item.tourId } : {})}>
         <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
         {!sidebarCollapsed && <span>{item.label}</span>}
+        {isGrowthItem && (sidebarCollapsed
+          ? <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-primary/60" aria-hidden="true" />
+          : <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${isActive ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary"}`} title="My Growth" data-testid="growth-menu-mark"><Sprout className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" /><span className="sr-only">My Growth</span></span>)}
         {!sidebarCollapsed && item.showNew && (
           <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold leading-none rounded bg-destructive text-destructive-foreground animate-pulse">
             NEW
