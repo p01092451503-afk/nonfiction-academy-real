@@ -173,7 +173,7 @@ ON CONFLICT (id) DO NOTHING;
 -- 4번 기능: 검수용 트레이너 지정과 참석 확인 전 교육입니다.
 INSERT INTO public.mygrowth_assignments(user_id,tenant_id,branch_id,role,assigned_by) VALUES
 ('b0000000-0000-4000-8000-000000000021','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000011','trainer','11111111-1111-4111-8111-111111111111'),
-('b0000000-0000-4000-8000-000000000022','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000012','trainer','11111111-1111-4111-8111-111111111111') ON CONFLICT(user_id,role) DO NOTHING;
+('b0000000-0000-4000-8000-000000000022','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000012','trainer','11111111-1111-4111-8111-111111111111') ON CONFLICT(user_id,role,branch_id) DO NOTHING;
 INSERT INTO public.mygrowth_trainings(id,tenant_id,branch_id,title,training_type,training_date,location,trainer_id,planned_minutes,created_by,request_id,request_payload) VALUES
 ('d0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000011','검수용 향수 서비스 교육','서비스 교육',CURRENT_DATE,'성수 교육 공간','b0000000-0000-4000-8000-000000000021',60,'11111111-1111-4111-8111-111111111111','d0000000-0000-4000-8000-000000000002','{}') ON CONFLICT DO NOTHING;
 INSERT INTO public.mygrowth_training_targets(training_id,user_id,tenant_id,branch_id) VALUES
@@ -183,7 +183,7 @@ INSERT INTO public.mygrowth_training_targets(training_id,user_id,tenant_id,branc
 -- 8번 기능: 소속 지점의 스토어매니저 예시 지정입니다.
 INSERT INTO public.mygrowth_assignments(user_id,tenant_id,branch_id,role,assigned_by) VALUES
 ('b0000000-0000-4000-8000-000000000021','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000011','store_manager','11111111-1111-4111-8111-111111111111'),
-('b0000000-0000-4000-8000-000000000022','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000012','store_manager','11111111-1111-4111-8111-111111111111') ON CONFLICT(user_id,role) DO NOTHING;
+('b0000000-0000-4000-8000-000000000022','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000012','store_manager','11111111-1111-4111-8111-111111111111') ON CONFLICT(user_id,role,branch_id) DO NOTHING;
 
 -- 10번 기능: 후속 확인용 참석 교육과 직원 실행 계획 예시입니다.
 INSERT INTO public.mygrowth_trainings(id,tenant_id,branch_id,title,training_type,training_date,location,trainer_id,planned_minutes,created_by,request_id,request_payload,attendance_version) VALUES
@@ -269,3 +269,9 @@ INSERT INTO public.mygrowth_kpi_metrics(tenant_id,code,name,unit,description) VA
  ('b0000000-0000-4000-8000-000000000001','SALES_COUNT','판매 건수','건','월 판매 영수증 건수'),
  ('b0000000-0000-4000-8000-000000000001','UPT','객단 품목 수','개','영수증당 평균 판매 품목 수')
 ON CONFLICT DO NOTHING;
+
+-- 2026-12-03 고객사 결정: 트레이너 한 사람이 여러 지점을 맡는 예시 (검수 트레이너가 성수·한남 지점 담당)
+INSERT INTO public.mygrowth_assignments(user_id,tenant_id,branch_id,role,assigned_by) VALUES
+('11111111-1111-4111-8111-111111111111','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000011','trainer','11111111-1111-4111-8111-111111111111'),
+('11111111-1111-4111-8111-111111111111','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000012','trainer','11111111-1111-4111-8111-111111111111')
+ON CONFLICT(user_id,role,branch_id) DO NOTHING;

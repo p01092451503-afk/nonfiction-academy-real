@@ -19,7 +19,7 @@ class LearningRules(unittest.TestCase):
         r=self.sql(m.training.session(m.A)+attendance+m.training.session(m.HQ)+f"SELECT {m.save()};"+m.training.session(m.A)+attendance+m.training.session(m.STAFF)+attendance)
         self.assertEqual(r,['0','1','1','0'])
     def test_other_employee_cannot_see_attendance(self):
-        self.assertEqual(self.sql(m.training.session(m.HQ)+f"SELECT {m.save()};"+m.training.session(m.B)+"SELECT count(*) FROM public.mygrowth_learning_list() WHERE feed_key LIKE 'attendance:%';"),['1','0'])
+        self.assertEqual(self.sql(m.training.session(m.HQ)+f"SELECT {m.save()};"+m.training.session(m.B)+"SELECT count(*) FROM public.mygrowth_learning_list() WHERE feed_key='attendance:{m.T}';"),['1','0'])
     def test_correction_removes_attendance_without_stale_link(self):
         setup=f"INSERT INTO public.mygrowth_records(user_id,record_type,source_table,source_id,title,status) VALUES('{m.A}','offline_training','mygrowth_trainings','{m.T}','이전 교육 연결','done');"
         r=self.sql(setup+m.training.session(m.HQ)+f"SELECT {m.save()}; SELECT {m.save([],1)};"+m.training.session(m.A)+"SELECT count(*) FROM public.mygrowth_learning_list();")

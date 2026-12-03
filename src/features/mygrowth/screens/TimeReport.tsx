@@ -38,7 +38,7 @@ export default function TimeReport() { useTranslation();
       if (error) throw error;
       const current = z.array(reportRowSchema).parse(data);
       if (current.length === 0) throw new Error('empty');
-      const workbook = buildReportWorkbook(current, [reportLabel(level), growthText('인원'), growthText('온라인'), growthText('오프라인 교육'), growthText('현장 코칭'), growthText('매니저 코칭'), growthText('(일부 비공개)')], [
+      const workbook = buildReportWorkbook(current, [reportLabel(level), growthText('인원'), growthText('온라인'), growthText('오프라인 교육'), growthText('트레이너 필드 코칭 시간'), growthText('스토어매니저 필드 코칭 시간'), growthText('(일부 비공개)')], [
         [growthText('시작일'), from], [growthText('종료일'), to], [growthText('보고 단위'), reportLabel(level)],
         [growthText('분')], [growthText('(일부 비공개)')],
       ]);
@@ -59,7 +59,7 @@ export default function TimeReport() { useTranslation();
     <div className="flex min-w-0 flex-wrap items-center gap-3"><Button variant="outline" onClick={download} disabled={!valid || q.isFetching || q.isError || rows.length === 0 || exporting}>{exporting ? <Loader2 className="animate-spin"/> : <Download/>}{growthText('내려받기')}</Button>{exportError && <p role="alert" className="text-sm text-destructive">{growthText('파일을 내려받지 못했습니다. 현재 참석·소속·담당 권한을 다시 확인하십시오.')}</p>}</div>
     {!valid ? <p role="alert" className="text-sm text-destructive">{growthText("종료일은 시작일보다 빠를 수 없습니다.")}</p> : <QueryState query={q}>
       <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">
-        {[[growthText("온라인 학습시간"), total.online], [growthText("오프라인 교육 참석시간"), total.offline], [growthText("현장 코칭 시간"), total.field], [growthText("매니저 코칭 시간"), total.manager]].map(([k, v]) => <div key={k} className="min-w-0 rounded-lg border border-border bg-card p-4"><p className="text-xs text-muted-foreground break-words">{k}</p><p className="mt-2 text-lg font-semibold">{localizedMinutes(Number(v))}</p></div>)}
+        {[[growthText("온라인 학습시간"), total.online], [growthText("오프라인 교육 참석시간"), total.offline], [growthText("트레이너 필드 코칭 시간"), total.field], [growthText("스토어매니저 필드 코칭 시간"), total.manager]].map(([k, v]) => <div key={k} className="min-w-0 rounded-lg border border-border bg-card p-4"><p className="text-xs text-muted-foreground break-words">{k}</p><p className="mt-2 text-lg font-semibold">{localizedMinutes(Number(v))}</p></div>)}
       </div>
       {rows.length === 0 ? <p className="py-10 text-muted-foreground">{growthText("선택한 기간에 기록이 없습니다.")}</p> :
       <div className="min-w-0 overflow-x-auto"><table className="w-full min-w-[640px] text-sm"><thead><tr className="border-b-2 border-border/80 text-left text-muted-foreground"><th className="py-3 pr-3 font-medium">{reportLabel(level)}</th><th className="py-3 pr-3 font-medium">{growthText("인원")}</th><th className="py-3 pr-3 font-medium">{growthText("온라인")}</th><th className="py-3 pr-3 font-medium">{growthText("오프라인 교육")}</th><th className="py-3 pr-3 font-medium">{growthText("현장 코칭")}</th><th className="py-3 font-medium">{growthText("매니저 코칭")}</th></tr></thead>

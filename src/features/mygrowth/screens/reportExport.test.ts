@@ -12,7 +12,7 @@ describe('시간 보고서 파일', () => {
     expect(read.Sheets['보고서'].A2.f).toBeUndefined();
     expect(read.Sheets['보고서'].A2.t).toBe('s');
   });
-  it('일부 비공개 매니저 시간은 빈칸으로 내보냅니다', () => {
+  it('일부 비공개 스토어매니저 필드 코칭 시간은 빈칸으로 내보냅니다', () => {
     const book = buildReportWorkbook([{ ...row, manager_hidden: true }], headings, []);
     expect(book.Sheets['보고서'].F2).toBeUndefined();
     expect(book.Sheets['보고서'].G2.v).toBe(true);

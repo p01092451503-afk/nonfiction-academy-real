@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import TrainerBranches from '../components/TrainerBranches';
 import { k } from '../uiText';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -91,6 +92,7 @@ export default function MyGrowthAssignments({ branchId }: { branchId?: string } 
         </li>)}</ul>}
         {showHistory && <section className="min-w-0 space-y-3"><h2 className="text-lg font-semibold">변경 이력</h2>{data?.history.length === 0 ? <p className="text-sm text-muted-foreground">변경 이력이 없습니다.</p> : <ul>{data?.history.filter(h => !branchId || data.branches.find(b => b.branch_id === branchId)?.branch_name === h.branch_name).map((h, i) => <li key={`${h.occurred_at}-${i}`} className="border-b-2 border-border/80 py-3 min-w-0"><p className="text-sm break-words">{h.full_name} · {h.branch_name} · {h.action === 'assign' ? '등록' : '해제'}</p><p className="text-xs text-muted-foreground mt-1">{new Date(h.occurred_at).toLocaleString('ko-KR')} · {h.actor_name}</p></li>)}</ul>}</section>}
       </>}
+    <TrainerBranches />
     <Dialog open={Boolean(edit)} onOpenChange={open => { if (!open && !mutation.isPending) setEdit(undefined); }}><DialogContent className="max-w-md"><DialogHeader><DialogTitle>{edit?.revoke ? '책임자 지정 해제' : edit?.person.assignment_id ? '책임자 매장 변경' : '매장 책임자 등록'}</DialogTitle><DialogDescription>{edit?.person.full_name} · 현재 {edit?.person.branch_name}</DialogDescription></DialogHeader>
       {edit?.revoke ? <p className="text-sm">스토어매니저 권한을 해제합니다. 본인의 학습 기록은 유지합니다.</p> : <div className="min-w-0 space-y-2"><Label>담당 매장</Label><Select value={destination} onValueChange={setDestination}><SelectTrigger aria-label="담당 매장"><SelectValue /></SelectTrigger><SelectContent>{data?.branches.map(b => <SelectItem key={b.branch_id} value={b.branch_id}>{b.branch_name}</SelectItem>)}</SelectContent></Select>{edit && destination !== edit.person.branch_id && <p className="text-sm text-muted-foreground">소속 매장도 함께 변경합니다. 이전 매장의 관리 권한은 해제하고 새 매장 권한을 부여합니다. 기존 교육·코칭 기록은 보존합니다.</p>}</div>}
       {mutation.isError && <p role="alert" className="text-sm text-destructive">저장하지 못했습니다. 창을 닫고 최신 목록에서 다시 선택해 주십시오.</p>}

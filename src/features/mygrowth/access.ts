@@ -21,7 +21,7 @@ export function existingHome(roles: readonly string[]): string {
 }
 
 /**
- * 트레이너(본사 교육팀)가 기존 관리자 권한도 가진 경우에만 관리자 화면 안에 마이그로스를 합쳐 보여 준다.
+ * 트레이너가 기존 관리자 권한도 가진 경우에만 관리자 화면 안에 마이그로스를 합쳐 보여 준다.
  * 화면 구성만 정하며 권한을 주지 않는다. 관리자 자료는 기존 관리자 권한이, 마이그로스 자료는 서버 범위가 지킨다.
  */
 export function usesAdminShell(roles: readonly string[] | null | undefined, serverConfirmedEducationTeam: boolean): boolean {

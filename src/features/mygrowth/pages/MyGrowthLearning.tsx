@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { filterLearning, learningCategory, type LearningCategory, type LearningRow } from '../learning';
 
-const TYPES: () => Record<string, string> = () => ({ elearning: growthText("이러닝"), offline_training: growthText("오프라인 교육"), coaching: growthText("코칭"), field_coaching: growthText("필드 코칭"), manager_coaching: growthText("매니저 코칭"), plan: growthText("실행 계획"), followup: growthText("후속 확인") });
+const TYPES: () => Record<string, string> = () => ({ elearning: growthText("이러닝"), offline_training: growthText("오프라인 교육"), coaching: growthText("코칭"), field_coaching: growthText("필드 코칭"), manager_coaching: growthText("스토어매니저 필드 코칭"), plan: growthText("실행 계획"), followup: growthText("후속 확인") });
 const STATUSES: () => Record<string, string> = () => ({ done: growthText("완료"), attended: growthText("참석 확인"), in_progress: growthText("진행 중"), scheduled: growthText("예정") });
 const blank = { search: '', category: 'all' as LearningCategory, status: 'all', from: '', to: '' };
 const minutes = (value: number | null) => value === null ? growthText("미기록") : `${value}${growthText("분")}`;

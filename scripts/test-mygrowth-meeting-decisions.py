@@ -59,13 +59,14 @@ class MeetingDecisionRules(unittest.TestCase):
         rows = self.sql(f"UPDATE public.departments SET country='JP' WHERE id='{m.BRANCH}';"+m.session(m.STAFF)+"SELECT public.is_mygrowth_reviewer();"+m.session(m.HQ)+f"SELECT count(*) FROM public.mygrowth_staff_directory() WHERE user_id='{m.STAFF}';")
         self.assertEqual(rows, ['f', '0'])
 
-    def test_every_assessed_plan_locks_employee_edits(self):
-        for status in ['completed', 'in_progress', 'not_completed']:
-            rows = self.sql(f.setup()+m.session(m.A)+f"SELECT {f.save(status)};"+m.session(m.STAFF)+f"SELECT public.mygrowth_plan_locked({f.P});"+m.TrainingRules().denied(f.plans.SAVE('판정 후 무단 수정'))+f"SELECT body FROM public.mygrowth_my_action_plans() WHERE plan_id={f.P};")
-            self.assertEqual(rows[-2:], ['t', '매장 응대 순서를 매일 적용합니다'])
+    # 2026-12-03 고객사 결정: 판정 뒤에도 직원이 실행 계획을 고칠 수 있고, 판정은 이행완료·미이행 두 가지입니다.
+    def test_assessed_plan_stays_editable(self):
+        for status in ['completed', 'not_completed']:
+            rows = self.sql(f.setup()+m.session(m.A)+f"SELECT {f.save(status)};"+m.session(m.STAFF)+f"SELECT public.mygrowth_plan_locked({f.P}); SELECT {f.plans.SAVE('판정 뒤 고친 계획')} IS NOT NULL; SELECT body FROM public.mygrowth_my_action_plans() WHERE plan_id={f.P};")
+            self.assertEqual(rows[-3:], ['f', 't', '판정 뒤 고친 계획'])
 
-    def test_manager_decides_three_existing_outcomes(self):
-        for status in ['completed', 'in_progress', 'not_completed']:
+    def test_manager_decides_two_outcomes(self):
+        for status in ['completed', 'not_completed']:
             rows = self.sql(f.setup()+m.session(m.A)+f"SELECT {f.save(status)}; SELECT {f.detail()}->'history'->0->>'status';")
             self.assertEqual(rows[-1], status)
 

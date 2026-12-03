@@ -17,7 +17,7 @@ class StaffJourneyRules(m.TrainingRules):
     def test_employee_cannot_read_staff_directory(self):
         self.sql(m.session(m.STAFF)+self.denied('public.mygrowth_staff_directory()'))
     def test_education_team_reads_staff_directory(self):
-        self.assertEqual(self.sql(m.session(m.HQ)+f"SELECT count(*) FROM public.mygrowth_staff_directory() WHERE user_id='{m.STAFF}';"), ['1'])
+        self.assertEqual(self.sql("UPDATE public.mygrowth_hq_visibility SET enabled=false;"+m.session(m.HQ)+f"SELECT count(*) FROM public.mygrowth_staff_directory() WHERE user_id='{m.STAFF}';"), ['1'])
     def test_other_manager_author_visible_for_current_employee(self):
         self.assertEqual(self.sql(f"UPDATE public.mygrowth_trainings SET trainer_id='{m.B}' WHERE id='{MANAGER}';"+m.session(m.A)+f"SELECT public.mygrowth_staff_detail('{m.STAFF}','{MANAGER}')->>'training_id';"), [MANAGER])
     def test_trainer_only_cannot_read_manager_notes(self):

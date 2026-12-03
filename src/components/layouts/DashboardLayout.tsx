@@ -115,7 +115,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   }, [managerView, location.pathname, navigate]);
   const growthItems: NavItem[] = growth.navigationAllowed ? [
     { key: 'coachingPlans', label: growthText("코칭·실행 계획"), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
-    ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: growthText("매장 코칭"), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
+    ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: k('스토어매니저 필드 코칭 등록'), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
     { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/my-growth/reports', icon: BarChart3, protected: true },
   ] : [];
 
@@ -292,7 +292,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   ];
   const trainerNav: NavItem[] = [
     { key: 'growthTraining', label: '본사 집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
-    { key: 'growthVisitCoaching', label: '본사 방문 코칭', href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
+    { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
     { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
     { key: 'growthAppointments', label: '지점 담당자 지정', href: '/trainer/my-growth/workspace/assignments', icon: Building2, protected: true },
     { key: 'growthCourses', label: '강의 관리', href: '/trainer/my-growth/courses', icon: BookOpen, protected: true },
@@ -310,8 +310,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/admin/my-growth/reports', icon: BarChart3, protected: true },
     { key: 'growthTeam', label: growthText("직원 성장 현황"), href: '/admin/my-growth/workspace/team', icon: Users, protected: true },
     { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: '/admin/my-growth/workspace/assignments', icon: Building2, protected: true },
-    ...(caps?.administrator ? [{ key: 'growthCoachingAdmin', label: '매장 코칭 관리', href: '/admin/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }, { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: '/admin/my-growth/workspace/plans', icon: ClipboardList, protected: true }] : []),
-    ...(canOpenGrowthWork(caps, 'can_educate') ? [{ key: 'growthTraining', label: growthText("본사 집합 교육"), href: '/admin/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthVisitCoaching', label: '본사 방문 코칭', href: '/admin/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }] : []),
+    ...(caps?.administrator ? [{ key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: '/admin/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }, { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: '/admin/my-growth/workspace/plans', icon: ClipboardList, protected: true }] : []),
+    ...(canOpenGrowthWork(caps, 'can_educate') ? [{ key: 'growthTraining', label: growthText("본사 집합 교육"), href: '/admin/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: '/admin/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }] : []),
     { key: 'growthCourses', label: growthText("강의 관리"), href: '/admin/my-growth/courses', icon: BookOpen, protected: true },
     { key: 'growthInstructors', label: growthText("강사 관리"), href: '/admin/my-growth/instructors', icon: UserCog, protected: true },
     { key: 'growthMaterials', label: growthText("교육자료 관리"), href: '/admin/my-growth/materials', icon: FileText, protected: true },
@@ -325,7 +325,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const toggleGroup = (label: string) =>
     setCollapsedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
-  const roleLabel = trainerView ? '트레이너 · 본사 교육팀' : isGrowthAdmin && caps?.administrator ? '관리자' : isGrowthAdmin ? '트레이너 · 본사 교육팀'
+  const roleLabel = trainerView ? '트레이너' : isGrowthAdmin && caps?.administrator ? '관리자' : isGrowthAdmin ? '트레이너'
     : managerView
       ? '스토어매니저'
     : activeRole === 'student' && growth.navigationAllowed ? '직원'

@@ -17,7 +17,7 @@ const TYPE_LABEL: () => Record<string, string> = () => ({
   offline_training: growthText("오프라인 교육"),
   elearning: growthText("이러닝"),
   field_coaching: growthText("필드 코칭"),
-  manager_coaching: growthText("매니저 코칭"),
+  manager_coaching: growthText("스토어매니저 필드 코칭"),
 });
 
 const STATUS_LABEL: () => Record<string, string> = () => ({

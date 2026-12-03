@@ -10,9 +10,10 @@ import { useUser } from '@/contexts/UserContext';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { FOLLOWUP_CHOICES, isFollowupChoice } from '../trainerOptions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const statuses = () => ({ completed: growthText("이행 완료"), in_progress: growthText("진행 중"), not_completed: growthText("미이행") });
+const statuses = () => ({ completed: growthText("이행완료"), in_progress: growthText("진행 중 (이전 기준)"), not_completed: growthText("미이행") });
 const schema = z.object({
   version: z.number().int().nonnegative(), plan_updated_at: z.string(), can_assess: z.boolean(),
   plan_locked: z.boolean().optional(), can_edit: z.boolean().optional(),
@@ -53,13 +54,13 @@ export default function PlanFollowup({ planId, staff = false }: { planId: string
   const latest = data.history[0];
   return <section aria-label={growthText("후속 확인")} className="min-w-0 space-y-4 border-t border-border pt-4 mt-4">
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><h3 className="flex min-w-0 items-center gap-2 font-semibold"><CheckCheck className="h-5 w-5 shrink-0" />{growthText("후속 확인")}<span className="text-sm font-normal text-muted-foreground">{latest ? statuses()[latest.status] : growthText("판정 전")}</span></h3>
-      {staff && data.can_assess && !draft && <Button variant="outline" disabled={query.isFetching} onClick={() => { setNotice(''); setDraft({ status: latest?.status ?? 'in_progress', note: '', version: data.version, planUpdatedAt: data.plan_updated_at, requestId: crypto.randomUUID() }); }}><Pencil className="h-4 w-4" />{latest ? growthText("추가 판정·정정") : growthText("이행 판정")}</Button>}
+      {staff && data.can_assess && !draft && <Button variant="outline" disabled={query.isFetching} onClick={() => { setNotice(''); setDraft({ status: latest && isFollowupChoice(latest.status) ? latest.status : 'completed', note: '', version: data.version, planUpdatedAt: data.plan_updated_at, requestId: crypto.randomUUID() }); }}><Pencil className="h-4 w-4" />{latest ? growthText("추가 판정·정정") : growthText("이행 판정")}</Button>}
     </div>
     {notice && <p role="status" className="text-sm break-words">{notice}</p>}
     {latest && <div className="min-w-0 space-y-2 text-sm"><p className="whitespace-pre-wrap break-words">{latest.note}</p><p className="text-xs text-muted-foreground break-words">{latest.assessed_by} · {fmt(latest.assessed_at)}</p>{latest.plan_updated_at !== data.plan_updated_at && <p className="text-sm text-muted-foreground">{growthText("판정 이후 실행 계획이 수정되었습니다.")}</p>}</div>}
     {draft && staff && data.can_assess && <form className="min-w-0 space-y-4" onSubmit={e => { e.preventDefault(); setNotice(''); save.mutate(); }}>
       <fieldset disabled={save.isPending || query.isFetching} className="min-w-0 space-y-4">
-        <div className="max-w-xs space-y-2"><Label htmlFor={`status-${planId}`}>{growthText("이행 상태")}</Label><Select value={draft.status} onValueChange={v => setDraft({ ...draft, status: v as Status, requestId: crypto.randomUUID() })}><SelectTrigger id={`status-${planId}`}><SelectValue /></SelectTrigger><SelectContent>{Object.entries(statuses()).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}</SelectContent></Select></div>
+        <div className="max-w-xs space-y-2"><Label htmlFor={`status-${planId}`}>{growthText("이행 상태")}</Label><Select value={draft.status} onValueChange={v => setDraft({ ...draft, status: v as Status, requestId: crypto.randomUUID() })}><SelectTrigger id={`status-${planId}`}><SelectValue /></SelectTrigger><SelectContent>{FOLLOWUP_CHOICES.map(v => <SelectItem key={v} value={v}>{statuses()[v]}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-2"><Label htmlFor={`note-${planId}`}>{growthText("판정 의견·정정 사유")}</Label><Textarea id={`note-${planId}`} rows={4} maxLength={5000} value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value, requestId: crypto.randomUUID() })} /><p className="text-xs text-muted-foreground">{draft.note.length}{growthText("/5000자")}</p></div>
       </fieldset>
       <div className="flex min-w-0 flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setDraft(undefined)}>{growthText("취소")}</Button><Button type="submit" disabled={!draft.note.trim() || save.isPending || query.isFetching}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Save className="h-4 w-4" />}{growthText("판정 저장")}</Button></div>

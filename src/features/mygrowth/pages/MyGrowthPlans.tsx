@@ -16,7 +16,7 @@ import { useCapabilities } from '../screens/data';
 import PlanListFilters from '../components/PlanListFilters';
 import { emptyPlanFilters, filterPlanRecords } from '../planFilters';
 
-const KINDS: () => Record<string, string> = () => ({ education: growthText("오프라인 교육"), field_coaching: growthText("필드 코칭"), manager_coaching: growthText("매니저 코칭") });
+const KINDS: () => Record<string, string> = () => ({ education: growthText("오프라인 교육"), field_coaching: growthText("필드 코칭"), manager_coaching: growthText("스토어매니저 필드 코칭") });
 const LANGS: () => Record<string, string> = () => ({ ko: growthText("한국어"), en: growthText("영어"), ja: growthText("일본어"), zh: growthText("중국어"), yue: growthText("광동어") });
 export const PLAN_MAX = 5000;
 
@@ -84,7 +84,7 @@ export default function MyGrowthPlans({ staffOnly = false }: { staffOnly?: boole
     {!activeQuery.isPending && !activeQuery.isError && total > 0 && activeRows.length === 0 && <p className="py-8 text-muted-foreground">{growthText('검색 조건에 맞는 기록이 없습니다.')}</p>}
     {tab === 'mine' ? <State q={mine} empty={(mine.data ?? []).length === 0}>
       <ul aria-label={growthText('실행 계획')}>{mineRows.map(r => <li key={r.training_id} className="min-w-0 py-5 border-b-2 border-border/80">
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">{KINDS()[r.session_kind] ?? growthText("교육")} · {r.training_date}{r.branch_name ? ` · ${r.branch_name}` : ''}</p><h2 className="mt-2 font-semibold break-words">{r.title}</h2><p className="text-sm text-muted-foreground mt-1">{r.plan_id ? `${growthText("작성됨")} · ${fmt(r.updated_at)}` : growthText("아직 작성하지 않음")}</p></div>
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">{KINDS()[r.session_kind] ?? growthText("교육")} · {r.training_date}{r.branch_name ? ` · ${r.branch_name}` : ''}</p><h2 className="mt-2 font-semibold break-words">{r.title}</h2><p className="text-sm text-muted-foreground mt-1">{r.plan_id ? `${growthText("작성됨")} · ${fmt(r.updated_at)}` : growthText("작성 대기")}</p></div>
           <Button variant="outline" onClick={() => setOpen(open === r.training_id ? undefined : r.training_id)}>{open === r.training_id ? growthText("닫기") : r.plan_id ? growthText("계획 보기·수정") : growthText("계획 작성")}</Button></div>
         {open === r.training_id && <><Editor key={`${r.training_id}-${r.updated_at}`} row={r} />{r.plan_id && <PlanFollowup planId={r.plan_id} />}</>}
       </li>)}</ul>

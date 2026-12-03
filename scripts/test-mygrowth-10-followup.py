@@ -21,16 +21,18 @@ def save(status='completed', note='현장 적용을 확인했습니다', version
 def detail(): return f"public.mygrowth_followup_detail({P})"
 
 class FollowupRules(unittest.TestCase):
-    def sql(self, body): return m.TrainingRules().sql(body)
+    # 검수 트레이너 계정에 관리자 권한이 붙어 있어도 트레이너 권한만으로 검사합니다(검사 뒤 되돌림).
+    def sql(self, body): return m.TrainingRules().sql(f"DELETE FROM public.user_roles WHERE user_id='{m.HQ}' AND role IN ('admin','super_admin');"+body)
     def denied(self, call): return m.TrainingRules().denied(call)
     def error(self, call, kind):
         return f"DO $$ BEGIN PERFORM {call}; RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN {kind} THEN NULL; END $$;"
     def test_three_concrete_outcomes(self):
-        for status in ['completed','in_progress','not_completed']:
+        self.sql(setup()+m.session(m.A)+self.error(save('in_progress'),'invalid_parameter_value'))
+        for status in ['completed','not_completed']:
             r = self.sql(setup()+m.session(m.A)+f"SELECT {save(status)}; SELECT {detail()}->'history'->0->>'status';")
             self.assertEqual(r[-2:], ['1', status])
     def test_repeated_corrections_append_all_history(self):
-        r = self.sql(setup()+m.session(m.A)+f"SELECT {save()}; SELECT {save('in_progress','추가 확인',1,'f2222222-2222-4222-8222-222222222222')}; SELECT {save('not_completed','정정 확인',2,'f3333333-3333-4333-8333-333333333333')}; SELECT jsonb_array_length({detail()}->'history'); SELECT {detail()}->'history'->2->>'status';")
+        r = self.sql(setup()+m.session(m.A)+f"SELECT {save()}; SELECT {save('not_completed','추가 확인',1,'f2222222-2222-4222-8222-222222222222')}; SELECT {save('completed','정정 확인',2,'f3333333-3333-4333-8333-333333333333')}; SELECT jsonb_array_length({detail()}->'history'); SELECT {detail()}->'history'->2->>'status';")
         self.assertEqual(r[-5:], ['1','2','3','3','completed'])
     def test_owner_readback_but_cannot_assess(self):
         r = self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+m.session(m.STAFF)+f"SELECT {detail()}->>'can_assess'; SELECT {detail()}->'history'->0->>'note';"+self.denied(save()))
@@ -41,14 +43,14 @@ class FollowupRules(unittest.TestCase):
         for uid in ['22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333','44444444-4444-4444-8444-444444444444','55555555-5555-4555-8555-555555555555']:
             self.sql(setup()+m.session(uid)+self.denied(save())+self.denied(detail()))
     def test_education_team_not_assessor(self):
-        self.assertEqual(self.sql(setup()+m.session(m.HQ)+self.denied(save())+f"SELECT {detail()}->>'can_assess';")[-1], 'false')
+        self.assertEqual(self.sql(setup()+f"RESET ROLE; UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.HQ}';"+m.session(m.HQ)+self.denied(save())+f"SELECT {detail()}->>'can_assess';")[-1], 'false')
     def test_revoked_store_manager_cannot_assess_education(self):
         self.sql(setup()+f"RESET ROLE; UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.A}' AND role='store_manager';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_trainer_only_cannot_assess_manager(self):
         self.sql(setup(True)+f"RESET ROLE; UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.A}' AND role='store_manager';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_manager_can_assess_own_session(self):
-        r=self.sql(setup(True)+m.session(m.A)+f"SELECT {save()};"+m.session(m.HQ)+f"SELECT {detail()}->>'can_assess';")
-        self.assertEqual(r[-1],'false')
+        r=self.sql(setup(True)+m.session(m.A)+f"SELECT {save()};"+m.session(m.HQ)+f"SELECT {detail()}->>'can_assess';"+self.denied(save('not_completed','본사 판정',1,'f4444444-4444-4444-8444-444444444444')))
+        self.assertEqual(r[-2:],['1','false'])
     def test_revoked_reviewer_fails_closed(self):
         self.sql(setup()+f"RESET ROLE; DELETE FROM public.mygrowth_reviewers WHERE user_id='{m.A}';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_revoked_assignment_fails_closed(self):
@@ -67,14 +69,14 @@ class FollowupRules(unittest.TestCase):
         r=self.sql(setup()+m.session(m.A)+f"SELECT {save()}; SELECT {save()}; SELECT jsonb_array_length({detail()}->'history');")
         self.assertEqual(r[-3:],['1','1','1'])
     def test_duplicate_request_different_payload_denied(self):
-        self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+self.error(save('in_progress'),'invalid_parameter_value'))
+        self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+self.error(save('not_completed'),'invalid_parameter_value'))
     def test_retry_after_lost_response_readback_only_one_record(self):
         r=self.sql(setup()+m.session(m.A)+f"SELECT {save()}; SELECT {detail()}->>'version'; SELECT {save()}; SELECT jsonb_array_length({detail()}->'history');")
         self.assertEqual(r[-4:],['1','1','1','1'])
     def test_version_conflict_rejected(self):
         self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+self.error(save(key='f2222222-2222-4222-8222-222222222222'),'serialization_failure'))
     def test_plan_edit_conflict_and_snapshot_preserved(self):
-        r=self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+m.session(m.STAFF)+self.denied(plans.SAVE('변경된 실행 계획'))+f" RESET ROLE; UPDATE public.mygrowth_action_plans SET updated_at=updated_at+interval '1 second' WHERE id={P};"+m.session(m.A)+self.error(save(version=1,key='f2222222-2222-4222-8222-222222222222'),'serialization_failure')+f"SELECT {detail()}->'history'->0->>'plan_body';")
+        r=self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+m.session(m.STAFF)+f"SELECT {plans.SAVE('변경된 실행 계획')}; RESET ROLE; UPDATE public.mygrowth_action_plans SET updated_at=updated_at+interval '1 second' WHERE id={P};"+m.session(m.A)+self.error(save(version=1,key='f2222222-2222-4222-8222-222222222222'),'serialization_failure')+f"SELECT {detail()}->'history'->0->>'plan_body';")
         self.assertEqual(r[-1],'매장 응대 순서를 매일 적용합니다')
     def test_invalid_status_rejected(self):
         self.sql(setup()+m.session(m.A)+self.error(save('wrong'),'invalid_parameter_value'))

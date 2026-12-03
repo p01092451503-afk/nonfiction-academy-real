@@ -2186,6 +2186,8 @@ export type Database = {
       }
       mygrowth_field_coaching: {
         Row: {
+          coaching_content: string | null
+          coaching_result: string | null
           feedback: string | null
           hq_visit: boolean
           next_action: string | null
@@ -2194,6 +2196,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          coaching_content?: string | null
+          coaching_result?: string | null
           feedback?: string | null
           hq_visit?: boolean
           next_action?: string | null
@@ -2201,6 +2205,8 @@ export type Database = {
           training_id: string
         }
         Update: {
+          coaching_content?: string | null
+          coaching_result?: string | null
           feedback?: string | null
           hq_visit?: boolean
           next_action?: string | null
@@ -3047,11 +3053,13 @@ export type Database = {
           created_by: string
           id: string
           location: string
-          planned_minutes: number
+          planned_minutes: number | null
+          record_mode: string
           related_courses_version: number
           request_id: string
           request_payload: NonNullable<Json>
           session_kind: string
+          started_time: string | null
           summary: string | null
           tenant_id: string
           title: string
@@ -3070,11 +3078,13 @@ export type Database = {
           created_by: string
           id?: string
           location: string
-          planned_minutes: number
+          planned_minutes?: number | null
+          record_mode?: string
           related_courses_version?: number
           request_id: string
           request_payload: NonNullable<Json>
           session_kind?: string
+          started_time?: string | null
           summary?: string | null
           tenant_id: string
           title: string
@@ -3092,11 +3102,13 @@ export type Database = {
           created_by?: string
           id?: string
           location?: string
-          planned_minutes?: number
+          planned_minutes?: number | null
+          record_mode?: string
           related_courses_version?: number
           request_id?: string
           request_payload?: NonNullable<Json>
           session_kind?: string
+          started_time?: string | null
           summary?: string | null
           tenant_id?: string
           title?: string
@@ -4557,6 +4569,31 @@ export type Database = {
           training_type: string
         }[]
       }
+      mygrowth_field_coaching_records: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actual_minutes: number
+          branch_name: string
+          coached_names: string[]
+          coaching_content: string
+          coaching_result: string
+          created_at: string
+          feedback: string
+          id: string
+          location: string
+          next_action: string
+          observation: string
+          planned_minutes: number
+          record_mode: string
+          started_time: string
+          summary: string
+          target_count: number
+          title: string
+          trainer_name: string
+          training_date: string
+          training_type: string
+        }[]
+      }
       mygrowth_followup_detail: { Args: { _plan_id: string }; Returns: Json }
       mygrowth_followup_staff_scope: {
         Args: { _plan_id: string }
@@ -4785,6 +4822,22 @@ export type Database = {
           title: string
         }[]
       }
+      mygrowth_record_field_coaching: {
+        Args: {
+          _actual_minutes: number
+          _branch_id: string
+          _coached_on: string
+          _content: string
+          _location: string
+          _request_id: string
+          _result: string
+          _started_time: string
+          _target_ids: string[]
+          _title: string
+          _trainer_id: string
+        }
+        Returns: string
+      }
       mygrowth_record_training_result: {
         Args: {
           _actual_minutes: number
@@ -4895,6 +4948,10 @@ export type Database = {
         Args: { _enabled: boolean }
         Returns: boolean
       }
+      mygrowth_set_trainer_branch: {
+        Args: { _active: boolean; _branch_id: string; _user_id: string }
+        Returns: string
+      }
       mygrowth_staff_detail: {
         Args: { _employee: string; _training: string }
         Returns: Json
@@ -4952,6 +5009,30 @@ export type Database = {
           scope_key: string
           scope_label: string
         }[]
+      }
+      mygrowth_trainer_branch_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          assigned: boolean
+          assigned_at: string
+          branch_id: string
+          branch_name: string
+          full_name: string
+          user_id: string
+        }[]
+      }
+      mygrowth_trainer_options: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          branch_id: string
+          branch_name: string
+          full_name: string
+          user_id: string
+        }[]
+      }
+      mygrowth_trainer_tenant: {
+        Args: { _branch: string; _trainer: string }
+        Returns: string
       }
       mygrowth_training_attendees: {
         Args: { _training_id: string }
