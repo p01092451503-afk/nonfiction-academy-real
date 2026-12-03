@@ -12,8 +12,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { managementRoot, OFFLINE_COURSE_MENU_LABEL } from '../roleViews';
-import { existingHome } from '../access';
-import { useUser } from '@/contexts/UserContext';
 import { QueryState } from '../screens/Shared';
 import { koreanToday } from '../resultEntry';
 import { scheduleLabel, scheduleProblem, splitSchedules, type CourseSchedule, type ScheduleForm } from '../courseSchedule';
@@ -38,9 +36,8 @@ const sel = 'flex h-10 w-full rounded-md border border-input bg-background px-3 
 
 type CourseForm = { id: string | null; title: string; type: string; minutes: string; location: string; description: string; active: boolean };
 
-export function OfflineCourses() { const { i18n } = useTranslation(); const { roles } = useUser();
-  // 관리자 화면에서는 메뉴 이름과 같은 제목을 쓴다. 이 화면은 오프라인 교육만 다루며 온라인 강의 안내·연결은 두지 않는다.
-  const adminView = existingHome(roles ?? []) === '/admin';
+export function OfflineCourses() { const { i18n } = useTranslation();
+  // 이 화면은 오프라인 교육만 다루며 온라인 강의 안내·연결은 두지 않는다. 제목은 메뉴 이름과 같게 쓴다.
   const client = useQueryClient();
   const query = useOfflineCourses();
   const today = koreanToday();
@@ -71,7 +68,7 @@ export function OfflineCourses() { const { i18n } = useTranslation(); const { ro
     </div>
   </li>;
   return <div className="min-w-0 space-y-6">
-    <Header icon={BookOpen} title={adminView ? OFFLINE_COURSE_MENU_LABEL : growthText("강의 관리")} sub={growthText("오프라인 교육 과정 · 장소 · 교육 일정")} action={!form && <Button onClick={() => { setNotice(''); setForm({ id: null, title: '', type: '', minutes: '', location: '', description: '', active: true }); }}><Plus className="h-4 w-4" />{growthText("과정 추가")}</Button>} />
+    <Header icon={BookOpen} title={OFFLINE_COURSE_MENU_LABEL} sub={growthText("오프라인 교육 과정 · 장소 · 교육 일정")} action={!form && <Button onClick={() => { setNotice(''); setForm({ id: null, title: '', type: '', minutes: '', location: '', description: '', active: true }); }}><Plus className="h-4 w-4" />{growthText("과정 추가")}</Button>} />
     {notice && <Alert><AlertDescription role="status">{notice}</AlertDescription></Alert>}
     {form && <form className="grid min-w-0 gap-4 border-b-2 border-border/80 pb-6" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
