@@ -275,6 +275,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
         { key: "migrationRecords", label: t("nav.migrationRecords", "이관 학습 이력"), href: "/admin/migration-records", icon: Database },
       ],
     },
+    // 마이그로스 교육·코칭 운영 메뉴가 들어가는 묶음. 항목이 없으면 화면에 나타나지 않는다.
+    { label: "교육·코칭 운영", items: [] },
     {
       label: "커뮤니케이션",
       items: [
@@ -327,19 +329,19 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   // 마이그로스 메뉴는 별도 묶음이 아니라 기존 관리자 묶음 안에 들어간다.
   const growthAdminItems: GrowthPlacement<NavItem>[] = [
     place("인사이트", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
-    place("회원·조직", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
+    place("인사이트", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
     place("회원·조직", { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: `${growthRoot}/workspace/assignments`, icon: Building2 }),
     place("회원·조직", { key: 'growthInstructors', label: growthText("트레이너 목록"), href: `${growthRoot}/instructors`, icon: UserCog }),
     // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
     place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
     place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
     ...(canOpenGrowthWork(caps, 'can_educate') ? [
-      place("학습 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
-      place("학습 운영", { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
+      place("교육·코칭 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
+      place("교육·코칭 운영", { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
     ] : []),
     ...(caps?.administrator ? [
-      place("학습 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
-      place("학습 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
+      place("교육·코칭 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
+      place("교육·코칭 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
     ] : []),
     place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
     place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),
