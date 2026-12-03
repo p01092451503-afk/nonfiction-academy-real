@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import DemoAccountPicker, { DEMO_PASSWORD } from "@/features/mygrowth/components/DemoAccountPicker";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -107,7 +106,6 @@ const Auth = () => {
 
           <form onSubmit={handleAuth} className="space-y-6">
             <div className="space-y-4">
-              <DemoAccountPicker value={email} onSelect={(v) => { setEmail(v); setPassword(DEMO_PASSWORD); }} />
               <div className="space-y-2">
                 <label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("auth.email")}</label>
                 <div className="relative">

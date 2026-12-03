@@ -22,7 +22,7 @@ export const FEATURES: Feature[] = [
   { no: '17', name: '외부 직원 성과 연결', status: 'excluded', note: '외부 성과 연결 여부는 미확정이며 당장은 개발하지 않습니다. 현재 완료율 계산에서 제외합니다.', needsDecision: false },
   { no: '18', name: '과거 코칭 자료 이관', status: 'excluded', note: '외부의 과거 코칭 자료를 가져오지 않습니다. 앱에 이미 저장된 이전 지점 기록의 보존·열람과는 구분합니다.', needsDecision: false },
   { no: '19', name: '번역·추가 피드백', status: 'excluded', note: '우선 한국 직원만 적용합니다. 해외 적용·번역·추가 피드백은 현재 개발 범위와 완료율에서 제외합니다.', needsDecision: false },
-  { no: '20', name: '완전 통합·최종 검수·공개', status: 'partial', note: '기존 홈·학습·관리자 직원 상세에 통합하고 회의 결정 사항을 반영했습니다. 기능별 개발 검수는 완료했습니다. 고객 실제 문서·기기 확인, 지정 계정만 노출되는 운영 반영과 기존 학습·수료 보호 확인, 고객 최종 검수는 남았습니다. 초안 적용·게시는 별도 승인 전 진행하지 않습니다.', needsDecision: false },
+  { no: '20', name: '완전 통합·최종 검수·공개', status: 'partial', note: '기존 홈·학습·관리자 직원 상세에 통합하고 회의 결정 사항을 반영했습니다. 기능별 개발 검수는 완료했습니다. 로그인 화면의 시연 계정·비밀번호 자동 입력을 제거했고, 검수 명단 계정에만 마이그로스가 열리는지 확인하는 「검수 계정 공개 현황」 화면을 추가했습니다. 고객 실제 문서·기기 확인, 지정 계정만 노출되는 운영 반영과 기존 학습·수료 보호 확인, 고객 최종 검수는 남았습니다. 초안 적용·게시는 별도 승인 전 진행하지 않습니다.', needsDecision: false },
 ];
 
 export type Decision = { no: number; title: string; why: string; options: string[]; features: string[]; result: string; disposition: '반영' | '제외' | '보류' };

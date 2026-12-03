@@ -4,7 +4,7 @@ import { k } from '@/features/mygrowth/uiText';
 import { useState, useEffect, createContext, useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, ListChecks, BookOpen, UserCog, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
+  LayoutDashboard, ListChecks, ShieldCheck, BookOpen, UserCog, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
   LogOut, Menu, X, ChevronRight, ChevronDown, GraduationCap, CalendarCheck, Activity, Building2, Bell, Megaphone, FileText, BarChart3, Video,
   PanelLeftClose, PanelLeftOpen, Languages, Layers, Archive, Smartphone,
   Info, Globe2, Database, BookMarked,
@@ -300,11 +300,13 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthMaterials', label: '교육자료 관리', href: '/trainer/my-growth/materials', icon: FileText, protected: true },
     { key: 'growthReport', label: '교육·코칭 시간 보고서', href: '/trainer/my-growth/reports', icon: BarChart3, protected: true },
     { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
+    { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/trainer/my-growth/review-access', icon: ShieldCheck, protected: true },
   ];
   const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : managerView ? managerNav : studentNav);
   const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
   const growthAdminGroup: NavGroup = { label: growthText("마이그로스 관리"), items: [
     { key: 'growthStatus', label: "개발 현황 요약", href: '/admin/my-growth/status', icon: ListChecks, protected: true },
+    { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/admin/my-growth/review-access', icon: ShieldCheck, protected: true },
     { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/admin/my-growth/reports', icon: BarChart3, protected: true },
     { key: 'growthTeam', label: growthText("직원 성장 현황"), href: '/admin/my-growth/workspace/team', icon: Users, protected: true },
     { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: '/admin/my-growth/workspace/assignments', icon: Building2, protected: true },
