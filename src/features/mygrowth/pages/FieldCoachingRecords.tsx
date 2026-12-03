@@ -8,7 +8,8 @@ import { useUser } from '@/contexts/UserContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import CoachingEditor from '../components/CoachingEditor';
+import CoachingText from '../components/CoachingText';
 import TrainingAttendance from '../components/TrainingAttendance';
 import { coachingRecordIssue, isPostRecord, seoulNow } from '../coachingRecord';
 import { mergeTrainers } from '../trainerOptions';
@@ -105,8 +106,8 @@ export default function FieldCoachingRecords() {
         </div>
         <StaffPicker key={form.branch} title={k('코칭받은 직원')} staff={staff} selected={form.targets} onChange={targets => setForm({ ...form, targets })} branchChosen={Boolean(form.branch)} />
         <div className="grid min-w-0 gap-5">
-          <div className="min-w-0 space-y-2"><Label htmlFor="record-content">{k('코칭 내용')}</Label><p className="text-xs text-muted-foreground">{k('무엇을 보고 어떤 코칭을 했는지 적습니다.')}</p><Textarea id="record-content" required maxLength={5000} rows={6} value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} /></div>
-          <div className="min-w-0 space-y-2"><Label htmlFor="record-result">{k('코칭 결과')}</Label><p className="text-xs text-muted-foreground">{k('이번 코칭에서 전달한 피드백과 결과를 적습니다. 직원 실행 계획의 후속 판정과는 별개입니다.')}</p><Textarea id="record-result" required maxLength={5000} rows={6} value={form.result} onChange={e => setForm({ ...form, result: e.target.value })} /></div>
+          <div className="min-w-0 space-y-2"><Label htmlFor="record-content">{k('코칭 내용')}</Label><p className="text-xs text-muted-foreground">{k('무엇을 보고 어떤 코칭을 했는지 적습니다.')}</p><CoachingEditor id="record-content" required maxLength={5000} rows={6} value={form.content} onChange={content => setForm({ ...form, content })} /></div>
+          <div className="min-w-0 space-y-2"><Label htmlFor="record-result">{k('코칭 결과')}</Label><p className="text-xs text-muted-foreground">{k('이번 코칭에서 전달한 피드백과 결과를 적습니다. 직원 실행 계획의 후속 판정과는 별개입니다.')}</p><CoachingEditor id="record-result" required maxLength={5000} rows={6} value={form.result} onChange={result => setForm({ ...form, result })} /></div>
         </div>
       </fieldset>
       <FormActionBar pending={save.isPending} saveLabel={k('코칭 기록 저장')} missing={missing} error={notice} dirty={dirty} onCancel={() => { setEditing(false); setNotice(''); }} />
@@ -121,12 +122,12 @@ export default function FieldCoachingRecords() {
           : [[k('일자'), detail.training_date], [k('지점'), detail.branch_name], [k('장소'), detail.location], [k('담당자'), detail.trainer_name], [k('계획 시간'), detail.planned_minutes === null ? k('미기록') : k('{{n}}분', { n: detail.planned_minutes })], [k('실제 시간'), detail.actual_minutes === null ? k('미기록') : k('{{n}}분', { n: detail.actual_minutes })]]
         ).map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 break-words">{value}</dd></div>)}</dl>
         {isPostRecord(detail) ? <>
-          <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 내용')}</h3><p className="whitespace-pre-wrap break-words text-sm">{detail.coaching_content}</p></section>
-          <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 결과')}</h3><p className="whitespace-pre-wrap break-words text-sm">{detail.coaching_result}</p></section>
+          <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 내용')}</h3><CoachingText value={detail.coaching_content} /></section>
+          <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 결과')}</h3><CoachingText value={detail.coaching_result} /></section>
           <p className="text-sm text-muted-foreground">{k('코칭받은 직원은 본인 화면에서 이 기록을 보고 실행 계획을 작성할 수 있습니다.')}</p>
         </> : <>
           <p className="rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">{k('이전 방식으로 미리 등록한 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.')}</p>
-          {detail.summary && <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 기록')}</h3><p className="whitespace-pre-wrap break-words text-sm">{detail.summary}</p></section>}
+          {detail.summary && <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 기록')}</h3><CoachingText value={detail.summary} /></section>}
           <TrainingAttendance key={selected} trainingId={selected} />
         </>}
       </>}

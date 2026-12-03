@@ -9,7 +9,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUser } from '@/contexts/UserContext';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import CoachingEditor from '../components/CoachingEditor';
+import CoachingText from '../components/CoachingText';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PlanFollowup from '../components/PlanFollowup';
 import { useCapabilities } from '../screens/data';
@@ -44,14 +45,14 @@ function Editor({ row }: { row: MyRow }) { useTranslation();
     },
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['mygrowth-my-plans'] }); await qc.invalidateQueries({ queryKey: ['mygrowth-screen'] }); },
   });
-  if (!lock.canEdit) return <div className="space-y-2 pt-3"><p className="text-sm whitespace-pre-wrap break-words">{row.body}</p><p className="text-xs text-muted-foreground">{lock.locked ? "후속 확인이 끝나 수정할 수 없습니다." : "수정 가능 여부를 확인하고 있습니다."}</p></div>;
+  if (!lock.canEdit) return <div className="space-y-2 pt-3"><CoachingText value={row.body} /><p className="text-xs text-muted-foreground">{lock.locked ? "후속 확인이 끝나 수정할 수 없습니다." : "수정 가능 여부를 확인하고 있습니다."}</p></div>;
   const invalid = !body.trim() || body.length > PLAN_MAX;
   return <div className="space-y-3 pt-3">
     <Label htmlFor={`plan-${row.training_id}`}>{growthText("실행 계획")}</Label>
-    <Textarea id={`plan-${row.training_id}`} rows={5} maxLength={PLAN_MAX} value={body} onChange={e => setBody(e.target.value)} placeholder={growthText("교육·코칭 내용을 현장에서 어떻게 실천할지 적어 주십시오.")} />
+    <CoachingEditor id={`plan-${row.training_id}`} rows={5} maxLength={PLAN_MAX} value={body} onChange={setBody} placeholder={growthText("교육·코칭 내용을 현장에서 어떻게 실천할지 적어 주십시오.")} />
     <div className="flex min-w-0 flex-wrap items-center gap-3">
       <select aria-label={growthText("작성 언어")} className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={lang} onChange={e => setLang(e.target.value)}>{Object.entries(LANGS()).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <span className="text-xs text-muted-foreground">{body.length}/{PLAN_MAX}{growthText("자")}</span>
+      
       <Button disabled={invalid || save.isPending} onClick={() => save.mutate()}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}{growthText("저장")}</Button>
       {save.isSuccess && <span className="text-sm text-success" aria-live="polite">{growthText("저장했습니다.")}</span>}
       {save.isError && <span role="alert" className="text-sm text-destructive">{growthText("저장하지 못했습니다.")}{(save.error as Error).message}</span>}
@@ -89,7 +90,7 @@ export default function MyGrowthPlans({ staffOnly = false }: { staffOnly?: boole
         {open === r.training_id && <><Editor key={`${r.training_id}-${r.updated_at}`} row={r} />{r.plan_id && <PlanFollowup planId={r.plan_id} />}</>}
       </li>)}</ul>
     </State> : <State q={scoped} empty={(scoped.data ?? []).length === 0}>
-      <ul aria-label={growthText('실행 계획')}>{scopedRows.map(r => <li key={r.plan_id} className="min-w-0 py-5 border-b-2 border-border/80"><p className="text-xs text-muted-foreground">{KINDS()[r.session_kind] ?? growthText("교육")} · {r.training_date}{r.branch_name ? ` · ${r.branch_name}` : ''} · {LANGS()[r.original_language]}</p><h2 className="mt-2 font-semibold break-words">{r.employee_name} · {r.title}</h2><p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.body}</p><p className="text-xs text-muted-foreground mt-2">{growthText("최종 저장")}{fmt(r.updated_at)} {growthText("· 계획 읽기 전용")}</p><PlanFollowup planId={r.plan_id} staff /></li>)}</ul>
+      <ul aria-label={growthText('실행 계획')}>{scopedRows.map(r => <li key={r.plan_id} className="min-w-0 py-5 border-b-2 border-border/80"><p className="text-xs text-muted-foreground">{KINDS()[r.session_kind] ?? growthText("교육")} · {r.training_date}{r.branch_name ? ` · ${r.branch_name}` : ''} · {LANGS()[r.original_language]}</p><h2 className="mt-2 font-semibold break-words">{r.employee_name} · {r.title}</h2><CoachingText className="mt-2" value={r.body} /><p className="text-xs text-muted-foreground mt-2">{growthText("최종 저장")}{fmt(r.updated_at)} {growthText("· 계획 읽기 전용")}</p><PlanFollowup planId={r.plan_id} staff /></li>)}</ul>
     </State>}
   </section>;
 }

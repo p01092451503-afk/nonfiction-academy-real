@@ -9,7 +9,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUser } from '@/contexts/UserContext';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import CoachingEditor from './CoachingEditor';
+import CoachingText from './CoachingText';
 import { FOLLOWUP_CHOICES, isFollowupChoice } from '../trainerOptions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -57,14 +58,14 @@ export default function PlanFollowup({ planId, staff = false }: { planId: string
       {staff && data.can_assess && !draft && <Button variant="outline" disabled={query.isFetching} onClick={() => { setNotice(''); setDraft({ status: latest && isFollowupChoice(latest.status) ? latest.status : 'completed', note: '', version: data.version, planUpdatedAt: data.plan_updated_at, requestId: crypto.randomUUID() }); }}><Pencil className="h-4 w-4" />{latest ? growthText("추가 판정·정정") : growthText("이행 판정")}</Button>}
     </div>
     {notice && <p role="status" className="text-sm break-words">{notice}</p>}
-    {latest && <div className="min-w-0 space-y-2 text-sm"><p className="whitespace-pre-wrap break-words">{latest.note}</p><p className="text-xs text-muted-foreground break-words">{latest.assessed_by} · {fmt(latest.assessed_at)}</p>{latest.plan_updated_at !== data.plan_updated_at && <p className="text-sm text-muted-foreground">{growthText("판정 이후 실행 계획이 수정되었습니다.")}</p>}</div>}
+    {latest && <div className="min-w-0 space-y-2 text-sm"><CoachingText value={latest.note} /><p className="text-xs text-muted-foreground break-words">{latest.assessed_by} · {fmt(latest.assessed_at)}</p>{latest.plan_updated_at !== data.plan_updated_at && <p className="text-sm text-muted-foreground">{growthText("판정 이후 실행 계획이 수정되었습니다.")}</p>}</div>}
     {draft && staff && data.can_assess && <form className="min-w-0 space-y-4" onSubmit={e => { e.preventDefault(); setNotice(''); save.mutate(); }}>
       <fieldset disabled={save.isPending || query.isFetching} className="min-w-0 space-y-4">
         <div className="max-w-xs space-y-2"><Label htmlFor={`status-${planId}`}>{growthText("이행 상태")}</Label><Select value={draft.status} onValueChange={v => setDraft({ ...draft, status: v as Status, requestId: crypto.randomUUID() })}><SelectTrigger id={`status-${planId}`}><SelectValue /></SelectTrigger><SelectContent>{FOLLOWUP_CHOICES.map(v => <SelectItem key={v} value={v}>{statuses()[v]}</SelectItem>)}</SelectContent></Select></div>
-        <div className="space-y-2"><Label htmlFor={`note-${planId}`}>{growthText("판정 의견·정정 사유")}</Label><Textarea id={`note-${planId}`} rows={4} maxLength={5000} value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value, requestId: crypto.randomUUID() })} /><p className="text-xs text-muted-foreground">{draft.note.length}{growthText("/5000자")}</p></div>
+        <div className="space-y-2"><Label htmlFor={`note-${planId}`}>{growthText("판정 의견·정정 사유")}</Label><CoachingEditor id={`note-${planId}`} rows={4} maxLength={5000} value={draft.note} onChange={note => setDraft({ ...draft, note, requestId: crypto.randomUUID() })} /></div>
       </fieldset>
       <div className="flex min-w-0 flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setDraft(undefined)}>{growthText("취소")}</Button><Button type="submit" disabled={!draft.note.trim() || save.isPending || query.isFetching}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Save className="h-4 w-4" />}{growthText("판정 저장")}</Button></div>
     </form>}
-    {data.history.length > 0 && <details><summary className="cursor-pointer text-sm font-medium"><History className="inline h-4 w-4 mr-1" />{growthText("판정 이력")}{data.history.length}{growthText("건")}</summary><ol className="mt-3">{data.history.map(h => <li key={h.version} className="min-w-0 border-b-2 border-border/80 py-4 space-y-2 text-sm"><p className="font-medium">{h.version}{growthText("차 ·")}{statuses()[h.status]}</p><p className="text-xs text-muted-foreground break-words">{h.assessed_by} · {fmt(h.assessed_at)}</p><p className="whitespace-pre-wrap break-words">{h.note}</p><details><summary className="cursor-pointer text-xs text-muted-foreground">{growthText("판정 당시 실행 계획")}</summary><p className="mt-2 whitespace-pre-wrap break-words">{h.plan_body}</p></details></li>)}</ol></details>}
+    {data.history.length > 0 && <details><summary className="cursor-pointer text-sm font-medium"><History className="inline h-4 w-4 mr-1" />{growthText("판정 이력")}{data.history.length}{growthText("건")}</summary><ol className="mt-3">{data.history.map(h => <li key={h.version} className="min-w-0 border-b-2 border-border/80 py-4 space-y-2 text-sm"><p className="font-medium">{h.version}{growthText("차 ·")}{statuses()[h.status]}</p><p className="text-xs text-muted-foreground break-words">{h.assessed_by} · {fmt(h.assessed_at)}</p><CoachingText value={h.note} /><details><summary className="cursor-pointer text-xs text-muted-foreground">{growthText("판정 당시 실행 계획")}</summary><CoachingText className="mt-2" value={h.plan_body} /></details></li>)}</ol></details>}
   </section>;
 }

@@ -1,6 +1,17 @@
 import i18n from '@/i18n';
 // Interface labels only: record text, server values and Korean exports are never translated.
 const T: Record<string, [string, string, string, string]> = {
+"굵게": ["Bold", "太字", "粗体", "粗體"],
+"기울임": ["Italic", "斜体", "斜体", "斜體"],
+"글머리 목록": ["Bullet list", "箇条書き", "项目列表", "項目列表"],
+"번호 목록": ["Numbered list", "番号付きリスト", "编号列表", "編號列表"],
+"인용": ["Quote", "引用", "引用", "引用"],
+"실행 취소": ["Undo", "元に戻す", "撤销", "復原"],
+"다시 실행": ["Redo", "やり直す", "重做", "重做"],
+"글 작성": ["Write", "記入", "填写", "填寫"],
+"미리보기": ["Preview", "プレビュー", "预览", "預覽"],
+"글 편집": ["Text editing", "文章編集", "文本编辑", "文字編輯"],
+"입력 가능한 글자 수를 초과했습니다.": ["The character limit has been exceeded.", "入力できる文字数を超えました。", "已超过字数限制。", "已超過字數限制。"],
 "트레이너 담당 지점": ["Trainer stores", "トレーナー担当店舗", "培训师负责门店", "培訓師負責分店"],
 "트레이너 한 사람이 여러 지점을 맡을 수 있습니다. 맡은 지점의 교육·필드 코칭 담당자로 기록하고 후속 판정을 할 수 있습니다.": ["One trainer can be in charge of several stores. They are recorded as the trainer for training and field coaching in those stores and can write follow-up assessments.", "トレーナー1人が複数店舗を担当できます。担当店舗の研修・フィールドコーチングの担当者として記録し、フォローアップ判定ができます。", "一位培训师可负责多家门店，可作为这些门店培训和现场辅导的负责人记录，并填写跟进评定。", "一位培訓師可負責多間分店，可作為這些分店培訓及現場指導的負責人記錄，並填寫跟進評定。"],
 "담당 지점을 지정했습니다.": ["Store assigned.", "担当店舗を指定しました。", "已指定负责门店。", "已指定負責分店。"],
