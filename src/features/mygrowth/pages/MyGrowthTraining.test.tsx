@@ -9,6 +9,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: mocks.rpc } 
 vi.mock('@/contexts/UserContext', () => ({ useUser: () => ({ user: { id: 'trainer' } }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/features/mygrowth/localization', () => ({ growthText: (text: string) => text }));
+vi.mock('../uiText', () => ({ k: (text: string, vars?: Record<string, unknown>) => Object.entries(vars ?? {}).reduce((s, [key, v]) => s.split(`{{${key}}}`).join(String(v)), text) }));
 vi.mock('./MyGrowthCatalog', () => ({ useOfflineCourses: () => ({ data: [] }) }));
 vi.mock('../screens/data', () => ({ useCapabilities: () => ({ data: { administrator: false } }) }));
 vi.mock('../components/TrainingAttendance', () => ({ default: () => null }));

@@ -86,6 +86,16 @@
   }
 }
 
+/* Coaching record screens are mostly used on a phone: larger touch targets and text that does not trigger zoom. */
+@layer components {
+  @media (max-width: 767px), (pointer: coarse) {
+    .mg-touch input:not([type='checkbox']), .mg-touch select, .mg-touch textarea { min-height: 3rem; font-size: 1rem; }
+    .mg-touch textarea { min-height: 8.5rem; line-height: 1.6; padding: 0.75rem; }
+    .mg-touch button:not([role='checkbox']), .mg-touch a[class*='inline-flex'] { min-height: 2.75rem; }
+    .mg-touch label { font-size: 0.9375rem; }
+  }
+}
+
 @layer base {
   :root {
     --background: 40 20% 98%;

@@ -1621,7 +1621,28 @@ const T: Record<string, [string, string, string, string]> = {
 "全{{total}}件・表示{{shown}}件",
 "共{{total}}条 · 显示{{shown}}条",
 "共{{total}}項 · 顯示{{shown}}項"
-]
+],
+"오늘": ["Today", "今日", "今天", "今日"],
+"어제": ["Yesterday", "昨日", "昨天", "昨日"],
+"지금": ["Now", "今", "现在", "而家"],
+"날짜 빠른 선택": ["Quick date", "日付クイック選択", "快速选择日期", "快速選擇日期"],
+"시작 시각 빠른 선택": ["Quick start time", "開始時刻クイック選択", "快速选择开始时间", "快速選擇開始時間"],
+"진행 시간 빠른 선택": ["Quick duration", "実施時間クイック選択", "快速选择时长", "快速選擇時長"],
+"선택한 직원": ["Selected staff", "選択した従業員", "已选员工", "已選員工"],
+"{{name}} 선택 해제": ["Remove {{name}}", "{{name}}の選択を解除", "取消选择{{name}}", "取消選擇{{name}}"],
+"{{title}} 검색": ["Search {{title}}", "{{title}}を検索", "搜索{{title}}", "搜尋{{title}}"],
+"입력이 남은 항목": ["Still to fill in", "未入力の項目", "尚未填写", "尚未填寫"],
+"작성 중인 내용을 지울까요?": ["Discard what you have written?", "入力中の内容を破棄しますか？", "要放弃正在填写的内容吗？", "要放棄正在填寫的內容嗎？"],
+"지금 나가면 입력한 내용이 저장되지 않습니다.": ["If you leave now, what you entered will not be saved.", "今離れると入力した内容は保存されません。", "现在离开将不会保存已输入的内容。", "現在離開將不會儲存已輸入的內容。"],
+"계속 작성": ["Keep writing", "入力を続ける", "继续填写", "繼續填寫"],
+"지우고 나가기": ["Discard and leave", "破棄して戻る", "放弃并离开", "放棄並離開"],
+"이대로 저장할까요?": ["Save this record?", "この内容で保存しますか？", "确认保存吗？", "確認儲存嗎？"],
+"저장하기 전에 한 번 더 확인해 주십시오.": ["Please check once more before saving.", "保存前にもう一度ご確認ください。", "保存前请再确认一次。", "儲存前請再確認一次。"],
+"기본 정보": ["Basics", "基本情報", "基本信息", "基本資料"],
+"코칭 내용과 결과": ["Content and result", "コーチング内容と結果", "辅导内容与结果", "指導內容與結果"],
+"일시": ["Date and time", "日時", "日期时间", "日期時間"],
+"진행 시간": ["Duration", "実施時間", "时长", "時長"],
+"제목": ["Title", "タイトル", "标题", "標題"],
 };
 const IDX: Record<string, number> = { en: 0, ja: 1, 'zh-CN': 2, zh: 2, yue: 3 };
 export function k(ko: string, vars?: Record<string, string | number>): string {
