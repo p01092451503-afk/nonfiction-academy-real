@@ -328,8 +328,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const place = (group: string, item: NavItem): GrowthPlacement<NavItem> => ({ group, item: { ...item, protected: true } });
   // 마이그로스 메뉴는 별도 묶음이 아니라 기존 관리자 묶음 안에 들어간다.
   const growthAdminItems: GrowthPlacement<NavItem>[] = [
-    place("인사이트", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
-    place("인사이트", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
     place("회원·조직", { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: `${growthRoot}/workspace/assignments`, icon: Building2 }),
     place("회원·조직", { key: 'growthInstructors', label: growthText("트레이너 목록"), href: `${growthRoot}/instructors`, icon: UserCog }),
     // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
@@ -343,6 +341,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       place("교육·코칭 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
       place("교육·코칭 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
     ] : []),
+    place("교육·코칭 운영", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
+    place("교육·코칭 운영", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
     place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
     place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),
   ];
