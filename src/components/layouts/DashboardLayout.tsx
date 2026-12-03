@@ -336,7 +336,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
     place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
     // 성장 통계는 묶음 맨 위, 본사 집합 교육 위에 둔다.
-    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("성장 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
+    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("코칭 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
     ...(canOpenGrowthWork(caps, 'can_educate') ? [
       place("교육·코칭 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
       place("교육·코칭 운영", { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
