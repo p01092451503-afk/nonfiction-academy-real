@@ -37,7 +37,8 @@ const RoleBasedRedirect = () => {
     verifiedUserId: userId,
     serverConfirmedReviewer: reviewer.data === true,
   })) {
-    return <Navigate to="/my-growth" replace />;
+    // 관리자 권한이 있는 검수 계정은 마이그로스가 합쳐진 관리자 화면에서 시작한다.
+    return <Navigate to={primaryRole === "admin" ? "/admin" : "/my-growth"} replace />;
   }
 
   switch (primaryRole) {

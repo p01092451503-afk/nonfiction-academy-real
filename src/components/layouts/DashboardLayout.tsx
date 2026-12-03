@@ -1,11 +1,12 @@
 import { k } from '@/features/mygrowth/uiText';
+import { usesAdminShell } from '@/features/mygrowth/access';
 import { useState, useEffect, createContext, useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
   LogOut, Menu, X, ChevronRight, ChevronDown, GraduationCap, CalendarCheck, Activity, Building2, Bell, Megaphone, FileText, BarChart3, Video,
   PanelLeftClose, PanelLeftOpen, Languages, Layers, Archive, Smartphone,
-  Info, Globe2, Database, BookMarked,
+  Info, Globe2, Database, BookMarked, UserCog,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -77,15 +78,17 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const [hasNewAnnouncement, setHasNewAnnouncement] = useState(false);
   const [hasNewBoardPost, setHasNewBoardPost] = useState(false);
   const [hasAssignedTracks, setHasAssignedTracks] = useState(false);
-  const { profile, signOut } = useUser();
+  const { profile, signOut, roles } = useUser();
   const { primaryRole } = useUserRole();
   const { t, i18n } = useTranslation();
   const { teacherRoleEnabled, isMenuVisible } = useSystemSettings();
 
-  const activeRole = role || primaryRole;
   const growth = useMyGrowthAccess();
   const capabilities = useCapabilities(growth.allowed);
   const caps = growth.allowed && !capabilities.isError && !capabilities.isFetching ? capabilities.data : undefined;
+  // 트레이너(본사 교육팀)이면서 관리자 권한이 있으면 관리자 화면 안에 마이그로스 메뉴를 합쳐 보여 준다.
+  const growthAdmin = usesAdminShell(roles, caps?.can_appoint === true);
+  const activeRole = growthAdmin && location.pathname.startsWith('/my-growth') ? 'admin' : role || primaryRole;
   const growthItems: NavItem[] = growth.allowed ? [
     { key: 'coachingPlans', label: k('코칭·실행 계획'), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
     ...(caps?.trainer || caps?.manager ? [{ key: 'growthStaff', label: k('담당 직원'), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: k('팀 성장 현황'), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: k('직원 계획·후속 확인'), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }] : []),
@@ -268,16 +271,21 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { label: '학습 운영', items: [{ key: 'growthTraining', label: '오프라인 교육', href: '/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthField', label: '현장 코칭 운영', href: '/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }] },
     { label: '나의 학습', items: filterItems(studentNav.filter(item => !growthItems.includes(item))) },
   ];
-  const navGroups: NavGroup[] | null = caps?.can_appoint ? educationGroups : activeRole === "admin"
+  const growthByGroup: Record<string, NavItem[]> = growthAdmin ? {
+    '인사이트': [{ key: 'growthReport', label: k('교육·코칭 시간 보고서'), href: '/my-growth/reports', icon: BarChart3, protected: true }],
+    '회원·조직': [{ key: 'growthTeam', label: k('직원 성장 현황'), href: '/my-growth/workspace/team', icon: Users, protected: true }, { key: 'growthAppointments', label: k('담당자 지정'), href: '/my-growth/workspace/assignments', icon: UserCog, protected: true }],
+    '학습 운영': [{ key: 'growthTraining', label: k('오프라인 교육'), href: '/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthField', label: k('현장 코칭 운영'), href: '/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }, ...(caps?.trainer ? [{ key: 'growthFollowup', label: k('직원 계획·후속 확인'), href: '/my-growth/workspace/plans', icon: ClipboardList, protected: true }] : [])],
+  } : {};
+  const navGroups: NavGroup[] | null = activeRole === "admin"
     ? adminGroups
-        .map((g) => ({ ...g, items: filterItems(g.items) }))
+        .map((g) => ({ ...g, items: [...filterItems(g.items), ...(growthByGroup[g.label] ?? [])] }))
         .filter((g) => g.items.length > 0)
-    : null;
+    : caps?.can_appoint && !growthAdmin ? educationGroups : null;
   // Track collapsed groups (admin only)
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const toggleGroup = (label: string) =>
     setCollapsedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
-  const roleLabel = caps?.can_appoint ? '본사 한국 교육팀' : activeRole === "teacher"
+  const roleLabel = caps?.can_appoint && activeRole !== 'admin' ? '본사 한국 교육팀' : activeRole === "teacher"
     ? t(getTeacherRoleLabelKey(profile?.position))
     : t(`roles.${activeRole}`);
 
