@@ -256,7 +256,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     {
       label: "콘텐츠",
       items: [
-        { key: "courseManagement", label: t("nav.courseManagement"), href: "/admin/courses", icon: BookOpen, tourId: "nav-course-mgmt" },
+        { key: "courseManagement", label: "온라인 강의/평가 관리", href: "/admin/courses", icon: BookOpen, tourId: "nav-course-mgmt" },
         { key: "trackManagement", label: t("nav.trackManagement", "학습 트랙 관리"), href: "/admin/tracks", icon: Layers },
         { key: "videoManagement", label: t("nav.videoManagement", "동영상 관리"), href: "/admin/videos", icon: Video },
         { key: "videoHealthCheck", label: t("nav.videoHealthCheck", "영상 자동 점검"), href: "/admin/video-health", icon: Activity },
