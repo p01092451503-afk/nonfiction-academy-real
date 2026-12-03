@@ -275,3 +275,22 @@ INSERT INTO public.mygrowth_assignments(user_id,tenant_id,branch_id,role,assigne
 ('11111111-1111-4111-8111-111111111111','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000011','trainer','11111111-1111-4111-8111-111111111111'),
 ('11111111-1111-4111-8111-111111111111','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000012','trainer','11111111-1111-4111-8111-111111111111')
 ON CONFLICT(user_id,role,branch_id) DO NOTHING;
+
+-- 관리자 권한이 없는 트레이너 예시 (관리자 메뉴가 열리지 않는지 확인하는 용도, 이 초안 전용 가상 계정)
+INSERT INTO auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,raw_app_meta_data,raw_user_meta_data)
+SELECT 'b0000000-0000-4000-8000-000000000031'::uuid,'00000000-0000-0000-0000-000000000000'::uuid,'authenticated','authenticated','growth-trainer-only@draft.invalid',
+ (SELECT encrypted_password FROM auth.users WHERE id='11111111-1111-4111-8111-111111111111'),now(),now(),now(),'','','','',
+ '{"provider":"email","providers":["email"]}'::jsonb,jsonb_build_object('full_name','검수 트레이너(관리자 권한 없음)')
+ON CONFLICT DO NOTHING;
+INSERT INTO auth.identities(id,user_id,provider,provider_id,identity_data,created_at,updated_at)
+SELECT gen_random_uuid(),id,'email',id::text,jsonb_build_object('sub',id::text,'email',email,'email_verified',true),now(),now()
+FROM auth.users WHERE id='b0000000-0000-4000-8000-000000000031' ON CONFLICT DO NOTHING;
+INSERT INTO public.profiles(user_id,full_name,tenant_id)
+VALUES ('b0000000-0000-4000-8000-000000000031','검수 트레이너(관리자 권한 없음)','b0000000-0000-4000-8000-000000000001')
+ON CONFLICT(user_id) DO UPDATE SET full_name=EXCLUDED.full_name,tenant_id=EXCLUDED.tenant_id;
+INSERT INTO public.user_roles(user_id,role) VALUES ('b0000000-0000-4000-8000-000000000031','student') ON CONFLICT DO NOTHING;
+INSERT INTO public.mygrowth_reviewers(user_id,note) VALUES ('b0000000-0000-4000-8000-000000000031','관리자 권한 없는 트레이너 예시') ON CONFLICT DO NOTHING;
+INSERT INTO public.mygrowth_education_team(user_id,tenant_id) VALUES ('b0000000-0000-4000-8000-000000000031','b0000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
+INSERT INTO public.mygrowth_assignments(user_id,tenant_id,branch_id,role,assigned_by)
+VALUES ('b0000000-0000-4000-8000-000000000031','b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000011','trainer','11111111-1111-4111-8111-111111111111')
+ON CONFLICT(user_id,role,branch_id) DO NOTHING;

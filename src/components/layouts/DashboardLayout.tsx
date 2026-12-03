@@ -22,9 +22,11 @@ import NotificationBell from "@/components/NotificationBell";
 import GuidedTourButton from "@/components/GuidedTourButton";
 import nonfictionLogo from "@/assets/nonfiction-logo.png";
 import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
-import { buildAdminNavGroups } from './adminNavGroups';
+import { usesAdminShell } from '@/features/mygrowth/access';
+import { buildAdminNavGroups, type GrowthPlacement } from './adminNavGroups';
 import { useCapabilities } from '@/features/mygrowth/screens/data';
 import { canOpenGrowthWork } from '@/features/mygrowth/rolePolicy';
+import { OFFLINE_COURSE_MENU_LABEL } from '@/features/mygrowth/roleViews';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
@@ -82,7 +84,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const [hasNewBoardPost, setHasNewBoardPost] = useState(false);
   const [hasAssignedTracks, setHasAssignedTracks] = useState(false);
   const { profile, signOut } = useUser();
-  const { primaryRole } = useUserRole();
+  const { primaryRole, roles } = useUserRole();
   const { t, i18n } = useTranslation();
   const { teacherRoleEnabled, isMenuVisible } = useSystemSettings();
 
@@ -92,6 +94,9 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const caps = growth.navigationAllowed && !capabilities.isError ? capabilities.data : undefined;
   const isSeniorManager = activeRole === "student" && growth.navigationAllowed && !!caps?.manager;
   const trainerView = location.pathname.startsWith('/trainer/my-growth') && growth.navigationAllowed && !!caps?.trainer;
+  // 관리자 권한도 가진 트레이너는 트레이너 주소에서도 기존 관리자 메뉴를 그대로 본다 (화면 구성만, 권한 부여 아님).
+  const trainerAdminShell = usesAdminShell(roles, trainerView);
+  const adminMenu = activeRole === "admin" || trainerAdminShell;
   const [seniorView, setSeniorViewState] = useState<"manager" | "learner">(() => {
     try { return sessionStorage.getItem("mygrowth-senior-view") === "learner" ? "learner" : "manager"; } catch { return "manager"; }
   });
@@ -282,8 +287,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   ];
 
   // Apply visibility rules from system settings
-  const filterItems = (items: NavItem[]) =>
-    items.filter((it) => it.protected || isMenuVisible(activeRole as "student" | "teacher" | "admin", it.key));
+  const filterItems = (items: NavItem[], menuRole: string = activeRole) =>
+    items.filter((it) => it.protected || isMenuVisible(menuRole as "student" | "teacher" | "admin", it.key));
 
   // 선임매니저 보기: 학습자 메뉴 없이 담당 업무 메뉴만 표시 (표시 전용, 기록 권한은 서버가 판단)
   const managerNav: NavItem[] = [
@@ -304,21 +309,33 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   ];
   const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : managerView ? managerNav : studentNav);
   const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
-  const growthAdminGroup: NavGroup = { label: growthText("마이그로스 관리"), items: [
-    { key: 'growthStatus', label: "개발 현황 요약", href: '/admin/my-growth/status', icon: ListChecks, protected: true },
-    { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/admin/my-growth/review-access', icon: ShieldCheck, protected: true },
-    { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/admin/my-growth/reports', icon: BarChart3, protected: true },
-    { key: 'growthTeam', label: growthText("직원 성장 현황"), href: '/admin/my-growth/workspace/team', icon: Users, protected: true },
-    { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: '/admin/my-growth/workspace/assignments', icon: Building2, protected: true },
-    ...(caps?.administrator ? [{ key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: '/admin/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }, { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: '/admin/my-growth/workspace/plans', icon: ClipboardList, protected: true }] : []),
-    ...(canOpenGrowthWork(caps, 'can_educate') ? [{ key: 'growthTraining', label: growthText("본사 집합 교육"), href: '/admin/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: '/admin/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }] : []),
-    { key: 'growthCourses', label: growthText("강의 관리"), href: '/admin/my-growth/courses', icon: BookOpen, protected: true },
-    { key: 'growthInstructors', label: growthText("강사 관리"), href: '/admin/my-growth/instructors', icon: UserCog, protected: true },
-    { key: 'growthMaterials', label: growthText("교육자료 관리"), href: '/admin/my-growth/materials', icon: FileText, protected: true },
-  ] };
-  const navGroups: NavGroup[] | null = activeRole === "admin"
-    ? buildAdminNavGroups(adminGroups, isGrowthAdmin ? growthAdminGroup : null)
-        .map((g) => ({ ...g, items: filterItems(g.items) }))
+  const showGrowthAdminItems = isGrowthAdmin || trainerAdminShell;
+  // 트레이너 주소에서 들어왔으면 그 주소 안에서 이동해 현재 메뉴 표시가 유지된다.
+  const growthRoot = trainerAdminShell ? '/trainer/my-growth' : '/admin/my-growth';
+  const place = (group: string, item: NavItem): GrowthPlacement<NavItem> => ({ group, item: { ...item, protected: true } });
+  // 마이그로스 메뉴는 별도 묶음이 아니라 기존 관리자 묶음 안에 들어간다.
+  const growthAdminItems: GrowthPlacement<NavItem>[] = [
+    place("인사이트", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
+    place("회원·조직", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
+    place("회원·조직", { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: `${growthRoot}/workspace/assignments`, icon: Building2 }),
+    place("회원·조직", { key: 'growthInstructors', label: growthText("강사 관리"), href: `${growthRoot}/instructors`, icon: UserCog }),
+    // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
+    place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
+    place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
+    ...(canOpenGrowthWork(caps, 'can_educate') ? [
+      place("학습 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
+      place("학습 운영", { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
+    ] : []),
+    ...(caps?.administrator ? [
+      place("학습 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
+      place("학습 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
+    ] : []),
+    place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
+    place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),
+  ];
+  const navGroups: NavGroup[] | null = adminMenu
+    ? buildAdminNavGroups<NavItem, NavGroup>(adminGroups, showGrowthAdminItems ? growthAdminItems : null)
+        .map((g) => ({ ...g, items: filterItems(g.items, "admin") }))
         .filter((g) => g.items.length > 0)
     : null;
   // Track collapsed groups (admin only)
@@ -451,7 +468,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
           </button>
           <div className="flex-1" />
           {/* <GuidedTourButton role={activeRole as "student" | "teacher" | "admin"} /> */}
-          {activeRole !== "admin" && (
+          {!adminMenu && (
             <div data-tour="language-toggle"><LanguageToggle /></div>
           )}
           <RoleSwitcher />

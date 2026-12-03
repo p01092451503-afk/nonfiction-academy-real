@@ -1,5 +1,8 @@
 import type { GrowthCapabilities } from './rolePolicy';
 
+/** 기존 관리자 메뉴 안에서 온라인 「강의/평가 관리」와 구분되는 마이그로스 과정 메뉴 이름. */
+export const OFFLINE_COURSE_MENU_LABEL = '오프라인 교육 과정 관리';
+
 export function managementRoot(path: string) {
   return path.startsWith('/trainer/my-growth') ? '/trainer/my-growth' : '/admin/my-growth';
 }

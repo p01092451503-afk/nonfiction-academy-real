@@ -5,12 +5,12 @@ import { useSystemSettings } from "@/hooks/useSystemSettings";
 import RouteSkeleton from "@/components/RouteSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { canAccessMyGrowth, MY_GROWTH_ENABLED } from "@/features/mygrowth/access";
+import { canAccessMyGrowth, growthLanding, MY_GROWTH_ENABLED } from "@/features/mygrowth/access";
 import { useCapabilities } from '@/features/mygrowth/screens/data';
 
 const RoleBasedRedirect = () => {
   const { user, isLoading } = useUser();
-  const { primaryRole } = useUserRole();
+  const { primaryRole, roles } = useUserRole();
   const { teacherRoleEnabled, isLoading: settingsLoading } = useSystemSettings();
   const userId = user?.id ?? null;
   const reviewer = useQuery({
@@ -40,14 +40,8 @@ const RoleBasedRedirect = () => {
     serverConfirmedReviewer: reviewer.data === true,
   })) {
     if (capabilities.isPending || capabilities.isFetching) return <RouteSkeleton />;
-    if (!capabilities.isError && capabilities.data?.trainer === true) {
-      return <Navigate to="/trainer/my-growth/workspace/training" replace />;
-    }
-    if (!capabilities.isError && capabilities.data?.administrator === true) {
-      return <Navigate to="/admin/my-growth/status" replace />;
-    }
-    // 관리자 권한이 있는 검수 계정은 마이그로스가 합쳐진 관리자 화면에서 시작한다.
-    return <Navigate to={primaryRole === "admin" ? "/admin" : "/my-growth"} replace />;
+    // 관리자 권한도 가진 트레이너는 마이그로스가 합쳐진 기존 관리자 화면에서 시작한다.
+    return <Navigate to={growthLanding(roles, capabilities.isError ? undefined : capabilities.data)} replace />;
   }
 
   switch (primaryRole) {

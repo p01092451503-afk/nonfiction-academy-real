@@ -27,3 +27,13 @@ export function existingHome(roles: readonly string[]): string {
 export function usesAdminShell(roles: readonly string[] | null | undefined, serverConfirmedEducationTeam: boolean): boolean {
   return serverConfirmedEducationTeam === true && existingHome(roles ?? []) === '/admin';
 }
+
+/**
+ * 로그인 직후 검수 계정이 처음 보는 화면. 관리자 권한도 가진 트레이너는 마이그로스가 합쳐진 기존 관리자 화면에서 시작한다.
+ * 이동할 주소만 정하며, 각 화면의 접근은 기존 관리자 권한과 서버 범위가 따로 지킨다.
+ */
+export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean } | undefined): string {
+  if (caps?.trainer === true) return usesAdminShell(roles, true) ? '/admin' : '/trainer/my-growth/workspace/training';
+  if (caps?.administrator === true) return '/admin/my-growth/status';
+  return existingHome(roles ?? []) === '/admin' ? '/admin' : '/my-growth';
+}
