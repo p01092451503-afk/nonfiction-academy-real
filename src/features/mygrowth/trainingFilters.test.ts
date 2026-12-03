@@ -3,8 +3,8 @@ import { emptyTrainingFilters, filterTrainingRecords } from './trainingFilters';
 
 const records = [
   { id: 'education', title: '향수 교육', trainer_name: 'Kim 선임', branch_name: '성수', training_date: '2026-11-15', summary: '비공개 메모' },
-  { id: 'field', title: '현장 코칭', trainer_name: 'Park 선임', branch_name: '성수', training_date: '2026-11-18', summary: '' },
-  { id: 'manager', title: '매니저 코칭', trainer_name: 'Kim 선임', branch_name: '한남', training_date: '2026-11-19', summary: '' },
+  { id: 'field', title: '필드 코칭', trainer_name: 'Park 선임', branch_name: '성수', training_date: '2026-11-18', summary: '' },
+  { id: 'manager', title: '스토어매니저 필드 코칭', trainer_name: 'Kim 선임', branch_name: '한남', training_date: '2026-11-19', summary: '' },
 ];
 
 describe('교육·코칭 목록 검색', () => {

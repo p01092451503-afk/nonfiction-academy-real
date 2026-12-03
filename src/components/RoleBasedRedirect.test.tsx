@@ -34,7 +34,7 @@ describe('시연 계정 로그인 시작 화면', () => {
     mocks.rpc.mockResolvedValue({ data: true, error: null }); mount();
     await screen.findByTestId('/my-growth'); expect(mocks.rpc).toHaveBeenCalledWith('is_mygrowth_reviewer');
   });
-  it('정식 본사 트레이너는 관리자 역할 유무와 관계없이 본사 교육 화면으로 이동합니다', async () => {
+  it('정식 트레이너는 관리자 역할 유무와 관계없이 본사 교육 화면으로 이동합니다', async () => {
     mocks.role = 'admin';
     mocks.rpc.mockImplementation(async (name: string) => ({ data: name === 'is_mygrowth_reviewer' ? true : { trainer: true, administrator: true }, error: null }));
     mount(); await screen.findByTestId('/trainer/my-growth/workspace/training');

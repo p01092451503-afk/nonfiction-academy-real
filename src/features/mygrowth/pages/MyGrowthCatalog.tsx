@@ -17,7 +17,6 @@ import { useUser } from '@/contexts/UserContext';
 import { QueryState } from '../screens/Shared';
 
 export type OfflineCourse = { id: string; title: string; training_type: string; default_minutes: number; description: string | null; active: boolean };
-type Instructor = { id: string; name: string; kind: 'hq' | 'external'; affiliation: string | null; course_ids: string[]; note: string | null; active: boolean };
 type Senior = { user_id: string; name: string; branch: string };
 type Material = { id: string; filename: string; bytes: number; created_at: string; training_title: string; training_date: string; branch: string; uploader: string | null };
 
@@ -68,38 +67,13 @@ export function OfflineCourses() { useTranslation(); const { roles } = useUser()
 }
 
 export function Instructors() { useTranslation(); const root = managementRoot(useLocation().pathname);
-  const client = useQueryClient();
-  const key = ['mygrowth-instructors'];
-  const query = useQuery({ queryKey: key, ...fresh, queryFn: async () => { const { data, error } = await supabase.rpc('mygrowth_instructor_list'); if (error) throw error; return data as unknown as { seniors: Senior[]; others: Instructor[] }; } });
-  const courses = useOfflineCourses();
-  const [form, setForm] = useState<{ id: string | null; name: string; kind: 'hq' | 'external'; affiliation: string; courses: string[]; note: string; active: boolean } | null>(null);
-  const [notice, setNotice] = useState('');
-  const save = useMutation({ mutationFn: async () => {
-    if (!form) return;
-    const { error } = await supabase.rpc('mygrowth_instructor_save', { _id: form.id, _name: form.name, _kind: form.kind, _affiliation: form.affiliation, _course_ids: form.courses, _note: form.note, _active: form.active });
-    if (error) throw error;
-  }, onSuccess: async () => { await client.invalidateQueries({ queryKey: key }); setForm(null); setNotice(growthText("강사 정보를 저장했습니다.")); }, onError: () => setNotice(growthText("저장하지 못했습니다. 입력을 확인해 주십시오.")) });
-  const courseName = (id: string) => courses.data?.find(c => c.id === id)?.title;
+  // 외부 강사 없음(고객사 결정): 등록 기능을 없애고 지정된 트레이너만 보여 준다.
+  const query = useQuery({ queryKey: ['mygrowth-instructors'], ...fresh, queryFn: async () => { const { data, error } = await supabase.rpc('mygrowth_instructor_list'); if (error) throw error; return data as unknown as { seniors: Senior[] }; } });
   return <div className="min-w-0 space-y-6">
-    <Header icon={UserRoundCog} title={growthText("강사 관리")} sub={growthText("본사 트레이너 · 외부 강사")} action={!form && <Button onClick={() => setForm({ id: null, name: '', kind: 'hq', affiliation: '', courses: [], note: '', active: true })}><Plus className="h-4 w-4" />{growthText("강사 추가")}</Button>} />
-    {notice && <Alert><AlertDescription>{notice}</AlertDescription></Alert>}
-    {form && <form className="grid min-w-0 gap-4 border-b-2 border-border/80 pb-6" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
-      <div className="grid min-w-0 gap-4 sm:grid-cols-3">
-        <div className="min-w-0 space-y-2"><Label htmlFor="ins-name">{growthText("이름")}</Label><Input id="ins-name" required maxLength={80} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
-        <div className="min-w-0 space-y-2"><Label htmlFor="ins-kind">{growthText("구분")}</Label><select id="ins-kind" className={sel} value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value as 'hq' | 'external' })}><option value="hq">{growthText("본사 강사")}</option><option value="external">{growthText("외부 강사")}</option></select></div>
-        <div className="min-w-0 space-y-2"><Label htmlFor="ins-aff">{growthText("소속 · 선택")}</Label><Input id="ins-aff" maxLength={120} value={form.affiliation} onChange={e => setForm({ ...form, affiliation: e.target.value })} /></div>
-      </div>
-      <fieldset className="min-w-0 space-y-2"><legend className="text-sm font-medium">{growthText("담당 과정")}</legend>{!courses.data?.length ? <p className="text-sm text-muted-foreground">{growthText("먼저 강의 관리에서 오프라인 과정을 등록해 주십시오.")}</p> : <div className="flex min-w-0 flex-wrap gap-4">{courses.data.map(c => <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.courses.includes(c.id)} onChange={e => setForm({ ...form, courses: e.target.checked ? [...form.courses, c.id] : form.courses.filter(x => x !== c.id) })} />{c.title}</label>)}</div>}</fieldset>
-      <div className="min-w-0 space-y-2"><Label htmlFor="ins-note">{growthText("메모 · 선택")}</Label><Textarea id="ins-note" maxLength={1000} value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
-      <label className="flex items-center gap-2 text-sm"><Switch checked={form.active} onCheckedChange={v => setForm({ ...form, active: v })} />{growthText("활동 중")}</label>
-      <div className="flex gap-2"><Button type="submit" disabled={save.isPending}>{growthText("저장")}</Button><Button type="button" variant="outline" onClick={() => setForm(null)}>{growthText("취소")}</Button></div>
-    </form>}
+    <Header icon={UserRoundCog} title={growthText("트레이너 목록")} sub={growthText("교육과 필드 코칭을 맡는 트레이너입니다.")} />
     <QueryState query={query}>
-      <section className="min-w-0"><div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">{growthText("본사 교육팀 트레이너")}</h2><Button asChild variant="ghost" size="sm"><Link to={`${root}/workspace/assignments`}>{growthText("지점 담당자 지정")}</Link></Button></div>
-        {!query.data?.seniors.length ? <p className="py-6 text-sm text-muted-foreground">{growthText("등록된 본사 트레이너가 없습니다.")}</p> : <ul>{query.data.seniors.map(s => <li key={s.user_id} className="border-b-2 border-border/80 py-4"><p className="font-medium">{s.name}</p><p className="text-sm text-muted-foreground">{s.branch} {growthText("· 트레이너")}</p></li>)}</ul>}
-      </section>
-      <section className="min-w-0 mt-8"><h2 className="font-semibold">{growthText("본사·외부 강사")}</h2>
-        {!query.data?.others.length ? <p className="py-6 text-sm text-muted-foreground">{growthText("등록된 강사가 없습니다.")}</p> : <ul>{query.data.others.map(i => <li key={i.id} className="flex min-w-0 items-center justify-between gap-3 border-b-2 border-border/80 py-4"><div className="min-w-0"><p className="font-medium break-words">{i.name}{!i.active && <span className="ml-2 text-xs text-muted-foreground">{growthText("활동 중지")}</span>}</p><p className="text-sm text-muted-foreground break-words">{i.kind === 'hq' ? growthText("본사 강사") : growthText("외부 강사")}{i.affiliation ? ` · ${i.affiliation}` : ''}{i.course_ids.length ? ` · ${i.course_ids.map(courseName).filter(Boolean).join(', ')}` : ''}</p></div><Button variant="outline" size="sm" onClick={() => setForm({ id: i.id, name: i.name, kind: i.kind, affiliation: i.affiliation ?? '', courses: i.course_ids, note: i.note ?? '', active: i.active })}><Pencil className="h-4 w-4" />{growthText("수정")}</Button></li>)}</ul>}
+      <section className="min-w-0"><div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">{growthText("트레이너")}</h2><Button asChild variant="ghost" size="sm"><Link to={`${root}/workspace/assignments`}>{growthText("지점 담당자 지정")}</Link></Button></div>
+        {!query.data?.seniors.length ? <p className="py-6 text-sm text-muted-foreground">{growthText("등록된 트레이너가 없습니다.")}</p> : <ul>{query.data.seniors.map(s => <li key={s.user_id} className="border-b-2 border-border/80 py-4"><p className="font-medium">{s.name}</p></li>)}</ul>}
       </section>
     </QueryState>
   </div>;

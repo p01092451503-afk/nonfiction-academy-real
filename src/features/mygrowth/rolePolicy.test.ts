@@ -7,13 +7,13 @@ describe('성장 역할별 업무 범위', () => {
     expect(canOpenGrowthWork(employee, 'plans')).toBe(false);
     expect(growthWorkItems(employee)).toEqual(['reports']);
   });
-  it('스토어매니저는 매장 코칭을 담당하고 본사 집합 교육을 등록하지 않습니다', () => {
+  it('스토어매니저는 스토어매니저 필드 코칭을 담당하고 본사 집합 교육을 등록하지 않습니다', () => {
     const c = { ...employee, manager: true };
     expect(growthWorkItems(c)).toEqual(['staff', 'team', 'plans', 'manager-coaching', 'reports']);
     expect(canOpenGrowthWork(c, 'can_educate')).toBe(false);
     expect(growthWorkItems(c)).not.toContain('visit-coaching');
   });
-  it('본사 트레이너는 집합 교육을 운영하고 매장 코칭이나 직원 계획을 조회하지 않습니다', () => {
+  it('트레이너는 집합 교육을 운영하고 스토어매니저 필드 코칭이나 직원 계획을 조회하지 않습니다', () => {
     const c = { ...employee, trainer: true, can_educate: true, can_appoint: true };
     expect(growthWorkItems(c)).toContain('training');
     expect(growthWorkItems(c)).toContain('visit-coaching');

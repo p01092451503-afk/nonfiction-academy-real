@@ -10,7 +10,7 @@ export type ReviewAccess = z.infer<typeof reviewAccessSchema>;
 
 /** 서버가 확인한 역할만 표시한다. 역할이 하나도 없으면 명단에 있어도 화면은 열리지 않는다. */
 export function accountRoles(a: ReviewAccount): string[] {
-  const roles = [a.administrator && '관리자', a.trainer && '트레이너 · 본사 교육팀', a.manager && '스토어매니저', a.employee && '직원'].filter(Boolean) as string[];
+  const roles = [a.administrator && '관리자', a.trainer && '트레이너', a.manager && '스토어매니저', a.employee && '직원'].filter(Boolean) as string[];
   return roles.length ? roles : ['역할 미지정'];
 }
 

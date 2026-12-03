@@ -414,6 +414,13 @@
       "when": 1796281515302,
       "tag": "0058_mygrowth_customer_decisions_20261203",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796283238024,
+      "tag": "0059_mygrowth_remove_external_instructors",
+      "breakpoints": true
     }
   ]
 }

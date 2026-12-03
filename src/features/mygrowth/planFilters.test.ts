@@ -4,7 +4,7 @@ import { emptyPlanFilters, filterPlanRecords } from './planFilters';
 const rows = [
   { title: '향 교육', branch_name: '성수', employee_name: '김직원', session_kind: 'education', plan_id: 'p1', body: '비공개 원문' },
   { title: 'Field 실습', branch_name: '성수', employee_name: '이직원', session_kind: 'field_coaching', plan_id: null },
-  { title: '매니저 코칭', branch_name: null, employee_name: '김직원', session_kind: 'manager_coaching', plan_id: 'p2' },
+  { title: '스토어매니저 필드 코칭', branch_name: null, employee_name: '김직원', session_kind: 'manager_coaching', plan_id: 'p2' },
 ];
 describe('실행 계획 목록 검색', () => {
   it('기본 조건은 허용된 세 기록을 유지합니다', () => expect(filterPlanRecords(rows, emptyPlanFilters())).toEqual(rows));
