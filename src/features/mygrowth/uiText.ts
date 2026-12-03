@@ -1643,6 +1643,7 @@ const T: Record<string, [string, string, string, string]> = {
 "일시": ["Date and time", "日時", "日期时间", "日期時間"],
 "진행 시간": ["Duration", "実施時間", "时长", "時長"],
 "제목": ["Title", "タイトル", "标题", "標題"],
+"{{first}} 외 {{n}}개": ["{{first}} and {{n}} more", "{{first}} ほか{{n}}件", "{{first}}等另外{{n}}项", "{{first}}等另外{{n}}項"],
 };
 const IDX: Record<string, number> = { en: 0, ja: 1, 'zh-CN': 2, zh: 2, yue: 3 };
 export function k(ko: string, vars?: Record<string, string | number>): string {

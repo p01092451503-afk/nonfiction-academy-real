@@ -85,7 +85,7 @@ const WebVitalsMonitor = () => {
     return (
       <button
         onClick={() => togglePanel(true)}
-        className="fixed bottom-4 right-4 z-50 h-10 w-10 rounded-full bg-background/95 backdrop-blur-md border border-border shadow-lg flex items-center justify-center hover:bg-accent transition-colors"
+        className="fixed bottom-4 right-4 z-50 h-10 w-10 rounded-full bg-background/95 backdrop-blur-md border border-border shadow-lg hidden md:flex items-center justify-center hover:bg-accent transition-colors"
         aria-label="Web Vitals 열기"
         title="Web Vitals"
       >

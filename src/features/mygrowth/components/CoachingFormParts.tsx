@@ -53,12 +53,13 @@ export function StaffPicker({ title, staff, selected, onChange, branchChosen, al
 /**
  * Save and cancel buttons. On a phone the bar stays at the bottom of the screen within thumb reach,
  * names the items still missing, and asks before discarding what was typed.
+ * It sits above the learner bottom menu when that menu is on screen (see MobileGrowthNav).
  */
-export function FormActionBar({ pending, saveLabel, missing, error, dirty, onCancel, aboveNav = false }: { pending: boolean; saveLabel: ReactNode; missing: string[]; error?: string; dirty: boolean; onCancel: () => void; aboveNav?: boolean }) {
+export function FormActionBar({ pending, saveLabel, missing, error, dirty, onCancel }: { pending: boolean; saveLabel: ReactNode; missing: string[]; error?: string; dirty: boolean; onCancel: () => void }) {
   const [asking, setAsking] = useState(false);
-  return <div className={`sticky z-20 -mx-6 space-y-3 border-t border-border bg-background/95 px-6 pt-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none ${aboveNav ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))] pb-3' : 'bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}>
+  return <div className={`sticky z-20 -mx-6 space-y-3 border-t border-border bg-background/95 px-6 pt-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:!p-0 md:backdrop-blur-none`} style={{ bottom: 'var(--mg-bottom-nav, 0px)', paddingBottom: 'calc(0.75rem + var(--mg-bottom-safe, env(safe-area-inset-bottom)))' }}>
     {error && <p role="alert" className="flex min-w-0 items-start gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 break-words">{error}</span></p>}
-    {!error && missing.length > 0 && <p className="min-w-0 break-words text-sm text-muted-foreground"><span className="font-medium text-foreground">{k('입력이 남은 항목')}</span> · {missing.join(', ')}</p>}
+    {!error && missing.length > 0 && <p className="min-w-0 break-words text-sm text-muted-foreground"><span className="font-medium text-foreground">{k('입력이 남은 항목')}</span> · {missing.length > 3 ? k('{{first}} 외 {{n}}개', { first: missing[0], n: missing.length - 1 }) : missing.join(', ')}</p>}
     <div className="flex min-w-0 gap-3 md:justify-end">
       <Button type="button" variant="outline" className="h-12 shrink-0 px-5 text-base md:h-10 md:text-sm" disabled={pending} onClick={() => dirty ? setAsking(true) : onCancel()}>{k('취소')}</Button>
       <Button type="submit" className="h-12 min-w-0 flex-1 text-base md:h-10 md:flex-none md:text-sm" disabled={pending}>{pending ? <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" /> : <Save className="h-5 w-5" />}{saveLabel}</Button>

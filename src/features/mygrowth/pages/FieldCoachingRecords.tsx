@@ -109,7 +109,7 @@ export default function FieldCoachingRecords() {
           <div className="min-w-0 space-y-2"><Label htmlFor="record-result">{k('코칭 결과')}</Label><p className="text-xs text-muted-foreground">{k('이번 코칭에서 전달한 피드백과 결과를 적습니다. 직원 실행 계획의 후속 판정과는 별개입니다.')}</p><Textarea id="record-result" required maxLength={5000} rows={6} value={form.result} onChange={e => setForm({ ...form, result: e.target.value })} /></div>
         </div>
       </fieldset>
-      <FormActionBar pending={save.isPending} saveLabel={k('코칭 기록 저장')} missing={missing} error={notice} dirty={dirty} aboveNav={learnerArea} onCancel={() => { setEditing(false); setNotice(''); }} />
+      <FormActionBar pending={save.isPending} saveLabel={k('코칭 기록 저장')} missing={missing} error={notice} dirty={dirty} onCancel={() => { setEditing(false); setNotice(''); }} />
       <SaveConfirm open={confirming} onOpenChange={setConfirming} confirmLabel={k('코칭 기록 저장')} onConfirm={() => save.mutate()} rows={[[k('코칭 주제'), form.title], [k('일시'), `${form.date} ${form.time}`], [k('진행 시간'), k('{{n}}분', { n: form.minutes })], [k('지점'), branches.find(b => b.branch_id === form.branch)?.branch_name ?? ''], [k('코칭받은 직원'), staff.filter(p => form.targets.includes(p.user_id)).map(p => p.full_name).join(', ')]]} />
     </form>
     : selected ? <div className="space-y-6">
