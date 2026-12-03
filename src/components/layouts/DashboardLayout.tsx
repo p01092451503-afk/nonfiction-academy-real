@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, ListChecks, ShieldCheck, BookOpen, UserCog, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
   LogOut, Menu, X, ChevronRight, ChevronDown, GraduationCap, CalendarCheck, Activity, Building2, Bell, Megaphone, FileText, BarChart3, Video,
-  PanelLeftClose, PanelLeftOpen, Languages, Layers, Archive, Smartphone,
+  PanelLeftClose, PanelLeftOpen, ChevronsLeftRight, ChevronsRightLeft, Languages, Layers, Archive, Smartphone,
   Info, Globe2, Database, BookMarked,
   Sprout,
 } from "lucide-react";
@@ -81,6 +81,16 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     if (typeof window === "undefined") return false;
     return localStorage.getItem("sidebar-collapsed") === "true";
   });
+  const [sidebarWide, setSidebarWide] = useState(() => {
+    try { return localStorage.getItem("sidebar-wide") === "true"; } catch { return false; }
+  });
+  const toggleSidebarWidth = () => {
+    setSidebarWide((previous) => {
+      const next = !previous;
+      try { localStorage.setItem("sidebar-wide", String(next)); } catch { /* noop */ }
+      return next;
+    });
+  };
   const [hasNewAnnouncement, setHasNewAnnouncement] = useState(false);
   const [hasNewBoardPost, setHasNewBoardPost] = useState(false);
   const [hasAssignedTracks, setHasAssignedTracks] = useState(false);
@@ -366,21 +376,21 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     const isGrowthItem = item.key.startsWith('growth') || item.key === 'coachingPlans';
     return (
       <Link key={item.href} to={item.href} onClick={() => setSidebarOpen(false)}
-        className={`nav-item ${isActive ? "nav-item-active" : ""} ${sidebarCollapsed ? "justify-center px-2" : ""}`}
+        className={`nav-item relative min-w-0 whitespace-nowrap ${isActive ? "nav-item-active" : ""} ${sidebarCollapsed ? "justify-center px-2" : ""}`}
         aria-current={isActive ? "page" : undefined}
-        title={sidebarCollapsed ? item.label : undefined}
+        title={item.label}
         {...(item.tourId ? { "data-tour": item.tourId } : {})}>
-        <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
-        {!sidebarCollapsed && <span>{item.label}</span>}
+        <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+        {!sidebarCollapsed && <span className="min-w-0 truncate">{item.label}</span>}
         {isGrowthItem && (sidebarCollapsed
           ? <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-primary/60" aria-hidden="true" />
           : <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${isActive ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary"}`} title="My Growth" data-testid="growth-menu-mark"><Sprout className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" /><span className="sr-only">My Growth</span></span>)}
         {!sidebarCollapsed && item.showNew && (
-          <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold leading-none rounded bg-destructive text-destructive-foreground animate-pulse">
+          <span className="shrink-0 ml-1.5 px-1.5 py-0.5 text-[10px] font-bold leading-none rounded bg-destructive text-destructive-foreground animate-pulse">
             NEW
           </span>
         )}
-        {!sidebarCollapsed && isActive && <ChevronRight className="h-3.5 w-3.5 ml-auto" aria-hidden="true" />}
+        {!sidebarCollapsed && isActive && <ChevronRight className="h-3.5 w-3.5 ml-auto shrink-0" aria-hidden="true" />}
         {sidebarCollapsed && item.showNew && (
           <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-destructive animate-pulse" aria-hidden="true" />
         )}
@@ -390,13 +400,13 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
 
   return (
     <ContentClassContext.Provider value={setOutletContentClass}>
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-w-0 min-h-screen bg-background">
       {sidebarOpen && (
         <div className="fixed inset-0 bg-foreground/20 backdrop-blur-sm z-40 lg:hidden" aria-hidden="true" onClick={() => setSidebarOpen(false)} />
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen bg-sidebar border-r border-sidebar-border flex flex-col transition-[transform,width] duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"} ${sidebarCollapsed ? "w-16" : "w-64"}`}
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen max-w-[calc(100vw-1.5rem)] shrink-0 bg-sidebar border-r border-sidebar-border flex min-w-0 flex-col transition-[transform,width] duration-300 motion-reduce:transition-none ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"} ${sidebarCollapsed ? "w-16" : sidebarWide ? "w-[28rem]" : "w-80"}`}
         role="navigation"
         aria-label={t("nav.mainNavigation", "메인 내비게이션")}
       >
@@ -421,7 +431,23 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
           )}
         </div>
 
-        <nav className={`flex-1 overflow-y-auto py-4 ${sidebarCollapsed ? "px-2 space-y-1" : "px-3 space-y-4"}`} data-tour="sidebar-nav" aria-label={t("nav.sideNavigation", "사이드 메뉴")}>
+        {!sidebarCollapsed && (
+          <div className="flex justify-end px-3 pb-1">
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={toggleSidebarWidth}
+                    aria-label={sidebarWide ? "메뉴 폭 줄이기" : "메뉴 폭 넓히기"} aria-pressed={sidebarWide}>
+                    {sidebarWide ? <ChevronsRightLeft aria-hidden="true" /> : <ChevronsLeftRight aria-hidden="true" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right">{sidebarWide ? "메뉴 폭 줄이기" : "메뉴 폭 넓히기"}</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+        )}
+
+        <nav className={`min-w-0 flex-1 overflow-x-hidden overflow-y-auto py-4 ${sidebarCollapsed ? "px-2 space-y-1" : "px-3 space-y-4"}`} data-tour="sidebar-nav" aria-label={t("nav.sideNavigation", "사이드 메뉴")}>
           {navGroups ? (
             navGroups.map((group) => {
               const isGroupCollapsed = !!collapsedGroups[group.label];
@@ -452,9 +478,9 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
         </nav>
 
         <div className="p-4 border-t border-sidebar-border">
-          <button onClick={handleSignOut} className={`nav-item w-full text-muted-foreground hover:text-destructive ${sidebarCollapsed ? "justify-center px-2" : ""}`} aria-label={t("auth.logout")} title={sidebarCollapsed ? t("auth.logout") : undefined}>
-            <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
-            {!sidebarCollapsed && <span>{t("auth.logout")}</span>}
+          <button onClick={handleSignOut} className={`nav-item min-w-0 whitespace-nowrap w-full text-muted-foreground hover:text-destructive ${sidebarCollapsed ? "justify-center px-2" : ""}`} aria-label={t("auth.logout")} title={t("auth.logout")}>
+            <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            {!sidebarCollapsed && <span className="truncate">{t("auth.logout")}</span>}
           </button>
         </div>
       </aside>
