@@ -18,6 +18,15 @@ export default {
         display: ['"Playfair Display"', '"Noto Serif KR"', 'serif'],
       },
       colors: {
+        growth: {
+          online: "hsl(var(--growth-online))",
+          training: "hsl(var(--growth-training))",
+          field: "hsl(var(--growth-field))",
+          manager: "hsl(var(--growth-manager))",
+          "icon-foreground": "hsl(var(--growth-icon-foreground))",
+          "plan-surface": "hsl(var(--growth-plan-surface))",
+          "plan-foreground": "hsl(var(--growth-plan-foreground))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

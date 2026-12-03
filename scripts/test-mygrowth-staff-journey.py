@@ -9,17 +9,17 @@ MANAGER = 'f1000000-0000-4000-8000-000000000002'
 
 class StaffJourneyRules(m.TrainingRules):
     def test_directory_only_existing_targets(self):
-        self.assertEqual(self.sql(m.session(m.A)+"SELECT count(*) FROM public.mygrowth_staff_directory();"), ['2'])
+        self.assertEqual(self.sql(m.session(m.A)+f"SELECT count(*) FROM public.mygrowth_staff_directory() WHERE user_id='{m.STAFF}';"), ['1'])
     def test_attended_monthly_records(self):
         self.assertEqual(self.sql(m.session(m.A)+f"SELECT count(*) FROM jsonb_array_elements(public.mygrowth_staff_feed('{m.STAFF}')) r WHERE r->>'occurred_on'='2026-10-15' AND r->>'status'='attended';"), ['1'])
     def test_other_branch_direct_reads_denied(self):
         self.sql(m.session(m.B)+self.denied(f"public.mygrowth_staff_feed('{m.STAFF}')")+self.denied(f"public.mygrowth_staff_detail('{m.STAFF}','{FIELD}')"))
     def test_employee_cannot_read_staff_directory(self):
         self.sql(m.session(m.STAFF)+self.denied('public.mygrowth_staff_directory()'))
-    def test_education_authority_is_not_staff_authority(self):
-        self.sql(m.session(m.HQ)+self.denied('public.mygrowth_staff_directory()'))
-    def test_other_manager_author_not_visible(self):
-        self.sql(f"UPDATE public.mygrowth_trainings SET trainer_id='{m.B}' WHERE id='{MANAGER}';"+m.session(m.A)+self.denied(f"public.mygrowth_staff_detail('{m.STAFF}','{MANAGER}')"))
+    def test_education_team_reads_staff_directory(self):
+        self.assertEqual(self.sql(m.session(m.HQ)+f"SELECT count(*) FROM public.mygrowth_staff_directory() WHERE user_id='{m.STAFF}';"), ['1'])
+    def test_other_manager_author_visible_for_current_employee(self):
+        self.assertEqual(self.sql(f"UPDATE public.mygrowth_trainings SET trainer_id='{m.B}' WHERE id='{MANAGER}';"+m.session(m.A)+f"SELECT public.mygrowth_staff_detail('{m.STAFF}','{MANAGER}')->>'training_id';"), [MANAGER])
     def test_trainer_only_cannot_read_manager_notes(self):
         self.sql(f"UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.A}' AND role='store_manager';"+m.session(m.A)+self.denied(f"public.mygrowth_staff_detail('{m.STAFF}','{MANAGER}')"))
     def test_revoked_reviewer_blocks_all_reads(self):

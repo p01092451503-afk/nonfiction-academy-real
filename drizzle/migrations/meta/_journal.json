@@ -260,6 +260,139 @@
       "when": 1796099415771,
       "tag": "0036_learning_read_initplans",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796278001000,
+      "tag": "0037_mygrowth_courses_instructors_materials",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796278002000,
+      "tag": "0038_mygrowth_scoped_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796278003000,
+      "tag": "0039_mygrowth_notification_metadata_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796278004000,
+      "tag": "0040_mygrowth_hq_training_store_coaching_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796278005000,
+      "tag": "0041_mygrowth_store_manager_followup_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796278006000,
+      "tag": "0042_mygrowth_store_manager_plan_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796278007000,
+      "tag": "0043_mygrowth_post_execution_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796278008000,
+      "tag": "0044_mygrowth_meeting_plan_lock_no_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796278009000,
+      "tag": "0045_mygrowth_meeting_hq_and_transfer_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796278010000,
+      "tag": "0046_mygrowth_meeting_scoped_reports_completion_year",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796278011000,
+      "tag": "0047_mygrowth_keep_lms_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796278012000,
+      "tag": "0048_mygrowth_meeting_plan_lock_atomic_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796278013000,
+      "tag": "0049_mygrowth_five_roles_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796278014000,
+      "tag": "0050_mygrowth_admin_coaching_assignment_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796278015000,
+      "tag": "0051_mygrowth_admin_hq_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796278016000,
+      "tag": "0052_mygrowth_store_manager_registration_transfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796278017000,
+      "tag": "0053_mygrowth_hq_visit_coaching_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796278018000,
+      "tag": "0054_mygrowth_related_online_courses",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796278019000,
+      "tag": "0055_mygrowth_related_courses_rpc_only_grants",
+      "breakpoints": true
     }
   ]
 }

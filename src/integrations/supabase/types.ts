@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.5"
-  }
   public: {
     Tables: {
       announcement_i18n: {
@@ -2187,6 +2182,7 @@ export type Database = {
       mygrowth_field_coaching: {
         Row: {
           feedback: string | null
+          hq_visit: boolean
           next_action: string | null
           observation: string | null
           training_id: string
@@ -2194,12 +2190,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           feedback?: string | null
+          hq_visit?: boolean
           next_action?: string | null
           observation?: string | null
           training_id: string
         }
         Update: {
           feedback?: string | null
+          hq_visit?: boolean
           next_action?: string | null
           observation?: string | null
           training_id?: string
@@ -2264,6 +2262,56 @@ export type Database = {
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "mygrowth_action_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_instructors: {
+        Row: {
+          active: boolean
+          affiliation: string | null
+          course_ids: string[]
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          name: string
+          note: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          affiliation?: string | null
+          course_ids?: string[]
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          name: string
+          note?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          affiliation?: string | null
+          course_ids?: string[]
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          name?: string
+          note?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_instructors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -2627,6 +2675,8 @@ export type Database = {
       }
       mygrowth_materials: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           bytes: number
           created_at: string
           filename: string
@@ -2638,6 +2688,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           bytes: number
           created_at?: string
           filename: string
@@ -2648,6 +2700,8 @@ export type Database = {
           uploaded_by: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           bytes?: number
           created_at?: string
           filename?: string
@@ -2663,6 +2717,53 @@ export type Database = {
             columns: ["training_id"]
             isOneToOne: false
             referencedRelation: "mygrowth_trainings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_offline_courses: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          default_minutes: number
+          description: string | null
+          id: string
+          tenant_id: string
+          title: string
+          training_type: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by: string
+          default_minutes: number
+          description?: string | null
+          id?: string
+          tenant_id: string
+          title: string
+          training_type: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          default_minutes?: number
+          description?: string | null
+          id?: string
+          tenant_id?: string
+          title?: string
+          training_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_offline_courses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -2736,6 +2837,42 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_related_courses: {
+        Row: {
+          course_id: string
+          linked_at: string
+          linked_by: string
+          training_id: string
+        }
+        Insert: {
+          course_id: string
+          linked_at?: string
+          linked_by: string
+          training_id: string
+        }
+        Update: {
+          course_id?: string
+          linked_at?: string
+          linked_by?: string
+          training_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_related_courses_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mygrowth_related_courses_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_trainings"
             referencedColumns: ["id"]
           },
         ]
@@ -2903,6 +3040,7 @@ export type Database = {
           id: string
           location: string
           planned_minutes: number
+          related_courses_version: number
           request_id: string
           request_payload: NonNullable<Json>
           session_kind: string
@@ -2925,6 +3063,7 @@ export type Database = {
           id?: string
           location: string
           planned_minutes: number
+          related_courses_version?: number
           request_id: string
           request_payload: NonNullable<Json>
           session_kind?: string
@@ -2946,6 +3085,7 @@ export type Database = {
           id?: string
           location?: string
           planned_minutes?: number
+          related_courses_version?: number
           request_id?: string
           request_payload?: NonNullable<Json>
           session_kind?: string
@@ -2981,6 +3121,9 @@ export type Database = {
           is_read: boolean | null
           message: string
           message_i18n: Json | null
+          mygrowth_event: string | null
+          mygrowth_plan_id: string | null
+          mygrowth_training_id: string | null
           title: string
           title_i18n: Json | null
           type: string | null
@@ -2994,6 +3137,9 @@ export type Database = {
           is_read?: boolean | null
           message: string
           message_i18n?: Json | null
+          mygrowth_event?: string | null
+          mygrowth_plan_id?: string | null
+          mygrowth_training_id?: string | null
           title: string
           title_i18n?: Json | null
           type?: string | null
@@ -3006,12 +3152,30 @@ export type Database = {
           is_read?: boolean | null
           message?: string
           message_i18n?: Json | null
+          mygrowth_event?: string | null
+          mygrowth_plan_id?: string | null
+          mygrowth_training_id?: string | null
           title?: string
           title_i18n?: Json | null
           type?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notifications_mygrowth_plan_id_fkey"
+            columns: ["mygrowth_plan_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_action_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_mygrowth_training_id_fkey"
+            columns: ["mygrowth_training_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_trainings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       platform_updates: {
         Row: {
@@ -4241,6 +4405,7 @@ export type Database = {
         }
         Returns: number
       }
+      mygrowth_admin_tenant: { Args: never; Returns: string }
       mygrowth_assignment_directory: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4265,9 +4430,22 @@ export type Database = {
         }
         Returns: number
       }
-      mygrowth_can_appoint: {
-        Args: Record<PropertyKey, never>
+      mygrowth_can_appoint: { Args: never; Returns: boolean }
+      mygrowth_course_company_scope: {
+        Args: { _course: string; _tenant: string }
         Returns: boolean
+      }
+      mygrowth_course_list: { Args: never; Returns: Json }
+      mygrowth_course_save: {
+        Args: {
+          _active: boolean
+          _default_minutes: number
+          _description: string
+          _id: string
+          _title: string
+          _training_type: string
+        }
+        Returns: string
       }
       mygrowth_create_field_coaching: {
         Args: {
@@ -4324,6 +4502,7 @@ export type Database = {
         Args: { _training: string }
         Returns: boolean
       }
+      mygrowth_edu_tenant: { Args: never; Returns: string }
       mygrowth_elearning_reference: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4336,9 +4515,10 @@ export type Database = {
           status: string
         }[]
       }
-      mygrowth_employee_feed: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
+      mygrowth_employee_feed: { Args: never; Returns: Json }
+      mygrowth_employee_read_scope: {
+        Args: { _employee: string }
+        Returns: boolean
       }
       mygrowth_field_coaching_list: {
         Args: Record<PropertyKey, never>
@@ -4368,6 +4548,19 @@ export type Database = {
       mygrowth_has_branch_role: {
         Args: { _branch_id: string; _role: string }
         Returns: boolean
+      }
+      mygrowth_instructor_list: { Args: never; Returns: Json }
+      mygrowth_instructor_save: {
+        Args: {
+          _active: boolean
+          _affiliation: string
+          _course_ids: string[]
+          _id: string
+          _kind: string
+          _name: string
+          _note: string
+        }
+        Returns: string
       }
       mygrowth_hq_open: { Args: Record<PropertyKey, never>; Returns: boolean }
       mygrowth_hq_visibility_state: {
@@ -4470,12 +4663,39 @@ export type Database = {
           user_id: string
         }[]
       }
+      mygrowth_manager_registration_directory: {
+        Args: never
+        Returns: {
+          assigned_at: string
+          assignment_id: string
+          branch_id: string
+          branch_name: string
+          full_name: string
+          user_id: string
+        }[]
+      }
+      mygrowth_manager_registration_history: {
+        Args: never
+        Returns: {
+          action: string
+          actor_name: string
+          branch_name: string
+          full_name: string
+          occurred_at: string
+          user_id: string
+        }[]
+      }
       mygrowth_manager_scope: {
         Args: { _branch: string; _tenant: string }
         Returns: boolean
       }
+      mygrowth_material_archive: {
+        Args: { _material: string }
+        Returns: undefined
+      }
       mygrowth_material_issue: { Args: { _material: string }; Returns: string }
       mygrowth_material_list: { Args: { _training: string }; Returns: Json }
+      mygrowth_material_overview: { Args: never; Returns: Json }
       mygrowth_material_redeem: { Args: { _ticket: string }; Returns: Json }
       mygrowth_material_reserve: {
         Args: { _bytes: number; _filename: string; _training: string }
@@ -4496,9 +4716,35 @@ export type Database = {
           updated_at: string
         }[]
       }
+      mygrowth_notification_visible: {
+        Args: { _event: string; _plan: string; _training: string }
+        Returns: boolean
+      }
       mygrowth_own_course_minutes: {
         Args: { _course: string }
         Returns: number
+      }
+      mygrowth_owner_read_target: {
+        Args: { _training: string }
+        Returns: boolean
+      }
+      mygrowth_plan_locked: { Args: { _plan: string }; Returns: boolean }
+      mygrowth_record_coaching_result: {
+        Args: {
+          _actual_minutes: number
+          _branch_id: string
+          _feedback: string
+          _location: string
+          _next_action: string
+          _observation: string
+          _original_language: string
+          _request_id: string
+          _target_ids: string[]
+          _title: string
+          _trainer_id: string
+          _training_date: string
+        }
+        Returns: string
       }
       mygrowth_record_feed: {
         Args: { _from?: string; _to?: string }
@@ -4515,6 +4761,48 @@ export type Database = {
           status: string
           title: string
         }[]
+      }
+      mygrowth_record_training_result: {
+        Args: {
+          _actual_minutes: number
+          _branch_id: string
+          _location: string
+          _request_id: string
+          _summary: string
+          _target_ids: string[]
+          _title: string
+          _trainer_id: string
+          _training_date: string
+          _training_type: string
+        }
+        Returns: string
+      }
+      mygrowth_record_visit_coaching_result: {
+        Args: {
+          _actual_minutes: number
+          _branch_id: string
+          _feedback: string
+          _location: string
+          _next_action: string
+          _observation: string
+          _request_id: string
+          _target_ids: string[]
+          _title: string
+          _trainer_id: string
+          _training_date: string
+        }
+        Returns: string
+      }
+      mygrowth_related_course_options: {
+        Args: { _training_id: string }
+        Returns: {
+          course_id: string
+          title: string
+        }[]
+      }
+      mygrowth_related_courses_detail: {
+        Args: { _training_id: string }
+        Returns: Json
       }
       mygrowth_save_action_plan: {
         Args: {
@@ -4534,6 +4822,23 @@ export type Database = {
           _status: string
         }
         Returns: number
+      }
+      mygrowth_save_related_courses: {
+        Args: {
+          _course_ids: string[]
+          _expected_version: number
+          _training_id: string
+        }
+        Returns: number
+      }
+      mygrowth_save_store_manager: {
+        Args: {
+          _branch_id: string
+          _expected_assigned_at: string
+          _expected_branch_id: string
+          _user_id: string
+        }
+        Returns: string
       }
       mygrowth_scoped_action_plans: {
         Args: Record<PropertyKey, never>
@@ -4879,3 +5184,4 @@ export const Constants = {
     },
   },
 } as const
+

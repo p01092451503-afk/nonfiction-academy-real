@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { ko, enUS } from "date-fns/locale";
 import { pickNotificationText } from "@/lib/notificationI18n";
+import { useNavigate, useLocation } from "react-router-dom";
+import { growthNotificationPath } from "@/features/mygrowth/notifications";
 
 const typeIcon: Record<string, React.ElementType> = {
   deadline: AlertTriangle,
@@ -18,6 +20,8 @@ const typeIcon: Record<string, React.ElementType> = {
 
 const NotificationBell = () => {
   const { user } = useUser();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -28,10 +32,11 @@ const NotificationBell = () => {
   const { data: notifications = [] } = useQuery({
     queryKey: ["notifications", user?.id],
     queryFn: async () => {
+      if (!user?.id) return [];
       const { data, error } = await supabase
         .from("notifications")
         .select("*")
-        .eq("user_id", user!.id)
+        .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) throw error;
@@ -44,9 +49,14 @@ const NotificationBell = () => {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
+  useEffect(() => {
+    if (open) void queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+  }, [open, queryClient, user?.id]);
+
   const markReadMutation = useMutation({
     mutationFn: async (id: string) => {
-      await supabase.from("notifications").update({ is_read: true }).eq("id", id);
+      const { error } = await supabase.from("notifications").update({ is_read: true }).eq("id", id);
+      if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
@@ -180,7 +190,7 @@ const NotificationBell = () => {
               ) : (
                 notifications.map((n) => {
                   const Icon = typeIcon[n.type || "info"] || Bell;
-                  const timeAgo = formatDistanceToNow(new Date(n.created_at!), { addSuffix: true, locale });
+                  const timeAgo = formatDistanceToNow(new Date(n.created_at ?? Date.now()), { addSuffix: true, locale });
                   const displayTitle = pickNotificationText(n.title_i18n as any, i18n.language, n.title);
                   const displayMessage = pickNotificationText(n.message_i18n as any, i18n.language, n.message);
                   return (
@@ -192,7 +202,7 @@ const NotificationBell = () => {
                           if (!n.is_read) markReadMutation.mutate(n.id);
                           if (n.action_url) {
                             closePanel();
-                            window.location.href = n.action_url;
+                            navigate(growthNotificationPath(n.action_url, n.mygrowth_event, location.pathname.startsWith('/admin')));
                           }
                         }}
                         aria-label={`${!n.is_read ? `(${t("notification.unread", "읽지 않음")}) ` : ""}${displayTitle}. ${displayMessage}. ${timeAgo}`}

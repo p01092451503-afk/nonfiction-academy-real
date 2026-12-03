@@ -9,6 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        "growth-record": "border border-border bg-card text-card-foreground rounded-lg hover:bg-accent hover:border-ring/30",
+        "growth-summary": "border border-border bg-card text-card-foreground rounded-lg hover:bg-accent",
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",

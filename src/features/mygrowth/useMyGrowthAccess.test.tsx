@@ -1,4 +1,4 @@
-import { renderHook, cleanup } from '@testing-library/react';
+import { renderHook, cleanup, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { waitFor } from '@testing-library/react';
@@ -32,5 +32,24 @@ describe('기존 화면의 성장 표시 권한', () => {
   });
   it('비로그인 계정은 확인 요청 없이 성장 표시를 차단합니다', () => {
     mocks.user = null; const { result } = mount(); expect(result.current.allowed).toBe(false); expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it('재확인 중에도 확인된 메뉴와 화면을 그대로 유지합니다', async () => {
+    mocks.rpc.mockResolvedValueOnce({ data: true, error: null });
+    const { result } = mount();
+    await waitFor(() => expect(result.current.allowed).toBe(true));
+    mocks.rpc.mockImplementation(() => new Promise(() => {}));
+    act(() => { void result.current.refetch(); });
+    await waitFor(() => expect(result.current.isFetching).toBe(true));
+    expect(result.current.navigationAllowed).toBe(true);
+    expect(result.current.allowed).toBe(true);
+  });
+  it.each([{ data: false, error: null }, { data: true, error: { message: '거부' } }])('재확인 거부 시 확인된 메뉴도 즉시 숨깁니다', async response => {
+    mocks.rpc.mockResolvedValueOnce({ data: true, error: null });
+    const { result } = mount();
+    await waitFor(() => expect(result.current.navigationAllowed).toBe(true));
+    mocks.rpc.mockResolvedValueOnce(response);
+    await act(async () => { await result.current.refetch(); });
+    await waitFor(() => expect(result.current.navigationAllowed).toBe(false));
+    expect(result.current.allowed).toBe(false);
   });
 });

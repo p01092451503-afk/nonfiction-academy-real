@@ -9,7 +9,7 @@ import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguageSwitching } from "@/hooks/useLanguageSwitching";
 import { normalizeLang } from "@/lib/i18nLang";
@@ -19,11 +19,14 @@ import CourseThumbnail from "@/components/CourseThumbnail";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMyGrowthAccess } from "@/features/mygrowth/useMyGrowthAccess";
-import OfflineLearning from "@/features/mygrowth/screens/OfflineLearning";
+import GrowthList from "@/features/mygrowth/screens/Lists";
+import { growthText } from "@/features/mygrowth/localization";
 
 const StudentCourses = () => {
   const growth = useMyGrowthAccess();
-  const [learningTab, setLearningTab] = useState("all");
+  const [learningParams, setLearningParams] = useSearchParams();
+  const learningTab = learningParams.get("tab") ?? "all";
+  const setLearningTab = (tab: string) => setLearningParams(p => { p.set("tab", tab); return p; });
   const { user } = useUser();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -273,11 +276,13 @@ const StudentCourses = () => {
     );
   };
 
+  if (growth.allowed) return <GrowthList kind="learning" />;
+
   return (
     <>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2"><BookOpen className="h-6 w-6" aria-hidden="true" />{t("course.myCourseRoom")}</h1>
+          <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2"><BookOpen className="h-6 w-6" aria-hidden="true" />{growth.allowed ? growthText('내 학습') : t("course.myCourseRoom")}</h1>
         </div>
 
         {growth.allowed && <Tabs value={learningTab} onValueChange={setLearningTab}><TabsList className="grid w-full grid-cols-3 sm:w-96"><TabsTrigger value="all">전체</TabsTrigger><TabsTrigger value="online">온라인 강의</TabsTrigger><TabsTrigger value="offline">오프라인 교육</TabsTrigger></TabsList></Tabs>}
@@ -346,7 +351,7 @@ const StudentCourses = () => {
           </div>
         )}
         </div>
-        {growth.allowed && learningTab !== "online" && <OfflineLearning />}
+
       </div>
     </>
   );

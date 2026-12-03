@@ -6,6 +6,7 @@ import RouteSkeleton from "@/components/RouteSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { canAccessMyGrowth, MY_GROWTH_ENABLED } from "@/features/mygrowth/access";
+import { useCapabilities } from '@/features/mygrowth/screens/data';
 
 const RoleBasedRedirect = () => {
   const { user, isLoading } = useUser();
@@ -23,6 +24,7 @@ const RoleBasedRedirect = () => {
       return !error && data === true;
     },
   });
+  const capabilities = useCapabilities(reviewer.data === true && !reviewer.isError);
 
   if (isLoading || settingsLoading || (MY_GROWTH_ENABLED && userId && reviewer.isFetching)) {
     return <RouteSkeleton />;
@@ -37,6 +39,13 @@ const RoleBasedRedirect = () => {
     verifiedUserId: userId,
     serverConfirmedReviewer: reviewer.data === true,
   })) {
+    if (capabilities.isPending || capabilities.isFetching) return <RouteSkeleton />;
+    if (!capabilities.isError && capabilities.data?.trainer === true) {
+      return <Navigate to="/trainer/my-growth/workspace/training" replace />;
+    }
+    if (!capabilities.isError && capabilities.data?.administrator === true) {
+      return <Navigate to="/admin/my-growth/status" replace />;
+    }
     // 관리자 권한이 있는 검수 계정은 마이그로스가 합쳐진 관리자 화면에서 시작한다.
     return <Navigate to={primaryRole === "admin" ? "/admin" : "/my-growth"} replace />;
   }

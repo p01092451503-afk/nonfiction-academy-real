@@ -1,12 +1,13 @@
+import MobileGrowthNav from '@/features/mygrowth/components/MobileGrowthNav';
+import { growthText } from '@/features/mygrowth/localization';
 import { k } from '@/features/mygrowth/uiText';
-import { usesAdminShell } from '@/features/mygrowth/access';
 import { useState, useEffect, createContext, useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, BookOpen, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
+  LayoutDashboard, ListChecks, BookOpen, UserCog, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
   LogOut, Menu, X, ChevronRight, ChevronDown, GraduationCap, CalendarCheck, Activity, Building2, Bell, Megaphone, FileText, BarChart3, Video,
   PanelLeftClose, PanelLeftOpen, Languages, Layers, Archive, Smartphone,
-  Info, Globe2, Database, BookMarked, UserCog,
+  Info, Globe2, Database, BookMarked,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,9 @@ import NotificationBell from "@/components/NotificationBell";
 import GuidedTourButton from "@/components/GuidedTourButton";
 import nonfictionLogo from "@/assets/nonfiction-logo.png";
 import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
+import { buildAdminNavGroups } from './adminNavGroups';
 import { useCapabilities } from '@/features/mygrowth/screens/data';
+import { canOpenGrowthWork } from '@/features/mygrowth/rolePolicy';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
@@ -78,24 +81,42 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const [hasNewAnnouncement, setHasNewAnnouncement] = useState(false);
   const [hasNewBoardPost, setHasNewBoardPost] = useState(false);
   const [hasAssignedTracks, setHasAssignedTracks] = useState(false);
-  const { profile, signOut, roles } = useUser();
+  const { profile, signOut } = useUser();
   const { primaryRole } = useUserRole();
   const { t, i18n } = useTranslation();
   const { teacherRoleEnabled, isMenuVisible } = useSystemSettings();
 
+  const activeRole = role || primaryRole;
   const growth = useMyGrowthAccess();
-  const capabilities = useCapabilities(growth.allowed);
-  const caps = growth.allowed && !capabilities.isError && !capabilities.isFetching ? capabilities.data : undefined;
-  // 트레이너(본사 교육팀)이면서 관리자 권한이 있으면 관리자 화면 안에 마이그로스 메뉴를 합쳐 보여 준다.
-  const growthAdmin = usesAdminShell(roles, caps?.can_appoint === true);
-  const activeRole = growthAdmin && location.pathname.startsWith('/my-growth') ? 'admin' : role || primaryRole;
-  const growthItems: NavItem[] = growth.allowed ? [
-    { key: 'coachingPlans', label: k('코칭·실행 계획'), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
-    ...(caps?.trainer || caps?.manager ? [{ key: 'growthStaff', label: k('담당 직원'), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: k('팀 성장 현황'), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: k('직원 계획·후속 확인'), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }] : []),
-    ...(caps?.can_educate ? [{ key: 'growthTraining', label: k('오프라인 교육'), href: '/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthField', label: k('현장 코칭 등록'), href: '/my-growth/workspace/coaching', icon: Users, protected: true }] : []),
-    ...(caps?.manager ? [{ key: 'growthManager', label: k('매니저 코칭 등록'), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
-    ...(caps?.can_appoint ? [{ key: 'growthBranches', label: k('지점 관리·팀 현황'), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthAppointments', label: k('담당자 지정'), href: '/my-growth/workspace/assignments', icon: Users, protected: true }] : []),
-    { key: 'growthReport', label: k('교육·코칭 시간 보고서'), href: '/my-growth/reports', icon: BarChart3, protected: true },
+  const capabilities = useCapabilities(growth.navigationAllowed);
+  const caps = growth.navigationAllowed && !capabilities.isError ? capabilities.data : undefined;
+  const isSeniorManager = activeRole === "student" && growth.navigationAllowed && !!caps?.manager;
+  const trainerView = location.pathname.startsWith('/trainer/my-growth') && growth.navigationAllowed && !!caps?.trainer;
+  const [seniorView, setSeniorViewState] = useState<"manager" | "learner">(() => {
+    try { return sessionStorage.getItem("mygrowth-senior-view") === "learner" ? "learner" : "manager"; } catch { return "manager"; }
+  });
+  useEffect(() => {
+    const update = (event: Event) => {
+      const mode = (event as CustomEvent<unknown>).detail;
+      if (mode === 'manager' || mode === 'learner') setSeniorViewState(mode);
+    };
+    window.addEventListener('mygrowth-role-view', update);
+    return () => window.removeEventListener('mygrowth-role-view', update);
+  }, []);
+  const setSeniorView = (mode: "manager" | "learner") => {
+    setSeniorViewState(mode);
+    try { sessionStorage.setItem("mygrowth-senior-view", mode); } catch { /* noop */ }
+    navigate(mode === "manager" ? "/my-growth/workspace/staff" : "/student");
+  };
+  const managerView = isSeniorManager && seniorView === "manager";
+  const learnerView = isSeniorManager && seniorView === "learner";
+  useEffect(() => {
+    if (managerView && location.pathname === "/student") navigate("/my-growth/workspace/staff", { replace: true });
+  }, [managerView, location.pathname, navigate]);
+  const growthItems: NavItem[] = growth.navigationAllowed ? [
+    { key: 'coachingPlans', label: growthText("코칭·실행 계획"), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
+    ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: growthText("매장 코칭"), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
+    { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/my-growth/reports', icon: BarChart3, protected: true },
   ] : [];
 
   // 현재 활성 역할 컨텍스트를 sessionStorage에 저장 (역할 비종속 페이지에서 활용)
@@ -114,10 +135,10 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
 
   // Admin UI는 항상 한국어로 고정 — 다국어 토글도 admin에서는 노출되지 않음
   useEffect(() => {
-    if (activeRole === "admin" && i18n.language !== "ko") {
+    if ((activeRole === "admin" || trainerView) && i18n.language !== "ko") {
       i18n.changeLanguage("ko");
     }
-  }, [activeRole, i18n]);
+  }, [activeRole, trainerView, i18n]);
 
   const toggleCollapsed = () => {
     setSidebarCollapsed((prev) => {
@@ -178,7 +199,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const studentNav: NavItem[] = [
     { key: "dashboard", label: t("nav.dashboard"), href: "/student", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
     { key: "catalog", label: t("nav.courseCatalog"), href: "/catalog", icon: Compass, tourId: "nav-catalog" },
-    { key: "myCourses", label: t("nav.myCourses"), href: "/dashboard/courses", icon: BookOpen, tourId: "nav-courses" },
+    { key: "myCourses", label: growth.navigationAllowed ? growthText("내 학습") : t("nav.myCourses"), href: "/dashboard/courses", icon: BookOpen, tourId: "nav-courses" },
     ...growthItems,
     ...(hasAssignedTracks ? [{ key: "myTracks", label: t("nav.myTracks", "내 학습 트랙"), href: "/student/tracks", icon: Layers } as NavItem] : []),
     { key: "assignments", label: t("nav.assignments"), href: "/dashboard/assignments", icon: ClipboardList, tourId: "nav-assignments" },
@@ -264,28 +285,49 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const filterItems = (items: NavItem[]) =>
     items.filter((it) => it.protected || isMenuVisible(activeRole as "student" | "teacher" | "admin", it.key));
 
-  const flatNav = filterItems(activeRole === "teacher" ? teacherNav : studentNav);
-  const educationGroups: NavGroup[] = [
-    { label: '인사이트', items: [{ key: 'growthReport', label: '통계 현황·교육·코칭', href: '/my-growth/reports', icon: BarChart3, protected: true }] },
-    { label: '회원·조직', items: [{ key: 'growthTeam', label: '직원 관리·성장 현황', href: '/my-growth/workspace/team', icon: Users, protected: true }, { key: 'growthAppointments', label: '지점 관리·담당자 지정', href: '/my-growth/workspace/assignments', icon: Building2, protected: true }] },
-    { label: '학습 운영', items: [{ key: 'growthTraining', label: '오프라인 교육', href: '/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthField', label: '현장 코칭 운영', href: '/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }] },
-    { label: '나의 학습', items: filterItems(studentNav.filter(item => !growthItems.includes(item))) },
+  // 선임매니저 보기: 학습자 메뉴 없이 담당 업무 메뉴만 표시 (표시 전용, 기록 권한은 서버가 판단)
+  const managerNav: NavItem[] = [
+    ...growthItems.filter((it) => it.key !== 'coachingPlans'),
+    { key: "myPage", label: t("nav.myPage"), href: "/mypage", icon: UserCircle, protected: true },
   ];
-  const growthByGroup: Record<string, NavItem[]> = growthAdmin ? {
-    '인사이트': [{ key: 'growthReport', label: k('교육·코칭 시간 보고서'), href: '/my-growth/reports', icon: BarChart3, protected: true }],
-    '회원·조직': [{ key: 'growthTeam', label: k('직원 성장 현황'), href: '/my-growth/workspace/team', icon: Users, protected: true }, { key: 'growthAppointments', label: k('담당자 지정'), href: '/my-growth/workspace/assignments', icon: UserCog, protected: true }],
-    '학습 운영': [{ key: 'growthTraining', label: k('오프라인 교육'), href: '/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthField', label: k('현장 코칭 운영'), href: '/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }, ...(caps?.trainer ? [{ key: 'growthFollowup', label: k('직원 계획·후속 확인'), href: '/my-growth/workspace/plans', icon: ClipboardList, protected: true }] : [])],
-  } : {};
+  const trainerNav: NavItem[] = [
+    { key: 'growthTraining', label: '본사 집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
+    { key: 'growthVisitCoaching', label: '본사 방문 코칭', href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
+    { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
+    { key: 'growthAppointments', label: '지점 담당자 지정', href: '/trainer/my-growth/workspace/assignments', icon: Building2, protected: true },
+    { key: 'growthCourses', label: '강의 관리', href: '/trainer/my-growth/courses', icon: BookOpen, protected: true },
+    { key: 'growthInstructors', label: '강사 관리', href: '/trainer/my-growth/instructors', icon: UserCog, protected: true },
+    { key: 'growthMaterials', label: '교육자료 관리', href: '/trainer/my-growth/materials', icon: FileText, protected: true },
+    { key: 'growthReport', label: '교육·코칭 시간 보고서', href: '/trainer/my-growth/reports', icon: BarChart3, protected: true },
+    { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
+  ];
+  const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : managerView ? managerNav : studentNav);
+  const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
+  const growthAdminGroup: NavGroup = { label: growthText("마이그로스 관리"), items: [
+    { key: 'growthStatus', label: "개발 현황 요약", href: '/admin/my-growth/status', icon: ListChecks, protected: true },
+    { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/admin/my-growth/reports', icon: BarChart3, protected: true },
+    { key: 'growthTeam', label: growthText("직원 성장 현황"), href: '/admin/my-growth/workspace/team', icon: Users, protected: true },
+    { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: '/admin/my-growth/workspace/assignments', icon: Building2, protected: true },
+    ...(caps?.administrator ? [{ key: 'growthCoachingAdmin', label: '매장 코칭 관리', href: '/admin/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }, { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: '/admin/my-growth/workspace/plans', icon: ClipboardList, protected: true }] : []),
+    ...(canOpenGrowthWork(caps, 'can_educate') ? [{ key: 'growthTraining', label: growthText("본사 집합 교육"), href: '/admin/my-growth/workspace/training', icon: GraduationCap, protected: true }, { key: 'growthVisitCoaching', label: '본사 방문 코칭', href: '/admin/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true }] : []),
+    { key: 'growthCourses', label: growthText("강의 관리"), href: '/admin/my-growth/courses', icon: BookOpen, protected: true },
+    { key: 'growthInstructors', label: growthText("강사 관리"), href: '/admin/my-growth/instructors', icon: UserCog, protected: true },
+    { key: 'growthMaterials', label: growthText("교육자료 관리"), href: '/admin/my-growth/materials', icon: FileText, protected: true },
+  ] };
   const navGroups: NavGroup[] | null = activeRole === "admin"
-    ? adminGroups
-        .map((g) => ({ ...g, items: [...filterItems(g.items), ...(growthByGroup[g.label] ?? [])] }))
+    ? buildAdminNavGroups(adminGroups, isGrowthAdmin ? growthAdminGroup : null)
+        .map((g) => ({ ...g, items: filterItems(g.items) }))
         .filter((g) => g.items.length > 0)
-    : caps?.can_appoint && !growthAdmin ? educationGroups : null;
+    : null;
   // Track collapsed groups (admin only)
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const toggleGroup = (label: string) =>
     setCollapsedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
-  const roleLabel = caps?.can_appoint && activeRole !== 'admin' ? '본사 한국 교육팀' : activeRole === "teacher"
+  const roleLabel = trainerView ? '트레이너 · 본사 교육팀' : isGrowthAdmin && caps?.administrator ? '관리자' : isGrowthAdmin ? '트레이너 · 본사 교육팀'
+    : managerView
+      ? '스토어매니저'
+    : activeRole === 'student' && growth.navigationAllowed ? '직원'
+    : activeRole === "teacher"
     ? t(getTeacherRoleLabelKey(profile?.position))
     : t(`roles.${activeRole}`);
 
@@ -393,7 +435,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border h-16 flex items-center px-6 gap-4" role="banner">
+        <header className={`sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border h-16 flex min-w-0 items-center ${isSeniorManager ? 'px-3 gap-2 sm:px-6 sm:gap-4' : 'px-6 gap-4'}`} role="banner">
           <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-muted-foreground hover:text-foreground" aria-label={t("common.openSidebar", "메뉴 열기")}>
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -441,9 +483,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
               <div className="px-2 py-2">
                 <p className="text-sm font-semibold text-foreground leading-tight">{profile?.full_name || t("common.user")}</p>
                 <p className="text-xs text-muted-foreground mt-0.5 capitalize">
-                  {primaryRole === "teacher"
-                    ? t(getTeacherRoleLabelKey(profile?.position))
-                    : t(`roles.${primaryRole}`, primaryRole || "student")}
+                  {roleLabel}
                 </p>
               </div>
               <DropdownMenuSeparator />
@@ -462,7 +502,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        <main className={outletContentClass || contentClassName || "flex-1 min-w-0 p-6 lg:p-8"} role="main">{children}</main>
+        <main className={`${outletContentClass || contentClassName || "flex-1 min-w-0 p-6 lg:p-8"} ${activeRole === "student" && growth.navigationAllowed ? "!pb-[calc(5rem+env(safe-area-inset-bottom))] lg:!pb-8" : ""}`} role="main">{children}</main>
+        {activeRole === "student" && growth.navigationAllowed && !managerView && !trainerView && <MobileGrowthNav />}
       </div>
     </div>
     </ContentClassContext.Provider>

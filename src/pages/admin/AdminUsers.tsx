@@ -18,11 +18,14 @@ import { PASSWORD_POLICY, isPasswordRejection, meetsPasswordPolicy, passwordPoli
 import PageSkeleton from "@/components/PageSkeleton";
 import StatCard from "@/components/ui/stat-card";
 import { useDashboardSparklines, computeDelta } from "@/hooks/useDashboardSparklines";
+import AdminGrowthTab, { useAdminGrowthTab } from '@/features/mygrowth/components/AdminGrowthTab';
 
 const ROLE_PRIORITY = ["super_admin", "admin", "teacher", "student"] as const;
 
 const AdminUsers = () => {
   const [search, setSearch] = useState("");
+  const growthAllowed = useAdminGrowthTab();
+  const [growthTarget, setGrowthTarget] = useState<{ name: string; employeeId: string } | null>(null);
   const [deptFilter, setDeptFilter] = useState("all");
   const [sortKey, setSortKey] = useState<"name" | "dept" | "role" | "position" | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -476,6 +479,7 @@ const AdminUsers = () => {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        {growthAllowed && <Button variant="ghost" size="icon" aria-label={`${profile.full_name} ${t('mg.records')}`} title={t('mg.records')} onClick={() => setGrowthTarget({ name: profile.full_name || '-', employeeId: profile.user_id })}><Activity className="h-4 w-4"/></Button>}
                         <Button
                           variant="outline"
                           size="sm"
@@ -524,6 +528,7 @@ const AdminUsers = () => {
       )}
 
       {/* Add User Dialog */}
+      {growthTarget && <AdminGrowthTab {...growthTarget} onClose={() => setGrowthTarget(null)}/>}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

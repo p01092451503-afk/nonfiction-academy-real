@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { useUser } from '@/contexts/UserContext';
 import { rowSchema, type ScreenRow } from './data';
+import { growthText } from '../localization';
 
 const directorySchema = z.array(z.object({ user_id: z.string(), full_name: z.string(), branch_name: z.string() }));
 export function attendanceLabel(row: ScreenRow) {
-  return row.status === 'attended' ? '참석' : row.status === 'absent' ? '미참석' : '참석 확인 전';
+  return row.status === 'attended' ? growthText('참석') : row.status === 'absent' ? growthText('미참석') : growthText('참석 확인 전');
 }
 export function completedAttendance(rows: ScreenRow[]) { return rows.filter(r => r.status === 'attended'); }
 export function useStaffDirectory() {

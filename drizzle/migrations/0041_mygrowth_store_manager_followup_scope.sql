@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.mygrowth_followup_staff_scope(_plan_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+SELECT public.is_mygrowth_reviewer() AND EXISTS(SELECT 1 FROM public.mygrowth_action_plans a JOIN public.mygrowth_trainings t ON t.id=a.training_id JOIN public.mygrowth_staff_registry s ON s.user_id=a.user_id JOIN public.profiles p ON p.user_id=s.user_id WHERE a.id=_plan_id AND a.user_id<>auth.uid() AND s.active AND s.tenant_id=t.tenant_id AND s.branch_id=t.branch_id AND p.tenant_id=s.tenant_id AND p.department_id=s.branch_id AND public.mygrowth_staff_record_scope(a.user_id,t.id) AND public.mygrowth_has_branch_role(t.branch_id,'store_manager'))
+$$;

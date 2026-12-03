@@ -1,0 +1,19 @@
+CREATE OR REPLACE FUNCTION public.mygrowth_edu_tenant() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT e.tenant_id FROM public.mygrowth_education_team e JOIN public.profiles p ON p.user_id=e.user_id AND p.tenant_id=e.tenant_id JOIN public.tenants t ON t.id=e.tenant_id WHERE e.user_id=auth.uid() AND e.active AND e.country='KR' AND t.is_active AND public.is_mygrowth_reviewer() $$;
+CREATE OR REPLACE FUNCTION public.mygrowth_can_appoint() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT public.mygrowth_edu_tenant() IS NOT NULL $$;
+CREATE OR REPLACE FUNCTION public.mygrowth_training_scope(_tenant uuid,_branch uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT public.mygrowth_edu_tenant()=_tenant AND EXISTS(SELECT 1 FROM public.departments d WHERE d.id=_branch AND d.is_active AND d.country='KR') $$;
+CREATE OR REPLACE FUNCTION public.mygrowth_save_action_plan(_training_id uuid,_body text,_original_language text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE result uuid; BEGIN
+ IF NOT public.mygrowth_current_owner_target(_training_id) THEN RAISE EXCEPTION '현재 소속과 본인 참석을 확인하십시오.' USING ERRCODE='42501'; END IF;
+ IF nullif(btrim(_body),'') IS NULL OR length(_body)>5000 OR _original_language IS NULL OR _original_language NOT IN ('ko','en','ja','zh','yue') THEN RAISE EXCEPTION '필수 입력을 확인해 주십시오.' USING ERRCODE='22023'; END IF;
+ INSERT INTO public.mygrowth_action_plans(training_id,user_id,body,original_language) VALUES(_training_id,auth.uid(),btrim(_body),_original_language) ON CONFLICT(training_id,user_id) DO NOTHING;
+ SELECT id INTO result FROM public.mygrowth_action_plans WHERE training_id=_training_id AND user_id=auth.uid() FOR UPDATE;
+ IF EXISTS(SELECT 1 FROM public.mygrowth_followup_audit h WHERE h.plan_id=result) THEN RAISE EXCEPTION '후속 확인이 끝난 실행 계획은 수정할 수 없습니다.' USING ERRCODE='42501'; END IF;
+ UPDATE public.mygrowth_action_plans SET body=btrim(_body),original_language=_original_language,updated_at=now() WHERE id=result;
+ RETURN result;
+END $$;
+CREATE OR REPLACE FUNCTION public.mygrowth_followup_detail(_plan_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$ DECLARE a record; staff boolean; locked boolean; BEGIN
+ IF NOT public.is_mygrowth_reviewer() THEN RAISE EXCEPTION '접근 권한이 없습니다.' USING ERRCODE='42501'; END IF;
+ SELECT * INTO a FROM public.mygrowth_action_plans WHERE id=_plan_id;
+ IF NOT FOUND OR NOT ((a.user_id=auth.uid() AND public.mygrowth_owner_read_target(a.training_id)) OR public.mygrowth_staff_record_scope(a.user_id,a.training_id)) THEN RAISE EXCEPTION '현재 담당·참석 범위가 아닙니다.' USING ERRCODE='42501'; END IF;
+ staff:=public.mygrowth_followup_staff_scope(a.id); locked:=public.mygrowth_plan_locked(a.id);
+ RETURN jsonb_build_object('plan_updated_at',a.updated_at,'version',coalesce((SELECT max(h.version) FROM public.mygrowth_followup_audit h WHERE h.plan_id=a.id),0),'plan_locked',locked,'can_edit',a.user_id=auth.uid() AND public.mygrowth_current_owner_target(a.training_id) AND NOT locked,'can_assess',staff AND EXISTS(SELECT 1 FROM public.mygrowth_training_targets x WHERE x.training_id=a.training_id AND x.user_id=a.user_id AND x.attendance_status='attended'),'history',coalesce((SELECT jsonb_agg(jsonb_build_object('version',h.version,'status',h.status,'note',h.note,'assessed_by',h.assessor_name,'assessed_at',h.assessed_at,'plan_body',h.plan_body,'plan_language',h.plan_language,'plan_updated_at',h.plan_updated_at) ORDER BY h.version DESC) FROM public.mygrowth_followup_audit h WHERE h.plan_id=a.id),'[]'::jsonb));
+END $$;

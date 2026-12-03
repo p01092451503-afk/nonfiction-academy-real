@@ -13,7 +13,7 @@ def session(uid):
 def create(targets=None,title='규칙 검수 교육'):
     people=targets or [A,STAFF]
     arr=','.join(f"'{p}'::uuid" for p in people)
-    return f"public.mygrowth_create_training('{KEY}','{BRANCH}','{A}','{title}','서비스','2026-11-18','교육장',60,NULL,'정리',ARRAY[{arr}])"
+    return f"public.mygrowth_create_training('{KEY}','{BRANCH}','{HQ}','{title}','서비스','2026-11-18','교육장',60,60,'정리',ARRAY[{arr}])"
 
 class TrainingRules(unittest.TestCase):
     def sql(self,body):
@@ -23,8 +23,8 @@ class TrainingRules(unittest.TestCase):
         return p.stdout.strip().splitlines()
     def denied(self,call):
         return f"DO $$ BEGIN PERFORM {call}; RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;"
-    def test_atomic_registration_and_readback(self):
-        r=self.sql(session(HQ)+f"SELECT {create()}; SELECT count(*) FROM public.mygrowth_training_targets WHERE training_id=(SELECT id FROM public.mygrowth_trainings WHERE request_id='{KEY}'); SELECT actual_minutes IS NULL FROM public.mygrowth_trainings WHERE request_id='{KEY}';")
+    def test_atomic_result_and_readback(self):
+        r=self.sql(session(HQ)+f"SELECT {create()}; SELECT count(*) FROM public.mygrowth_training_targets WHERE training_id=(SELECT id FROM public.mygrowth_trainings WHERE request_id='{KEY}'); SELECT actual_minutes=60 FROM public.mygrowth_trainings WHERE request_id='{KEY}';")
         self.assertEqual(r[1:],['2','t'])
     def test_same_request_returns_same_training(self):
         r=self.sql(session(HQ)+f"SELECT {create()}={create()}; SELECT count(*) FROM public.mygrowth_trainings WHERE request_id='{KEY}';")
@@ -42,7 +42,7 @@ class TrainingRules(unittest.TestCase):
         self.assertEqual(self.sql(session(STAFF)+"SELECT count(*) FROM public.mygrowth_training_targets;"),['0'])
     def test_trainer_own_branch_only(self):
         r=self.sql(session(A)+"SELECT count(*) FROM public.mygrowth_training_directory();"+self.denied(create([B])))
-        self.assertEqual(r,['2'])
+        self.assertEqual(r,['0'])
     def test_other_branch_denied(self):
         self.sql(session(B)+self.denied(create()))
     def test_four_existing_roles_blocked(self):
@@ -53,7 +53,7 @@ class TrainingRules(unittest.TestCase):
     def test_direct_write_denied(self):
         self.sql(session(HQ)+"DO $$ BEGIN UPDATE public.mygrowth_trainings SET title='무단 수정'; RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
     def test_revoked_trainer_denied(self):
-        self.sql(f"UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{A}';"+session(HQ)+self.denied(create()))
+        self.sql(f"UPDATE public.mygrowth_education_team SET active=false WHERE user_id='{HQ}';"+session(HQ)+self.denied(create()))
     def test_revoked_reviewer_denied(self):
         r=self.sql(f"DELETE FROM public.mygrowth_reviewers WHERE user_id='{HQ}';"+session(HQ)+self.denied(create())+"SELECT count(*) FROM public.mygrowth_training_list();")
         self.assertEqual(r,['0'])

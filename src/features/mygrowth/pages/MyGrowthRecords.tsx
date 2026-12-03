@@ -1,3 +1,5 @@
+import { growthText } from '@/features/mygrowth/localization';
+import { useTranslation } from 'react-i18next';
 import { k, kMap } from '../uiText';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,17 +13,17 @@ import { useUser } from '@/contexts/UserContext';
  * - 조회는 서버 기능이 지정 검수자 본인 기록만 반환하도록 제한되어 있습니다.
  */
 
-const TYPE_LABEL: Record<string, string> = kMap({
-  offline_training: '오프라인 교육',
-  elearning: '이러닝',
-  field_coaching: '필드 코칭',
-  manager_coaching: '매니저 코칭',
+const TYPE_LABEL: () => Record<string, string> = () => ({
+  offline_training: growthText("오프라인 교육"),
+  elearning: growthText("이러닝"),
+  field_coaching: growthText("필드 코칭"),
+  manager_coaching: growthText("매니저 코칭"),
 });
 
-const STATUS_LABEL: Record<string, string> = kMap({
-  done: '완료',
-  in_progress: '진행 중',
-  scheduled: '예정',
+const STATUS_LABEL: () => Record<string, string> = () => ({
+  done: growthText("완료"),
+  in_progress: growthText("진행 중"),
+  scheduled: growthText("예정"),
 });
 
 interface FeedRow {
@@ -50,10 +52,10 @@ interface ElearningRow {
 
 function minutesLabel(minutes: number | null) {
   if (minutes === null || minutes === undefined) return '-';
-  return k('{{n}}분',{n:minutes});
+  return `${minutes}${growthText("분")}`;
 }
 
-export default function MyGrowthRecords() {
+export default function MyGrowthRecords() { useTranslation();
   const { user } = useUser();
 
   const { data: feed, isLoading: feedLoading } = useQuery({
@@ -82,27 +84,25 @@ export default function MyGrowthRecords() {
   return (
     <div className="space-y-6">
       <div className="border-b-2 border-border/80 pb-4">
-        <h1 className="text-xl sm:text-2xl font-semibold">{k("성장 기록")}</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold">{growthText("성장 기록")}</h1>
         <p className="text-muted-foreground mt-1">
-          {k("교육·코칭 기록과 이러닝 학습 이력을 한곳에서 확인합니다.")}
-        </p>
+          {growthText("교육·코칭 기록과 이러닝 학습 이력을 한곳에서 확인합니다.")}</p>
       </div>
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-        <h2 className="font-semibold">{k("통합 기록")}</h2>
+        <h2 className="font-semibold">{growthText("통합 기록")}</h2>
         {feedLoading ? (
-          <p className="py-6 text-sm text-muted-foreground">{k("불러오는 중입니다.")}</p>
+          <p className="py-6 text-sm text-muted-foreground">{growthText("불러오는 중입니다.")}</p>
         ) : rows.length === 0 ? (
           <p className="py-6 text-sm text-muted-foreground">
-            {k("아직 기록이 없습니다. 교육이나 코칭이 등록되면 여기에 보입니다.")}
-          </p>
+            {growthText("아직 기록이 없습니다. 교육이나 코칭이 등록되면 여기에 보입니다.")}</p>
         ) : (
           <ul className="divide-y divide-border/80 text-sm">
             {rows.map((r) => (
               <li key={r.feed_key} className="py-3 flex justify-between gap-4">
                 <span className="min-w-0">
                   <span className="text-muted-foreground mr-2">
-                    [{TYPE_LABEL[r.record_type] ?? r.record_type}]
+                    [{TYPE_LABEL()[r.record_type] ?? r.record_type}]
                   </span>
                   {r.title}
                   {r.branch_name && (
@@ -113,17 +113,17 @@ export default function MyGrowthRecords() {
                 </span>
                 <span className="text-muted-foreground shrink-0 text-right">
                   <span className="block">
-                    {r.occurred_on} · {STATUS_LABEL[r.status] ?? r.status}
+                    {r.occurred_on} · {STATUS_LABEL()[r.status] ?? r.status}
                   </span>
                   {(r.planned_minutes !== null || r.actual_minutes !== null) && (
                     <span className="block text-xs mt-0.5">
-                      {k("계획")} {minutesLabel(r.planned_minutes)} {k("· 실제")} {minutesLabel(r.actual_minutes)}
+                      {growthText("실제 시간")}{minutesLabel(r.actual_minutes)}
                     </span>
                   )}
                   {r.record_type === 'elearning' && r.progress !== null && (
                     <span className="block text-xs mt-0.5">
-                      {k("진도")} {Math.round(r.progress)}%
-                      {r.completion_count ? k(' · 수료 {{n}}회',{n:r.completion_count}) : ''}
+                      {growthText("진도")}{Math.round(r.progress)}%
+                      {r.completion_count ? ` ${growthText("· 수료")} ${r.completion_count}${growthText("회")}` : ''}
                     </span>
                   )}
                 </span>
@@ -135,18 +135,16 @@ export default function MyGrowthRecords() {
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">{k("이러닝 학습 이력")}</h2>
+          <h2 className="font-semibold">{growthText("이러닝 학습 이력")}</h2>
           <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-            {k("읽기 전용")}
-          </span>
+            {growthText("읽기 전용")}</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          {k("기존 학습 기록 원본을 참고만 합니다. 여기서 값을 바꾸지 않습니다.")}
-        </p>
+          {growthText("기존 학습 기록 원본을 참고만 합니다. 여기서 값을 바꾸지 않습니다.")}</p>
         {elearningLoading ? (
-          <p className="py-6 text-sm text-muted-foreground">{k("불러오는 중입니다.")}</p>
+          <p className="py-6 text-sm text-muted-foreground">{growthText("불러오는 중입니다.")}</p>
         ) : elearningRows.length === 0 ? (
-          <p className="py-6 text-sm text-muted-foreground">{k("수강 중인 강의가 없습니다.")}</p>
+          <p className="py-6 text-sm text-muted-foreground">{growthText("수강 중인 강의가 없습니다.")}</p>
         ) : (
           <ul className="divide-y divide-border/80 text-sm">
             {elearningRows.map((e) => (
@@ -154,11 +152,11 @@ export default function MyGrowthRecords() {
                 <span className="min-w-0">{e.course_title}</span>
                 <span className="text-muted-foreground shrink-0 text-right">
                   <span className="block">
-                    {k("진도")} {Math.round(e.progress)}%
-                    {e.completed_at ? k(" · 수료") : k(" · 진행 중")}
+                    {growthText("진도")}{Math.round(e.progress)}%
+                    {e.completed_at ? growthText("· 수료") : growthText("· 진행 중")}
                   </span>
                   {e.completion_count > 0 && (
-                    <span className="block text-xs mt-0.5">{k("수료")} {e.completion_count}{k("회")}</span>
+                    <span className="block text-xs mt-0.5">{growthText("수료")}{e.completion_count}{growthText("회")}</span>
                   )}
                 </span>
               </li>

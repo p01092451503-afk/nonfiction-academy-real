@@ -1,0 +1,2 @@
+CREATE OR REPLACE FUNCTION public.mygrowth_notification_visible(_training uuid,_plan uuid,_event text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT _training IS NULL AND _plan IS NULL AND _event IS NULL $$;
+COMMENT ON FUNCTION public.mygrowth_notification_visible(uuid,uuid,text) IS 'Suppress My Growth notifications only; untagged LMS notifications keep their existing owner policies.';

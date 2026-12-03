@@ -144,6 +144,13 @@ INSERT INTO public.mygrowth_reviewers(user_id,note) VALUES
 INSERT INTO public.mygrowth_education_team(user_id,tenant_id)
 VALUES ('11111111-1111-4111-8111-111111111111','b0000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
 
+-- 본사 트레이너 검수 계정의 예시 소속을 교육팀 지정과 일치시킵니다.
+INSERT INTO public.profiles(user_id,full_name,tenant_id)
+SELECT e.user_id,coalesce(p.full_name,'검수 본사 트레이너'),e.tenant_id
+FROM public.mygrowth_education_team e LEFT JOIN public.profiles p ON p.user_id=e.user_id
+WHERE e.user_id='11111111-1111-4111-8111-111111111111'
+ON CONFLICT(user_id) DO UPDATE SET tenant_id=EXCLUDED.tenant_id;
+
 -- 3번 기능의 공통 성장 기록·이러닝 참고 예시 데이터입니다.
 -- 검수 계정의 이러닝 수강 원본입니다. 공통 기록은 이 원본을 읽기만 하고 다시 쓰지 않습니다.
 INSERT INTO public.courses (id, title, description, status, min_learning_minutes, estimated_duration_hours) VALUES
@@ -228,9 +235,29 @@ INSERT INTO public.mygrowth_action_plans(id,training_id,user_id,body,original_la
 INSERT INTO public.mygrowth_followup_audit(id,plan_id,version,status,note,assessed_by,assessor_name,assessed_at,request_id,plan_body,plan_language,plan_updated_at)
 SELECT 'f3000000-0000-4000-8000-000000000011','f3000000-0000-4000-8000-000000000001',1,'in_progress','질문은 시작했지만 사용 상황 질문이 자주 빠집니다. 다음 주에 다시 확인합니다.','b0000000-0000-4000-8000-000000000021','검수 성수 선임매니저','2026-11-08T05:00:00Z','f3000000-0000-4000-8000-000000000021',p.body,p.original_language,p.updated_at
 FROM public.mygrowth_action_plans p WHERE p.id='f3000000-0000-4000-8000-000000000001' ON CONFLICT DO NOTHING;
+ 
+-- 회의 시연용 문서입니다. 파일 원본은 분리 검증 후 준비 도구로 이 초안에만 올립니다.
+INSERT INTO public.mygrowth_materials(id,training_id,uploaded_by,filename,bytes,object_path,ready) VALUES
+('f4000000-0000-4000-8000-000000000001','f1000000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','향_서비스_교육자료_시연.docx',1523,'f1000000-0000-4000-8000-000000000003/f4000000-0000-4000-8000-000000000001',true)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.mygrowth_followup_audit(id,plan_id,version,status,note,assessed_by,assessor_name,assessed_at,request_id,plan_body,plan_language,plan_updated_at)
 SELECT 'f3000000-0000-4000-8000-000000000012','f3000000-0000-4000-8000-000000000001',2,'completed','두 가지 질문을 매번 먼저 하고 있습니다. 실행 계획을 이행했습니다.','b0000000-0000-4000-8000-000000000021','검수 성수 선임매니저','2026-11-13T05:00:00Z','f3000000-0000-4000-8000-000000000022',p.body,p.original_language,p.updated_at
 FROM public.mygrowth_action_plans p WHERE p.id='f3000000-0000-4000-8000-000000000001' ON CONFLICT DO NOTHING;
+
+-- 본사 교육팀 시연 계정: 관리자 화면 전환용 관리자 역할(가상 자료)
+INSERT INTO public.user_roles (user_id, role)
+SELECT id, 'admin' FROM auth.users WHERE email = 'mygrowth-reviewer@example.com'
+ON CONFLICT DO NOTHING;
+
+-- 본사 교육팀 강의·강사 관리 예시 자료 (가상)
+INSERT INTO public.mygrowth_offline_courses(id,tenant_id,title,training_type,default_minutes,description,created_by) VALUES
+ ('c1000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001','향 기초 교육','매장 교육',90,'향 계열과 고객 응대 기본','11111111-1111-4111-8111-111111111111'),
+ ('c1000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000001','신제품 출시 교육','집합 교육',120,'시즌 신제품 특징과 시향 안내','11111111-1111-4111-8111-111111111111')
+ON CONFLICT DO NOTHING;
+INSERT INTO public.mygrowth_instructors(id,tenant_id,name,kind,affiliation,course_ids,created_by) VALUES
+ ('c2000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001','검수 본사 강사','hq','본사 교육팀',ARRAY['c1000000-0000-4000-8000-000000000002']::uuid[],'11111111-1111-4111-8111-111111111111'),
+ ('c2000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000001','검수 외부 강사','external','가상 향 연구소',ARRAY['c1000000-0000-4000-8000-000000000001']::uuid[],'11111111-1111-4111-8111-111111111111')
+ON CONFLICT DO NOTHING;
 
 -- 외부 KPI 연동 시험 자료 (초안 전용 시험 업체·시험 키·지표)
 UPDATE public.profiles SET employee_id='NF-1001' WHERE user_id=(SELECT id FROM auth.users WHERE email='growth-regular@draft.invalid');

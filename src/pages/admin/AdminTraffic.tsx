@@ -14,6 +14,8 @@ import { format, subDays } from "date-fns";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminGrowthTab } from '@/features/mygrowth/components/AdminGrowthTab';
+import TimeReport from '@/features/mygrowth/screens/TimeReport';
 
 // Eager: lightweight summary cards shown above tabs
 import SiteSummaryCard from "@/components/admin/stats/SiteSummaryCard";
@@ -47,6 +49,7 @@ const formatBytes = (bytes: number) => {
 };
 
 const AdminTraffic = () => {
+  const growthAllowed = useAdminGrowthTab();
   const isMobile = useIsMobile();
   const { t } = useTranslation();
   const [period, setPeriod] = useState("30");
@@ -181,11 +184,12 @@ const AdminTraffic = () => {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
+          <TabsList className="flex h-auto w-full min-w-0 flex-wrap justify-start lg:w-auto">
             <TabsTrigger value="overview" className="text-xs">{t("stats.tabOverview")}</TabsTrigger>
             <TabsTrigger value="branch" className="text-xs">{t("stats.tabBranch")}</TabsTrigger>
             <TabsTrigger value="learning" className="text-xs">{t("stats.tabLearning")}</TabsTrigger>
             <TabsTrigger value="traffic" className="text-xs">{t("stats.tabTraffic")}</TabsTrigger>
+            {growthAllowed && <TabsTrigger value="growth" className="text-xs">교육·코칭 시간</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
@@ -333,6 +337,7 @@ const AdminTraffic = () => {
               <CourseStatsCard />
             </Suspense>
           </TabsContent>
+          {growthAllowed && <TabsContent value="growth"><TimeReport/></TabsContent>}
         </Tabs>
       </div>
     </>

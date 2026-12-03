@@ -15,5 +15,7 @@ export function useMyGrowthAccess() {
       return !error && data === true;
     },
   });
-  return { ...query, allowed: MY_GROWTH_ENABLED && Boolean(user?.id) && !isLoading && !query.isError && !query.isFetching && query.data === true };
+  const confirmed = MY_GROWTH_ENABLED && Boolean(user?.id) && !isLoading && !query.isError && query.data === true;
+  // Keep confirmed screens mounted during background re-checks; a negative or failed re-check hides them at once. Records stay server-authorized.
+  return { ...query, navigationAllowed: confirmed, allowed: confirmed };
 }

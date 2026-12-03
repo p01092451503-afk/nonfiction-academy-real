@@ -41,14 +41,14 @@ class FollowupRules(unittest.TestCase):
         for uid in ['22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333','44444444-4444-4444-8444-444444444444','55555555-5555-4555-8555-555555555555']:
             self.sql(setup()+m.session(uid)+self.denied(save())+self.denied(detail()))
     def test_education_team_not_assessor(self):
-        self.sql(setup()+m.session(m.HQ)+self.denied(save())+self.denied(detail()))
-    def test_manager_only_cannot_assess_education(self):
-        self.sql(setup()+f"RESET ROLE; UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.A}' AND role='trainer';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
+        self.assertEqual(self.sql(setup()+m.session(m.HQ)+self.denied(save())+f"SELECT {detail()}->>'can_assess';")[-1], 'false')
+    def test_revoked_store_manager_cannot_assess_education(self):
+        self.sql(setup()+f"RESET ROLE; UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.A}' AND role='store_manager';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_trainer_only_cannot_assess_manager(self):
         self.sql(setup(True)+f"RESET ROLE; UPDATE public.mygrowth_assignments SET active=false WHERE user_id='{m.A}' AND role='store_manager';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_manager_can_assess_own_session(self):
-        r=self.sql(setup(True)+m.session(m.A)+f"SELECT {save()};"+m.session(m.HQ)+self.denied(detail()))
-        self.assertEqual(r[-1],'1')
+        r=self.sql(setup(True)+m.session(m.A)+f"SELECT {save()};"+m.session(m.HQ)+f"SELECT {detail()}->>'can_assess';")
+        self.assertEqual(r[-1],'false')
     def test_revoked_reviewer_fails_closed(self):
         self.sql(setup()+f"RESET ROLE; DELETE FROM public.mygrowth_reviewers WHERE user_id='{m.A}';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_revoked_assignment_fails_closed(self):
@@ -56,7 +56,7 @@ class FollowupRules(unittest.TestCase):
     def test_employee_transfer_blocks_staff(self):
         self.sql(setup()+f"RESET ROLE; UPDATE public.profiles SET department_id='b0000000-0000-4000-8000-000000000012' WHERE user_id='{m.STAFF}';"+m.session(m.A)+self.denied(save())+self.denied(detail()))
     def test_attendance_removed_blocks_new_assessment(self):
-        self.sql(setup()+m.session(m.A)+f"SELECT public.mygrowth_attendance_save({plans.T},ARRAY[]::uuid[],1);"+self.denied(save()))
+        self.sql(setup()+m.session(m.HQ)+f"SELECT public.mygrowth_attendance_save({plans.T},ARRAY[]::uuid[],1);"+m.session(m.A)+self.denied(save()))
     def test_no_client_direct_select_insert_update_delete(self):
         for stmt in ["PERFORM 1 FROM public.mygrowth_followup_audit", "INSERT INTO public.mygrowth_followup_audit DEFAULT VALUES", "UPDATE public.mygrowth_followup_audit SET note='무단 변경'", "DELETE FROM public.mygrowth_followup_audit"]:
             self.sql(setup()+m.session(m.A)+f"DO $$ BEGIN {stmt}; RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
@@ -74,7 +74,7 @@ class FollowupRules(unittest.TestCase):
     def test_version_conflict_rejected(self):
         self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+self.error(save(key='f2222222-2222-4222-8222-222222222222'),'serialization_failure'))
     def test_plan_edit_conflict_and_snapshot_preserved(self):
-        r=self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+m.session(m.STAFF)+f"SELECT {plans.SAVE('변경된 실행 계획')}; RESET ROLE; UPDATE public.mygrowth_action_plans SET updated_at=updated_at+interval '1 second' WHERE id={P};"+m.session(m.A)+self.error(save(version=1,key='f2222222-2222-4222-8222-222222222222'),'serialization_failure')+f"SELECT {detail()}->'history'->0->>'plan_body';")
+        r=self.sql(setup()+m.session(m.A)+f"SELECT {save()};"+m.session(m.STAFF)+self.denied(plans.SAVE('변경된 실행 계획'))+f" RESET ROLE; UPDATE public.mygrowth_action_plans SET updated_at=updated_at+interval '1 second' WHERE id={P};"+m.session(m.A)+self.error(save(version=1,key='f2222222-2222-4222-8222-222222222222'),'serialization_failure')+f"SELECT {detail()}->'history'->0->>'plan_body';")
         self.assertEqual(r[-1],'매장 응대 순서를 매일 적용합니다')
     def test_invalid_status_rejected(self):
         self.sql(setup()+m.session(m.A)+self.error(save('wrong'),'invalid_parameter_value'))

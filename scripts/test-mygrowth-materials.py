@@ -9,8 +9,8 @@ class MaterialRules(unittest.TestCase):
  def sql(self,s):return m.TrainingRules().sql(s)
  def denied(self,c):return m.TrainingRules().denied(c)
  def setup(self):return f"INSERT INTO public.mygrowth_materials(id,training_id,uploaded_by,filename,bytes,object_path,ready) VALUES('{M}','{T}','{m.A}','교육.pdf',12,'{T}/{M}',true); INSERT INTO public.mygrowth_material_tickets(id,material_id,user_id) VALUES('{K}','{M}','{m.STAFF}');"
- def test_attended_owner_and_scoped_trainer_read(self):
-  self.assertEqual(self.sql(self.setup()+m.session(m.STAFF)+f"SELECT count(*) FROM jsonb_array_elements(public.mygrowth_material_list('{T}')) r WHERE r->>'id'='{M}'; SELECT public.mygrowth_material_redeem('{K}')->>'filename';"+m.session(m.A)+f"SELECT count(*) FROM jsonb_array_elements(public.mygrowth_material_list('{T}')) r WHERE r->>'id'='{M}';"),['1','교육.pdf','1'])
+ def test_attended_owner_and_hq_trainer_read(self):
+  self.assertEqual(self.sql(self.setup()+m.session(m.STAFF)+f"SELECT count(*) FROM jsonb_array_elements(public.mygrowth_material_list('{T}')) r WHERE r->>'id'='{M}'; SELECT public.mygrowth_material_redeem('{K}')->>'filename';"+m.session(m.HQ)+f"SELECT count(*) FROM jsonb_array_elements(public.mygrowth_material_list('{T}')) r WHERE r->>'id'='{M}';"),['1','교육.pdf','1'])
  def test_other_branch_denied(self):self.sql(self.setup()+m.session(m.B)+self.denied(f"public.mygrowth_material_list('{T}')")+self.denied(f"public.mygrowth_material_redeem('{K}')"))
  def test_employee_cannot_upload(self):self.sql(m.session(m.STAFF)+self.denied(f"public.mygrowth_material_reserve('{T}','교육.pdf',12)"))
  def test_pending_and_absent_denied(self):
@@ -32,7 +32,7 @@ class MaterialRules(unittest.TestCase):
  def test_expiration_exactly_seven_days(self):self.assertEqual(self.sql(self.setup()+f"SELECT extract(epoch FROM expires_at-created_at)::int FROM public.mygrowth_material_tickets WHERE id='{K}';"),['604800'])
  def test_expired_ticket_denied(self):self.sql(self.setup()+f"UPDATE public.mygrowth_material_tickets SET expires_at=now()-interval '1 second' WHERE id='{K}';"+m.session(m.STAFF)+self.denied(f"public.mygrowth_material_redeem('{K}')"))
  def test_50mb_boundary(self):
-  r=self.sql(m.session(m.A)+f"SELECT public.mygrowth_material_reserve('{T}','교육.pdf',52428800)->>'id' IS NOT NULL; DO $$ BEGIN PERFORM public.mygrowth_material_reserve('{T}','교육.pdf',52428801); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END $$;")
+  r=self.sql(m.session(m.HQ)+f"SELECT public.mygrowth_material_reserve('{T}','교육.pdf',52428800)->>'id' IS NOT NULL; DO $$ BEGIN PERFORM public.mygrowth_material_reserve('{T}','교육.pdf',52428801); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END $$;")
   self.assertEqual(r,['t'])
  def test_permanent_no_expiry_column(self):self.assertEqual(self.sql("SELECT count(*) FROM information_schema.columns WHERE table_name='mygrowth_materials' AND column_name IN ('expires_at','deleted_at');"),['0'])
  def test_no_direct_metadata_grants(self):self.assertEqual(self.sql("SELECT has_table_privilege('authenticated','public.mygrowth_materials','SELECT') OR has_table_privilege('authenticated','public.mygrowth_material_tickets','INSERT');"),['f'])

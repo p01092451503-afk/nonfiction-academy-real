@@ -17,6 +17,7 @@ import { MultiSelectPopover } from "@/components/ui/MultiSelectPopover";
 import { Filter, RotateCcw } from "lucide-react";
 
 import GrowthHome from "@/features/mygrowth/screens/Home";
+import HomeTasks from "@/features/mygrowth/screens/HomeTasks";
 import { useMyGrowthAccess } from "@/features/mygrowth/useMyGrowthAccess";
 
 const StudentDashboard = () => {
@@ -510,7 +511,7 @@ const StudentDashboard = () => {
 
   return (
     <>
-      <div className="space-y-8">
+      <div className={growth.allowed ? "growth-ui space-y-8" : "space-y-8"}>
         {/* Header */}
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center gap-2">
@@ -519,6 +520,9 @@ const StudentDashboard = () => {
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">{t("dashboard.hello")}</p>
         </div>
+
+        {growth.allowed && <GrowthHome embedded />}
+        {growth.allowed && <HomeTasks />}
 
         {/* 개인 통계 기간 필터 */}
         <div className="flex flex-wrap items-center gap-2">
@@ -697,8 +701,6 @@ const StudentDashboard = () => {
             </div>
           )}
         </div>
-
-        {growth.allowed && <GrowthHome embedded />}
 
         {/* 학습 통계 + 추천 강의 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">

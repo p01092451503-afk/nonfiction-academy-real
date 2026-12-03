@@ -22,7 +22,7 @@ export function useGrowthFeed() {
 export function useCapabilities(enabled = true) {
  const {user}=useUser();
  return useQuery({queryKey:['mygrowth-capabilities',user?.id],enabled:enabled&&Boolean(user?.id),staleTime:0,gcTime:0,retry:false,refetchInterval:15000,queryFn:async()=>{
- const {data,error}=await supabase.rpc('mygrowth_screen_capabilities');if(error)throw error;return z.object({can_appoint:z.boolean(),trainer:z.boolean(),manager:z.boolean(),can_educate:z.boolean(),hq_staff:z.boolean().default(false)}).parse(data);
+ const {data,error}=await supabase.rpc('mygrowth_screen_capabilities');if(error)throw error;return z.object({can_appoint:z.boolean(),trainer:z.boolean(),manager:z.boolean(),can_educate:z.boolean(),administrator:z.boolean().optional(),learning_leader:z.boolean().optional(),employee:z.boolean().optional(),hq_staff:z.boolean().default(false)}).parse(data);
  }});
 }
 

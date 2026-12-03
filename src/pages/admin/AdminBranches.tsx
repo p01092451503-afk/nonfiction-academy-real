@@ -12,9 +12,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import AdminGrowthTab, { useAdminGrowthTab } from '@/features/mygrowth/components/AdminGrowthTab';
+import { Activity } from 'lucide-react';
 
 const AdminBranches = () => {
   const { t, i18n } = useTranslation();
+  const growthAllowed = useAdminGrowthTab();
+  const [growthTarget, setGrowthTarget] = useState<{ name: string; branchId: string } | null>(null);
   const isEn = i18n.language?.startsWith("en");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -330,6 +334,7 @@ const AdminBranches = () => {
                         <Badge variant="secondary"><Users className="h-3 w-3 mr-1" />{deptStaffCount(b.id)}</Badge>
                       </TableCell>
                       <TableCell className="text-right space-x-1">
+                        {growthAllowed && <Button variant="ghost" size="sm" aria-label={`${b.name} ${t('mg.records')}`} title={t('mg.records')} onClick={() => setGrowthTarget({ name: b.name, branchId: b.id })}><Activity className="h-3.5 w-3.5"/></Button>}
                         <Button variant="ghost" size="sm" onClick={() => openEditBranch(b)}><Pencil className="h-3.5 w-3.5" /></Button>
                         <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleteTarget({ id: b.id, name: b.name, type: "branch" })}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </TableCell>
@@ -420,6 +425,7 @@ const AdminBranches = () => {
       </div>
 
       {/* ── Branch Add/Edit Dialog ── */}
+      {growthTarget && <AdminGrowthTab {...growthTarget} onClose={() => setGrowthTarget(null)}/>}
       <Dialog open={branchDialog} onOpenChange={setBranchDialog}>
         <DialogContent>
           <DialogHeader>

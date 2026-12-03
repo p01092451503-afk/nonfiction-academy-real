@@ -5,6 +5,87 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Review learner screens only: customer reference palette, never the LMS shell. */
+@layer components {
+  .growth-ui {
+    --background: 210 40% 99%;
+    --foreground: 213 67% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 213 67% 20%;
+    --primary: 211 94% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 65% 96%;
+    --secondary-foreground: 213 67% 20%;
+    --muted: 212 35% 96%;
+    --muted-foreground: 211 20% 43%;
+    --accent: 212 80% 96%;
+    --accent-foreground: 211 94% 38%;
+    --border: 212 34% 91%;
+    --input: 212 34% 88%;
+    --ring: 211 94% 45%;
+    --success: 157 73% 30%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 96% 45%;
+    --warning-foreground: 30 89% 33%;
+    --growth-online: 211 93% 52%;
+    --growth-training: 254 65% 59%;
+    --growth-field: 270 74% 55%;
+    --growth-manager: 330 86% 49%;
+    --growth-icon-foreground: 0 0% 100%;
+    --growth-plan-surface: 252 80% 97%;
+    --growth-plan-foreground: 252 56% 43%;
+    --radius: 0.5rem;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0;
+    color: hsl(var(--foreground));
+    background: hsl(var(--background));
+  }
+  .dark .growth-ui {
+    --background: 215 18% 11%;
+    --foreground: 210 32% 94%;
+    --card: 215 18% 15%;
+    --card-foreground: 210 32% 94%;
+    --primary: 210 94% 68%;
+    --primary-foreground: 215 30% 12%;
+    --secondary: 215 22% 20%;
+    --secondary-foreground: 210 32% 94%;
+    --muted: 215 18% 19%;
+    --muted-foreground: 211 23% 73%;
+    --accent: 213 27% 23%;
+    --accent-foreground: 210 94% 78%;
+    --border: 214 18% 27%;
+    --input: 214 18% 32%;
+    --ring: 210 94% 68%;
+    --success: 157 61% 67%;
+    --warning-foreground: 36 93% 73%;
+    --growth-plan-surface: 252 24% 20%;
+    --growth-plan-foreground: 252 88% 83%;
+  }
+  .growth-ui h1, .growth-ui h2, .growth-ui h3 { letter-spacing: 0; }
+  .growth-ui [role='tablist'] {
+    height: auto;
+    padding: 0;
+    border-bottom: 1px solid hsl(var(--border));
+    border-radius: 0;
+    background: transparent;
+    gap: 0;
+  }
+  .growth-ui [role='tab'] {
+    min-height: 44px;
+    white-space: normal;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    padding: 10px 8px;
+    box-shadow: none;
+    color: hsl(var(--muted-foreground));
+  }
+  .growth-ui [role='tab'][data-state='active'] {
+    color: hsl(var(--primary));
+    border-bottom-color: hsl(var(--primary));
+    background: transparent;
+  }
+}
+
 @layer base {
   :root {
     --background: 40 20% 98%;

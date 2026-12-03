@@ -49,8 +49,8 @@ class AttendanceRules(unittest.TestCase):
         setup="CREATE FUNCTION pg_temp.fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION '검수 저장 실패' USING ERRCODE='23514'; END $$; CREATE TRIGGER test_audit_failure BEFORE INSERT ON public.mygrowth_training_attendance_audit FOR EACH ROW EXECUTE FUNCTION pg_temp.fail_audit();"
         r=self.sql(setup+training.session(HQ)+f"DO $$ BEGIN PERFORM {save()}; RAISE EXCEPTION '취소 실패'; EXCEPTION WHEN check_violation THEN NULL; END $$; SELECT attendance_version FROM public.mygrowth_trainings WHERE id='{T}'; SELECT count(*) FROM public.mygrowth_training_attendees('{T}') WHERE status='pending';")
         self.assertEqual(r,['0','2'])
-    def test_own_branch_trainer_allowed_other_branch_blocked(self):
-        self.assertEqual(self.sql(training.session(A)+f"SELECT {save()};"+training.session(B)+self.denied(save())+f"SELECT public.mygrowth_attendance_detail('{T}') IS NULL;"),['1','t'])
+    def test_branch_managers_cannot_change_hq_education_attendance(self):
+        self.assertEqual(self.sql(training.session(A)+self.denied(save())+f"SELECT public.mygrowth_attendance_detail('{T}') IS NULL;"+training.session(B)+self.denied(save())+f"SELECT public.mygrowth_attendance_detail('{T}') IS NULL;"),['t','t'])
     def test_four_existing_roles_and_regular_staff_blocked(self):
         for uid in [STAFF,'22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333','44444444-4444-4444-8444-444444444444','55555555-5555-4555-8555-555555555555']:
             self.assertEqual(self.sql(training.session(uid)+self.denied(save())+f"SELECT public.mygrowth_attendance_detail('{T}') IS NULL;"),['t'])

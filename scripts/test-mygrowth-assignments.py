@@ -21,7 +21,7 @@ class AssignmentRules(unittest.TestCase):
         return run.stdout.strip().splitlines()
 
     def appoint(self):
-        return session(HQ)+f"SELECT public.mygrowth_set_assignment('{SENIOR}','trainer',true);"
+        return session(HQ)+f"SELECT public.mygrowth_set_assignment('{SENIOR}','store_manager',true);"
 
     def test_korean_hq_can_appoint(self):
         rows=self.run_sql(session(HQ)+"SELECT public.mygrowth_can_appoint();")
@@ -31,36 +31,36 @@ class AssignmentRules(unittest.TestCase):
         self.assertEqual(self.run_sql(session('44444444-4444-4444-8444-444444444444')+"SELECT public.mygrowth_can_appoint();"),['f'])
 
     def test_non_hq_appointment_denied(self):
-        self.run_sql(session(SENIOR)+f"DO $$ BEGIN PERFORM public.mygrowth_set_assignment('{SENIOR}','trainer',true); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
+        self.run_sql(session(SENIOR)+f"DO $$ BEGIN PERFORM public.mygrowth_set_assignment('{SENIOR}','store_manager',true); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
 
     def test_regular_staff_denied(self):
-        self.run_sql(session(HQ)+f"DO $$ BEGIN PERFORM public.mygrowth_set_assignment('{REGULAR}','trainer',true); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
+        self.run_sql(session(HQ)+f"DO $$ BEGIN PERFORM public.mygrowth_set_assignment('{REGULAR}','store_manager',true); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
 
     def test_own_branch_only(self):
-        rows=self.run_sql(self.appoint()+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','trainer'),public.mygrowth_has_branch_role('{OTHER}','trainer');")
+        rows=self.run_sql(self.appoint()+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','store_manager'),public.mygrowth_has_branch_role('{OTHER}','store_manager');")
         self.assertEqual(rows[-1],'t|f')
 
     def test_two_roles_allowed_and_persisted(self):
-        rows=self.run_sql(self.appoint()+f"SELECT public.mygrowth_set_assignment('{SENIOR}','store_manager',true);"+session(SENIOR)+"SELECT count(*) FROM public.mygrowth_assignment_directory();")
-        self.assertEqual(rows[-1],'2')
+        rows=self.run_sql(self.appoint()+f"DO $$ BEGIN PERFORM public.mygrowth_set_assignment('{SENIOR}','trainer',true); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END $$;"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','store_manager'),public.mygrowth_has_branch_role('{BRANCH}','trainer');")
+        self.assertEqual(rows[-1],'t|f')
 
     def test_revoke_denies_role(self):
-        rows=self.run_sql(self.appoint()+f"SELECT public.mygrowth_set_assignment('{SENIOR}','trainer',false);"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','trainer');")
+        rows=self.run_sql(self.appoint()+f"SELECT public.mygrowth_set_assignment('{SENIOR}','store_manager',false);"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','store_manager');")
         self.assertEqual(rows[-1],'f')
 
     def test_transfer_and_return_require_reappointment(self):
-        rows=self.run_sql(self.appoint()+f"RESET ROLE; UPDATE public.profiles SET department_id='{OTHER}' WHERE user_id='{SENIOR}'; UPDATE public.profiles SET department_id='{BRANCH}' WHERE user_id='{SENIOR}';"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','trainer');")
+        rows=self.run_sql(self.appoint()+f"RESET ROLE; UPDATE public.profiles SET department_id='{OTHER}' WHERE user_id='{SENIOR}'; UPDATE public.profiles SET department_id='{BRANCH}' WHERE user_id='{SENIOR}';"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','store_manager');")
         self.assertEqual(rows[-1],'f')
 
     def test_senior_eligibility_revocation(self):
-        rows=self.run_sql(self.appoint()+f"RESET ROLE; UPDATE public.mygrowth_staff_registry SET is_senior=false WHERE user_id='{SENIOR}';"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','trainer');")
+        rows=self.run_sql(self.appoint()+f"RESET ROLE; UPDATE public.mygrowth_staff_registry SET is_senior=false WHERE user_id='{SENIOR}';"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','store_manager');")
         self.assertEqual(rows[-1],'f')
 
     def test_client_cannot_change_authority(self):
         self.run_sql(session(SENIOR)+"DO $$ BEGIN INSERT INTO public.mygrowth_education_team(user_id,tenant_id) VALUES(auth.uid(),'b0000000-0000-4000-8000-000000000001'); RAISE EXCEPTION '차단 실패'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;")
 
     def test_reviewer_revocation_denies_records(self):
-        rows=self.run_sql(self.appoint()+f"RESET ROLE; DELETE FROM public.mygrowth_reviewers WHERE user_id='{SENIOR}';"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','trainer'),(SELECT count(*) FROM public.mygrowth_assignment_directory());")
+        rows=self.run_sql(self.appoint()+f"RESET ROLE; DELETE FROM public.mygrowth_reviewers WHERE user_id='{SENIOR}';"+session(SENIOR)+f"SELECT public.mygrowth_has_branch_role('{BRANCH}','store_manager'),(SELECT count(*) FROM public.mygrowth_assignment_directory());")
         self.assertEqual(rows[-1],'f|0')
 
 if __name__ == '__main__':

@@ -151,6 +151,7 @@ const AppRoutes = () => {
           {/* Student — persistent layout, only the content swaps on navigation */}
           <Route element={<ProtectedRoute><RoleLayoutRoute role="student" /></ProtectedRoute>}>
             <Route path="/my-growth/*" element={<MyGrowthBoundary />} />
+            <Route path="/trainer/my-growth/*" element={<MyGrowthBoundary area="trainer" />} />
             <Route path="/student" element={<StudentDashboard />} />
             <Route path="/dashboard/courses" element={<StudentCourses />} />
             <Route path="/dashboard/assignments" element={<StudentAssignments />} />
@@ -188,6 +189,7 @@ const AppRoutes = () => {
           {/* Admin */}
           <Route element={<AdminRoute><RoleLayoutRoute role="admin" /></AdminRoute>}>
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/my-growth/*" element={<MyGrowthBoundary area="admin" />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/courses" element={<AdminCourses />} />
             <Route path="/admin/courses/new" element={<CreateCourse />} />
