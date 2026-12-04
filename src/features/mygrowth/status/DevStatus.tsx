@@ -22,6 +22,7 @@ export default function DevStatus() {
       </div>
       <Progress value={s.rate} aria-label="완료율" />
       <p className="text-xs text-muted-foreground">완료 1점 · 일부 완료 0.5점 · 대기 0점으로 계산한 참고 수치입니다. 외부 성과·과거 자료 이관·번역 및 추가 피드백 3개는 현재 개발 범위에서 제외했습니다. 기능별 개발 검수 16개는 완료했으며, 고객 실제 자료·기기와 운영 반영·최종 검수는 마지막 항목에서 별도로 확인합니다.</p>
+      <p className="text-sm text-muted-foreground">현재 마이그로스 다국어 작업은 아직 진행하지 않았습니다. 디자인 커스터마이징은 진행 예정이므로, 이번 검수는 화면의 모양보다 기능과 사용 흐름을 중심으로 확인해 주십시오.</p>
     </section>
     <section className="grid min-w-0 grid-cols-2 gap-4 sm:grid-cols-5">
       {stats.map(([k, v]) => <div key={k} className="min-w-0 rounded-lg border border-border p-4"><p className="text-sm text-muted-foreground">{k}</p><p className="text-2xl font-semibold">{v}</p></div>)}

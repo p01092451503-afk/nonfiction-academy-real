@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, BookOpen, CalendarDays, CalendarPlus, FileText, MapPin, Pencil, Plus, Trash2, UserRoundCog } from 'lucide-react';
+import { Archive, BookOpen, CalendarDays, CalendarPlus, FileText, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +17,6 @@ import { koreanToday } from '../resultEntry';
 import { scheduleLabel, scheduleProblem, splitSchedules, type CourseSchedule, type ScheduleForm } from '../courseSchedule';
 
 export type OfflineCourse = { id: string; title: string; training_type: string; default_minutes: number; description: string | null; active: boolean; default_location?: string | null; schedules?: CourseSchedule[] };
-type Senior = { user_id: string; name: string; branch: string };
 type Material = { id: string; filename: string; bytes: number; created_at: string; training_title: string; training_date: string; branch: string; uploader: string | null };
 
 const fresh = { staleTime: 0, gcTime: 0, retry: false } as const;
@@ -111,19 +110,6 @@ export function OfflineCourses() { const { i18n } = useTranslation();
         </div>
       </li>; })}</ul>}</QueryState>
     </section>
-  </div>;
-}
-
-export function Instructors() { useTranslation(); const root = managementRoot(useLocation().pathname);
-  // 외부 강사 없음(고객사 결정): 등록 기능을 없애고 지정된 트레이너만 보여 준다.
-  const query = useQuery({ queryKey: ['mygrowth-instructors'], ...fresh, queryFn: async () => { const { data, error } = await supabase.rpc('mygrowth_instructor_list'); if (error) throw error; return data as unknown as { seniors: Senior[] }; } });
-  return <div className="min-w-0 space-y-6">
-    <Header icon={UserRoundCog} title={growthText("트레이너 목록")} sub={growthText("교육과 필드 코칭을 맡는 트레이너입니다.")} />
-    <QueryState query={query}>
-      <section className="min-w-0"><div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">{growthText("트레이너")}</h2><Button asChild variant="ghost" size="sm"><Link to={`${root}/workspace/assignments`}>{growthText("지점 담당자 지정")}</Link></Button></div>
-        {!query.data?.seniors.length ? <p className="py-6 text-sm text-muted-foreground">{growthText("등록된 트레이너가 없습니다.")}</p> : <ul>{query.data.seniors.map(s => <li key={s.user_id} className="border-b-2 border-border/80 py-4"><p className="font-medium">{s.name}</p></li>)}</ul>}
-      </section>
-    </QueryState>
   </div>;
 }
 
