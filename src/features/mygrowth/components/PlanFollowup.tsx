@@ -14,7 +14,7 @@ import CoachingText from './CoachingText';
 import { FOLLOWUP_CHOICES, isFollowupChoice } from '../trainerOptions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const statuses = () => ({ completed: growthText("이행완료"), in_progress: growthText("진행 중 (이전 기준)"), not_completed: growthText("미이행") });
+const statuses = () => ({ completed: growthText("이행완료"), in_progress: growthText("진행 중"), not_completed: growthText("미이행") });
 const schema = z.object({
   version: z.number().int().nonnegative(), plan_updated_at: z.string(), can_assess: z.boolean(),
   plan_locked: z.boolean().optional(), can_edit: z.boolean().optional(),

@@ -305,7 +305,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: "myPage", label: t("nav.myPage"), href: "/mypage", icon: UserCircle, protected: true },
   ];
   const trainerNav: NavItem[] = [
-    { key: 'growthStats', label: growthText("성장 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
+    { key: 'growthStats', label: growthText("코칭 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
     { key: 'growthTraining', label: '본사 집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
     { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
     { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
@@ -330,7 +330,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
     place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
     place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
-    // 성장 통계는 묶음 맨 위, 본사 집합 교육 위에 둔다.
+    // 코칭 통계는 묶음 맨 위, 본사 집합 교육 위에 둔다.
     ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("코칭 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
     ...(canOpenGrowthWork(caps, 'can_educate') ? [
       place("교육·코칭 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),

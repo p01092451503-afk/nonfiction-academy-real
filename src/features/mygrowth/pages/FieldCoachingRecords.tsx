@@ -75,7 +75,7 @@ export default function FieldCoachingRecords() {
     setEditing(true); setNotice('');
   };
   const when = (t: { training_date: string; started_time: string | null }) => t.started_time ? `${t.training_date} ${t.started_time.slice(0, 5)}` : t.training_date;
-  const modeBadge = (post: boolean) => <span className={`inline-block shrink-0 rounded-full px-2 py-1 text-xs font-medium ${post ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}>{post ? k('진행 후 기록') : k('예정 등록 (이전 방식)')}</span>;
+  const modeBadge = (post: boolean) => <span className={`inline-block shrink-0 rounded-full px-2 py-1 text-xs font-medium ${post ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}>{post ? k('진행 후 기록') : k('예정 등록')}</span>;
 
   return <section className={`${touchArea} min-w-0 space-y-6`}>
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-b-2 border-border/80 pb-4">
@@ -126,7 +126,7 @@ export default function FieldCoachingRecords() {
           <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 결과')}</h3><CoachingText value={detail.coaching_result} /></section>
           <p className="text-sm text-muted-foreground">{k('코칭받은 직원은 본인 화면에서 이 기록을 보고 실행 계획을 작성할 수 있습니다.')}</p>
         </> : <>
-          <p className="rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">{k('이전 방식으로 미리 등록한 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.')}</p>
+          <p className="rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">{k('일정을 먼저 등록한 필드 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.')}</p>
           {detail.summary && <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 기록')}</h3><CoachingText value={detail.summary} /></section>}
           <TrainingAttendance key={selected} trainingId={selected} />
         </>}
