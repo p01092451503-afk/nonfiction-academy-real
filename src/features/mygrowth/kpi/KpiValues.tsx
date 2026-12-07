@@ -12,7 +12,7 @@ export default function KpiValues() {
   const [from, setFrom] = useState(''); const [to, setTo] = useState('');
   const q = useQuery({ queryKey: ['mygrowth-kpi-values', user?.id, from, to], enabled: Boolean(user?.id), staleTime: 0, gcTime: 0, retry: false,
     queryFn: async () => { const { data, error } = await supabase.rpc('mygrowth_kpi_values_list', { _from: (from ? from + '-01' : null) as string, _to: (to ? to + '-01' : null) as string }); if (error) throw error; return data ?? []; } });
-  const c = caps.data; const scope = c?.can_appoint ? '본사 교육팀: 전체 지점' : c?.trainer || c?.manager ? '지정 담당자: 본인 소속 지점' : '직원: 본인 성과';
+  const c = caps.data; const scope = c?.can_appoint ? '트레이너: 전체 지점' : c?.trainer || c?.manager ? '스토어매니저: 본인 소속 지점' : '직원: 본인 성과';
   const rows = q.data ?? [];
   return <div className="min-w-0 space-y-6">
     <header className="border-b-2 border-border/80 pb-4"><h1 className="flex items-center gap-2 text-xl sm:text-2xl font-semibold"><TrendingUp className="h-6 w-6"/>매장 성과(KPI)</h1><p className="text-muted-foreground mt-1">외부 시스템에서 받은 직원별 월 성과입니다. 열람 범위: {scope}</p></header>

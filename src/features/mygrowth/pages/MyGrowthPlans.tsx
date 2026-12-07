@@ -1,4 +1,5 @@
 import { usePlanLock } from '../usePlanLock';
+import { toast } from 'sonner';
 import { growthText, growthDate } from '@/features/mygrowth/localization';
 import { useTranslation } from 'react-i18next';
 import { k, kMap } from '../uiText';
@@ -43,7 +44,7 @@ function Editor({ row }: { row: MyRow }) { useTranslation();
       const { error } = await supabase.rpc('mygrowth_save_action_plan', { _training_id: row.training_id, _body: body, _original_language: lang });
       if (error) throw error;
     },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['mygrowth-my-plans'] }); await qc.invalidateQueries({ queryKey: ['mygrowth-screen'] }); },
+    onSuccess: async () => { toast.success(growthText("저장했습니다.")); await qc.invalidateQueries({ queryKey: ['mygrowth-my-plans'] }); await qc.invalidateQueries({ queryKey: ['mygrowth-screen'] }); },
   });
   if (!lock.canEdit) return <div className="space-y-2 pt-3"><CoachingText value={row.body} /><p className="text-xs text-muted-foreground">{lock.locked ? "후속 확인이 끝나 수정할 수 없습니다." : "수정 가능 여부를 확인하고 있습니다."}</p></div>;
   const invalid = !body.trim() || body.length > PLAN_MAX;
@@ -79,7 +80,7 @@ export default function MyGrowthPlans({ staffOnly = false }: { staffOnly?: boole
   const activeRows = tab === 'mine' ? mineRows : scopedRows;
   const total = (activeQuery.data ?? []).length;
   return <section className="min-w-0 space-y-6">
-    <header className="border-b-2 border-border/80 pb-4"><h1 className="flex min-w-0 items-center gap-2 text-xl sm:text-2xl font-semibold"><Target className="h-6 w-6 shrink-0" />{growthText("실행 계획")}</h1><p className="text-muted-foreground mt-1">{growthText("참석한 교육·코칭마다 현장 실천 계획을 작성합니다.")}</p></header>
+    <header className="border-b-2 border-border/80 pb-4"><h1 className="flex min-w-0 items-center gap-2 text-xl sm:text-2xl font-semibold"><Target className="h-6 w-6 shrink-0" />{staffOnly ? growthText("직원 계획·후속 확인") : growthText("실행 계획")}</h1><p className="text-muted-foreground mt-1">{staffOnly ? growthText("담당 직원이 작성한 실행 계획을 확인하고 이행 여부를 판정합니다.") : growthText("참석한 교육·코칭마다 현장 실천 계획을 작성합니다.")}</p></header>
     {!staffOnly && <Tabs value={tab} onValueChange={v => { setTab(v as 'mine' | 'scoped'); setFilters(emptyPlanFilters()); setOpen(undefined); }}><TabsList><TabsTrigger value="mine">{growthText("내 계획")}</TabsTrigger>{canReadStaff && <TabsTrigger value="scoped">{growthText("담당 직원 계획")}</TabsTrigger>}</TabsList></Tabs>}
     {!activeQuery.isPending && !activeQuery.isError && <PlanListFilters value={filters} onChange={value => { setFilters(value); setOpen(undefined); }} count={activeRows.length} total={total} mine={tab === 'mine'}/>}
     {!activeQuery.isPending && !activeQuery.isError && total > 0 && activeRows.length === 0 && <p className="py-8 text-muted-foreground">{growthText('검색 조건에 맞는 기록이 없습니다.')}</p>}
