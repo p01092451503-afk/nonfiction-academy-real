@@ -19,3 +19,5 @@ project_id = "jabagvlhgxrwbnxyrmvv"
     verify_jwt = true
   [functions.mygrowth-kpi-ingest]
     verify_jwt = false
+  [functions.sauron-agent]
+    verify_jwt = false

@@ -3435,6 +3435,49 @@ export type Database = {
         }
         Relationships: []
       }
+      sauron_agent_config: {
+        Row: {
+          cron_token: string
+          id: number
+          last_error: string | null
+          last_error_sync_at: string | null
+          last_push_at: string | null
+          last_status: string | null
+          lovable_project_id: string
+          project_name: string | null
+          registered: boolean | null
+          sauron_url: string
+          secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          cron_token?: string
+          id?: number
+          last_error?: string | null
+          last_error_sync_at?: string | null
+          last_push_at?: string | null
+          last_status?: string | null
+          lovable_project_id?: string
+          project_name?: string | null
+          registered?: boolean | null
+          sauron_url?: string
+          secret?: string
+        }
+        Update: {
+          cron_token?: string
+          id?: number
+          last_error?: string | null
+          last_error_sync_at?: string | null
+          last_push_at?: string | null
+          last_status?: string | null
+          lovable_project_id?: string
+          project_name?: string | null
+          registered?: boolean | null
+          sauron_url?: string
+          secret?: string
+        }
+        Relationships: []
+      }
       scan_fix_audit: {
         Row: {
           affected_count: number
@@ -5188,6 +5231,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      sauron_collect_metrics: { Args: { since?: string }; Returns: Json }
       submit_and_grade_assessment: {
         Args: { p_answers: Json; p_attempt_id: string }
         Returns: Json
