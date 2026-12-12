@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PlanFollowup from '../components/PlanFollowup';
 import { useCapabilities } from '../screens/data';
 import PlanListFilters from '../components/PlanListFilters';
-import { emptyPlanFilters, filterPlanRecords } from '../planFilters';
+import { emptyPlanFilters, filterPlanRecords , saveFailureHint } from '../planFilters';
 
 const KINDS: () => Record<string, string> = () => ({ education: growthText("오프라인 교육"), field_coaching: growthText("필드 코칭"), manager_coaching: growthText("스토어매니저 필드 코칭") });
 const LANGS: () => Record<string, string> = () => ({ ko: growthText("한국어"), en: growthText("영어"), ja: growthText("일본어"), zh: growthText("중국어"), yue: growthText("광동어") });
@@ -56,7 +56,7 @@ function Editor({ row }: { row: MyRow }) { useTranslation();
       
       <Button disabled={invalid || save.isPending} onClick={() => save.mutate()}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}{growthText("저장")}</Button>
       {save.isSuccess && <span className="text-sm text-success" aria-live="polite">{growthText("저장했습니다.")}</span>}
-      {save.isError && <span role="alert" className="text-sm text-destructive">{growthText("저장하지 못했습니다.")}{(save.error as Error).message}</span>}
+      {save.isError && <span role="alert" className="text-sm text-destructive">{growthText("저장하지 못했습니다.")} {saveFailureHint((save.error as Error)?.message)}</span>}
     </div>
   </div>;
 }

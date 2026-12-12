@@ -13,12 +13,18 @@ export interface AttendanceExportLabels {
   changedBy: string; attendedCount: string;
 }
 
+/** 변경 시각은 한국 시간으로 읽기 쉽게 적는다 (원본 값이 날짜가 아니면 그대로 둔다). */
+export function koreanDateTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'medium' }).format(date);
+}
+
 export function buildAttendanceWorkbook(data: AttendanceData, metadata: (string | number)[][], labels: AttendanceExportLabels) {
   const book = XLSX.utils.book_new();
   const statuses = { pending: labels.pending, attended: labels.attended, absent: labels.absent };
   const roster = XLSX.utils.aoa_to_sheet([[labels.name, labels.status], ...data.people.map(person => [person.full_name, statuses[person.status]])]);
   roster['!cols'] = [{ wch: 30 }, { wch: 24 }];
-  const history = XLSX.utils.aoa_to_sheet([[labels.version, labels.changedAt, labels.changedBy, labels.attendedCount], ...data.history.map(entry => [entry.version, entry.changed_at, entry.changed_by, entry.attended_count])]);
+  const history = XLSX.utils.aoa_to_sheet([[labels.version, labels.changedAt, labels.changedBy, labels.attendedCount], ...data.history.map(entry => [entry.version, koreanDateTime(entry.changed_at), entry.changed_by, entry.attended_count])]);
   history['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 30 }, { wch: 16 }];
   XLSX.utils.book_append_sheet(book, roster, labels.roster);
   XLSX.utils.book_append_sheet(book, history, labels.history);

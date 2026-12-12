@@ -49,7 +49,7 @@ export default function TrainerBranches() {
           <fieldset disabled={change.isPending || query.isFetching} className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <legend className="sr-only">{person.full_name} {k('담당 지점')}</legend>
             {mine.map(r => <label key={r.branch_id} className="flex min-w-0 items-center gap-2 text-sm">
-              <Checkbox checked={r.assigned} onCheckedChange={v => { setNotice(''); change.mutate({ userId: r.user_id, branchId: r.branch_id, active: v === true }); }} />
+              <Checkbox checked={r.assigned} onCheckedChange={v => { if (v !== true && !window.confirm(`${person.full_name} · ${r.branch_name}\n${k('이 지점의 담당 지정을 해제하시겠습니까? 해제하면 이 지점의 교육·필드 코칭을 기록할 수 없습니다.')}`)) return; setNotice(''); change.mutate({ userId: r.user_id, branchId: r.branch_id, active: v === true }); }} />
               <span className="min-w-0 break-words">{r.branch_name}</span>
             </label>)}
           </fieldset>

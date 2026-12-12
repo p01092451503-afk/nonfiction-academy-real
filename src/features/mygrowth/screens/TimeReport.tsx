@@ -40,7 +40,7 @@ export default function TimeReport() { useTranslation();
       if (current.length === 0) throw new Error('empty');
       const workbook = buildReportWorkbook(current, [reportLabel(level), growthText('인원'), growthText('온라인'), growthText('오프라인 교육'), growthText('트레이너 필드 코칭 시간'), growthText('스토어매니저 필드 코칭 시간'), growthText('(일부 비공개)')], [
         [growthText('시작일'), from], [growthText('종료일'), to], [growthText('보고 단위'), reportLabel(level)],
-        [growthText('분')], [growthText('(일부 비공개)')],
+        [growthText('시간 단위'), growthText('분')], [growthText('(일부 비공개)'), growthText('열람 범위 밖의 스토어매니저 필드 코칭 시간은 빈칸으로 두고 해당 줄에 「일부 비공개」로 표시합니다.')],
       ]);
       const blob = new Blob([XLSX.write(workbook, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);

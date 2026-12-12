@@ -8,13 +8,13 @@ describe('시간 보고서 파일', () => {
   it('허용된 집계를 숫자로 보존하며 제목을 수식으로 실행하지 않습니다', () => {
     const book = buildReportWorkbook([row], headings, [['시작일', '2026-01-01']]);
     const read = XLSX.read(XLSX.write(book, { type: 'array', bookType: 'xlsx' }), { type: 'array' });
-    expect(XLSX.utils.sheet_to_json(read.Sheets['보고서'], { header: 1 })).toEqual([headings, ['=1+1', 1, 30, 90, 45, 20, false]]);
+    expect(XLSX.utils.sheet_to_json(read.Sheets['보고서'], { header: 1 })).toEqual([headings, ['=1+1', 1, 30, 90, 45, 20]]);
     expect(read.Sheets['보고서'].A2.f).toBeUndefined();
     expect(read.Sheets['보고서'].A2.t).toBe('s');
   });
   it('일부 비공개 스토어매니저 필드 코칭 시간은 빈칸으로 내보냅니다', () => {
     const book = buildReportWorkbook([{ ...row, manager_hidden: true }], headings, []);
     expect(book.Sheets['보고서'].F2).toBeUndefined();
-    expect(book.Sheets['보고서'].G2.v).toBe(true);
+    expect(book.Sheets['보고서'].G2.v).toBe('일부 비공개');
   });
 });

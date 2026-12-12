@@ -43,6 +43,8 @@ export function OfflineCourses() { const { i18n } = useTranslation();
   const [form, setForm] = useState<CourseForm | null>(null);
   const [slot, setSlot] = useState<ScheduleForm | null>(null);
   const [notice, setNotice] = useState('');
+  // 일정 입력 오류는 입력란 바로 아래에도 보여 준다 (휴대전화에서는 화면 위쪽 안내가 보이지 않는다).
+  const [slotProblem, setSlotProblem] = useState('');
   const refresh = () => client.invalidateQueries({ queryKey: courseKey });
   const save = useMutation({ mutationFn: async () => {
     if (!form) return;
@@ -53,7 +55,7 @@ export function OfflineCourses() { const { i18n } = useTranslation();
     if (!slot) return;
     const { error } = await supabase.rpc('mygrowth_course_schedule_save', { _id: slot.id, _course_id: slot.courseId, _session_date: slot.date, _start_time: slot.start, _end_time: slot.end || null, _location: slot.location, _note: slot.note });
     if (error) throw error;
-  }, onSuccess: async () => { await refresh(); setSlot(null); setNotice(growthText("교육 일정을 저장했습니다.")); }, onError: () => setNotice(growthText("일정을 저장하지 못했습니다. 입력을 확인해 주십시오.")) });
+  }, onSuccess: async () => { await refresh(); setSlot(null); setNotice(growthText("교육 일정을 저장했습니다.")); }, onError: () => { setNotice(''); setSlotProblem(growthText("일정을 저장하지 못했습니다. 입력을 확인해 주십시오.")); } });
   const removeSlot = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.rpc('mygrowth_course_schedule_delete', { _id: id }); if (error) throw error; },
     onSuccess: async () => { await refresh(); setSlot(null); setNotice(growthText("교육 일정을 삭제했습니다.")); }, onError: () => setNotice(growthText("처리하지 못했습니다.")) });
   const slotRow = (courseId: string, s: CourseSchedule, past = false) => <li key={s.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
@@ -62,7 +64,7 @@ export function OfflineCourses() { const { i18n } = useTranslation();
       <p className="mt-1 flex min-w-0 items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 break-words">{s.location}{s.note ? ` · ${s.note}` : ''}</span></p>
     </div>
     <div className="flex shrink-0 gap-2">
-      <Button variant="outline" size="sm" aria-label={`${scheduleLabel(s, i18n.language)} ${growthText("수정")}`} onClick={() => { setNotice(''); setSlot({ id: s.id, courseId, date: s.session_date, start: s.start_time, end: s.end_time ?? '', location: s.location, note: s.note ?? '' }); }}><Pencil className="h-4 w-4" />{growthText("수정")}</Button>
+      <Button variant="outline" size="sm" aria-label={`${scheduleLabel(s, i18n.language)} ${growthText("수정")}`} onClick={() => { setNotice(''); setSlotProblem(''); setSlot({ id: s.id, courseId, date: s.session_date, start: s.start_time, end: s.end_time ?? '', location: s.location, note: s.note ?? '' }); }}><Pencil className="h-4 w-4" />{growthText("수정")}</Button>
       <Button variant="outline" size="sm" aria-label={`${scheduleLabel(s, i18n.language)} ${growthText("삭제")}`} disabled={removeSlot.isPending} onClick={() => { if (window.confirm(`${scheduleLabel(s, i18n.language)}\n${growthText("이 일정을 삭제하시겠습니까?")}`)) removeSlot.mutate(s.id); }}><Trash2 className="h-4 w-4" />{growthText("삭제")}</Button>
     </div>
   </li>;
@@ -88,11 +90,11 @@ export function OfflineCourses() { const { i18n } = useTranslation();
             {c.default_location && <p className="mt-1 flex min-w-0 items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 break-words">{c.default_location}</span></p>}
           </div>
           <div className="flex shrink-0 gap-2">
-            <Button variant="outline" size="sm" aria-label={`${c.title} ${growthText("일정 추가")}`} onClick={() => { setNotice(''); setSlot({ id: null, courseId: c.id, date: '', start: '', end: '', location: c.default_location ?? '', note: '' }); }}><CalendarPlus className="h-4 w-4" />{growthText("일정 추가")}</Button>
+            <Button variant="outline" size="sm" aria-label={`${c.title} ${growthText("일정 추가")}`} onClick={() => { setNotice(''); setSlotProblem(''); setSlot({ id: null, courseId: c.id, date: '', start: '', end: '', location: c.default_location ?? '', note: '' }); }}><CalendarPlus className="h-4 w-4" />{growthText("일정 추가")}</Button>
             <Button variant="outline" size="sm" aria-label={`${c.title} ${growthText("수정")}`} onClick={() => { setNotice(''); setForm({ id: c.id, title: c.title, type: c.training_type, minutes: String(c.default_minutes), location: c.default_location ?? '', description: c.description ?? '', active: c.active }); }}><Pencil className="h-4 w-4" />{growthText("수정")}</Button>
           </div>
         </div>
-        {slot?.courseId === c.id && <form className="grid min-w-0 gap-4 rounded-lg bg-muted/40 p-4" onSubmit={e => { e.preventDefault(); const problem = scheduleProblem(slot); if (problem) { setNotice(growthText(problem)); return; } saveSlot.mutate(); }}>
+        {slot?.courseId === c.id && <form className="grid min-w-0 gap-4 rounded-lg bg-muted/40 p-4" onSubmit={e => { e.preventDefault(); const problem = scheduleProblem(slot); setNotice(''); setSlotProblem(problem ? growthText(problem) : ''); if (problem) return; saveSlot.mutate(); }}>
           <div className="grid min-w-0 gap-4 sm:grid-cols-3">
             <div className="min-w-0 space-y-2"><Label htmlFor="slot-date">{growthText("교육 일자")}</Label><Input id="slot-date" type="date" required value={slot.date} onChange={e => setSlot({ ...slot, date: e.target.value })} /></div>
             <div className="min-w-0 space-y-2"><Label htmlFor="slot-start">{growthText("시작 시각")}</Label><Input id="slot-start" type="time" required value={slot.start} onChange={e => setSlot({ ...slot, start: e.target.value })} /></div>
@@ -100,6 +102,7 @@ export function OfflineCourses() { const { i18n } = useTranslation();
           </div>
           <div className="min-w-0 space-y-2"><Label htmlFor="slot-location">{growthText("교육 장소")}</Label><Input id="slot-location" required maxLength={300} placeholder={growthText("예: 본사 3층 교육장")} value={slot.location} onChange={e => setSlot({ ...slot, location: e.target.value })} /></div>
           <div className="min-w-0 space-y-2"><Label htmlFor="slot-note">{growthText("메모 · 선택")}</Label><Textarea id="slot-note" maxLength={1000} value={slot.note} onChange={e => setSlot({ ...slot, note: e.target.value })} /></div>
+          {slotProblem && <p role="alert" className="text-sm text-destructive">{slotProblem}</p>}
           <div className="flex gap-2"><Button type="submit" disabled={saveSlot.isPending}>{growthText("일정 저장")}</Button><Button type="button" variant="outline" onClick={() => setSlot(null)}>{growthText("취소")}</Button></div>
         </form>}
         <div className="min-w-0"><h3 className="text-sm font-semibold">{growthText("교육 일정")}</h3>

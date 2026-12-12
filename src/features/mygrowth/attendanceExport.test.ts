@@ -15,6 +15,7 @@ describe('참석 명단 내려받기', () => {
     const read = XLSX.read(XLSX.write(book, { type: 'array', bookType: 'xlsx' }), { type: 'array' });
     expect(XLSX.utils.sheet_to_json(read.Sheets['참석 명단'], { header: 1 })).toEqual([['이름', '참석 상태'], ['=1+1', '참석'], ['미참석 직원', '미참석'], ['확인 대기 직원', '확인 대기']]);
     expect(read.Sheets['변경 이력'].D3.v).toBe(1);
+    expect(read.Sheets['변경 이력'].B2.v).toBe('2026-11-15 17:00:00');
     expect(read.Sheets['참석 명단'].A2.f).toBeUndefined();
     expect(read.Sheets['참석 명단'].A2.t).toBe('s');
   });

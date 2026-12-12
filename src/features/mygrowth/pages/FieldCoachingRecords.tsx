@@ -56,7 +56,8 @@ export default function FieldCoachingRecords() {
   const trainers = mergeTrainers(data?.staff ?? [], data?.appointed ?? []);
   const branches = [...new Map(trainers.map(s => [s.branch_id, s])).values()];
   const branchTrainers = trainers.filter(s => s.branch_id === form.branch);
-  const staff = (data?.staff ?? []).filter(s => s.branch_id === form.branch);
+  // 본사 트레이너는 지점마다 담당자 후보로만 내려오므로 코칭받은 직원 목록에는 넣지 않는다.
+  const staff = (data?.staff ?? []).filter(s => s.branch_id === form.branch && !s.is_trainer && s.user_id !== form.trainer);
   const detail = data?.list.find(t => t.id === selected);
   const now = seoulNow();
   const today = now.date;

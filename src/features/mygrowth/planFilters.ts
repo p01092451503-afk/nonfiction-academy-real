@@ -23,3 +23,8 @@ export function filterPlanRecords<T extends PlanListRecord>(records: readonly T[
       && terms.every(term => text.includes(term));
   });
 }
+
+/** 서버가 알려 준 한국어 사유만 그대로 보여 주고, 통신 오류 같은 기술 문구는 다시 시도 안내로 바꾼다. */
+export function saveFailureHint(message?: string): string {
+  return message && /[가-힣]/.test(message) ? message : '연결 상태를 확인한 뒤 다시 시도해 주십시오.';
+}
