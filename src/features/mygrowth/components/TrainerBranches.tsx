@@ -35,7 +35,7 @@ export default function TrainerBranches() {
   return <section aria-labelledby="trainer-branches" className="min-w-0 space-y-4 pt-4">
     <header className="border-b-2 border-border/80 pb-3">
       <h2 id="trainer-branches" className="flex min-w-0 items-center gap-2 text-lg font-semibold"><MapPin className="h-5 w-5 shrink-0" />{k('트레이너 담당 지점')}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{k('트레이너 한 사람이 여러 지점을 맡을 수 있습니다. 맡은 지점의 교육·필드 코칭 담당자로 기록하고 후속 판정을 할 수 있습니다.')}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{k('트레이너 한 사람이 여러 지점을 맡을 수 있습니다. 맡은 지점의 교육·트레이너 코칭 담당자로 기록하고 후속 판정을 할 수 있습니다.')}</p>
     </header>
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {query.isPending ? <p className="flex min-w-0 items-center gap-2 py-6 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />{k('불러오는 중입니다.')}</p>
@@ -49,7 +49,7 @@ export default function TrainerBranches() {
           <fieldset disabled={change.isPending || query.isFetching} className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <legend className="sr-only">{person.full_name} {k('담당 지점')}</legend>
             {mine.map(r => <label key={r.branch_id} className="flex min-w-0 items-center gap-2 text-sm">
-              <Checkbox checked={r.assigned} onCheckedChange={v => { if (v !== true && !window.confirm(`${person.full_name} · ${r.branch_name}\n${k('이 지점의 담당 지정을 해제하시겠습니까? 해제하면 이 지점의 교육·필드 코칭을 기록할 수 없습니다.')}`)) return; setNotice(''); change.mutate({ userId: r.user_id, branchId: r.branch_id, active: v === true }); }} />
+              <Checkbox checked={r.assigned} onCheckedChange={v => { if (v !== true && !window.confirm(`${person.full_name} · ${r.branch_name}\n${k('이 지점의 담당 지정을 해제하시겠습니까? 해제하면 이 지점의 교육·트레이너 코칭을 기록할 수 없습니다.')}`)) return; setNotice(''); change.mutate({ userId: r.user_id, branchId: r.branch_id, active: v === true }); }} />
               <span className="min-w-0 break-words">{r.branch_name}</span>
             </label>)}
           </fieldset>

@@ -13,7 +13,7 @@ const T: Record<string, [string, string, string, string]> = {
 "글 편집": ["Text editing", "文章編集", "文本编辑", "文字編輯"],
 "입력 가능한 글자 수를 초과했습니다.": ["The character limit has been exceeded.", "入力できる文字数を超えました。", "已超过字数限制。", "已超過字數限制。"],
 "트레이너 담당 지점": ["Trainer stores", "トレーナー担当店舗", "培训师负责门店", "培訓師負責分店"],
-"트레이너 한 사람이 여러 지점을 맡을 수 있습니다. 맡은 지점의 교육·필드 코칭 담당자로 기록하고 후속 판정을 할 수 있습니다.": ["One trainer can be in charge of several stores. They are recorded as the trainer for training and field coaching in those stores and can write follow-up assessments.", "トレーナー1人が複数店舗を担当できます。担当店舗の研修・フィールドコーチングの担当者として記録し、フォローアップ判定ができます。", "一位培训师可负责多家门店，可作为这些门店培训和现场辅导的负责人记录，并填写跟进评定。", "一位培訓師可負責多間分店，可作為這些分店培訓及現場指導的負責人記錄，並填寫跟進評定。"],
+"트레이너 한 사람이 여러 지점을 맡을 수 있습니다. 맡은 지점의 교육·트레이너 코칭 담당자로 기록하고 후속 판정을 할 수 있습니다.": ["One trainer can be in charge of several stores. They are recorded as the trainer for training and field coaching in those stores and can write follow-up assessments.", "トレーナー1人が複数店舗を担当できます。担当店舗の研修・フィールドコーチングの担当者として記録し、フォローアップ判定ができます。", "一位培训师可负责多家门店，可作为这些门店培训和现场辅导的负责人记录，并填写跟进评定。", "一位培訓師可負責多間分店，可作為這些分店培訓及現場指導的負責人記錄，並填寫跟進評定。"],
 "담당 지점을 지정했습니다.": ["Store assigned.", "担当店舗を指定しました。", "已指定负责门店。", "已指定負責分店。"],
 "담당 지점 지정을 해제했습니다.": ["Store assignment removed.", "担当店舗の指定を解除しました。", "已取消负责门店。", "已取消負責分店。"],
 "처리하지 못했습니다. 지정 권한과 지점을 다시 확인해 주십시오.": ["Could not complete. Please check your authority and the store.", "処理できませんでした。指定権限と店舗を確認してください。", "无法处理，请确认指定权限和门店。", "無法處理，請確認指定權限及分店。"],
@@ -23,7 +23,7 @@ const T: Record<string, [string, string, string, string]> = {
 "담당 지점": ["Stores in charge", "担当店舗", "负责门店", "負責分店"],
 "진행 후 기록": ["Recorded after coaching", "実施後記録", "辅导后记录", "指導後記錄"],
 "예정 등록": ["Pre-registered", "事前登録", "预先登记", "預先登記"],
-"필드 코칭 · 진행한 뒤 기록": ["Trainer coaching · Recorded after it takes place", "トレーナーコーチング・実施後に記録", "培训师辅导 · 进行后记录", "培訓師指導 · 進行後記錄"],
+"트레이너 코칭 · 진행한 뒤 기록": ["Trainer coaching · Recorded after it takes place", "トレーナーコーチング・実施後に記録", "培训师辅导 · 进行后记录", "培訓師指導 · 進行後記錄"],
 "코칭 기록 작성": ["Write coaching record", "コーチング記録を作成", "填写辅导记录", "填寫指導記錄"],
 "코칭 기록을 저장했습니다. 코칭받은 직원의 기록에 바로 나타납니다.": ["Coaching record saved. It now appears in the coached staff's records.", "コーチング記録を保存しました。コーチングを受けた従業員の記録にすぐ表示されます。", "已保存辅导记录，并立即显示在接受辅导员工的记录中。", "已儲存指導記錄，並即時顯示於接受指導員工的記錄中。"],
 "아직 진행하지 않은 일시입니다. 실제로 진행한 날짜와 시작 시각을 입력해 주십시오.": ["That date and time has not happened yet. Enter when the coaching actually took place.", "まだ実施していない日時です。実際に実施した日付と開始時刻を入力してください。", "该日期时间尚未到来，请输入实际进行的日期和开始时间。", "該日期時間尚未到來，請輸入實際進行的日期和開始時間。"],
@@ -48,20 +48,20 @@ const T: Record<string, [string, string, string, string]> = {
 "실제 진행 일시": ["Actual date and time", "実施日時", "实际进行时间", "實際進行時間"],
 "실제 진행 시간": ["Actual duration", "実施時間", "实际时长", "實際時長"],
 "코칭받은 직원은 본인 화면에서 이 기록을 보고 실행 계획을 작성할 수 있습니다.": ["Coached staff can see this record on their own screen and write an action plan.", "コーチングを受けた従業員は自分の画面でこの記録を確認し、実行計画を作成できます。", "接受辅导的员工可在自己的页面查看此记录并填写行动计划。", "接受指導的員工可在自己的頁面查看此記錄並填寫行動計劃。"],
-"일정을 먼저 등록한 필드 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.": ["This field coaching was registered in advance. The record is kept as is and attendance can still be entered.", "事前に日程を登録したフィールドコーチングです。記録はそのまま保持し、出席入力も続けられます。", "这是预先登记日程的现场辅导。记录原样保留，仍可录入出席。", "這是預先登記日程的現場指導。記錄原樣保留，仍可輸入出席。"],
+"일정을 먼저 등록한 트레이너 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.": ["This field coaching was registered in advance. The record is kept as is and attendance can still be entered.", "事前に日程を登録したフィールドコーチングです。記録はそのまま保持し、出席入力も続けられます。", "这是预先登记日程的现场辅导。记录原样保留，仍可录入出席。", "這是預先登記日程的現場指導。記錄原樣保留，仍可輸入出席。"],
 "아직 코칭 기록이 없습니다.": ["No coaching records yet.", "コーチング記録はまだありません。", "暂无辅导记录。", "暫無指導記錄。"],
-"트레이너 직원 상세·스토어매니저 필드 코칭 공개": ["Open staff details and store manager field coaching to trainers", "トレーナーに従業員詳細・ストアマネージャーのフィールドコーチングを公開", "向培训师公开员工详情及店长现场辅导", "向培訓師公開員工詳情及店長現場指導"],
-"켜져 있으면 트레이너가 모든 지점 직원의 상세 기록과 스토어매니저 필드 코칭 원문·실행 계획·후속 판정 이력을 읽을 수 있습니다. 판정은 그 지점을 맡은 트레이너와 스토어매니저가 합니다.": ["When on, the trainers can read every store's staff details, store manager field coaching notes, action plans and follow-up history. Assessments are written by the trainer in charge of that store and the store manager.", "オンにするとトレーナーは全店舗の従業員詳細、ストアマネージャーのフィールドコーチング原文、実行計画、フォローアップ履歴を閲覧できます。判定はその店舗を担当するトレーナーとストアマネージャーが行います。", "开启后，培训师可查看所有门店员工的详情、店长现场辅导原文、行动计划及跟进记录。评估由负责该门店的培训师和店长填写。", "開啟後，培訓師可查看所有分店員工的詳情、店長現場指導原文、行動計劃及跟進記錄。評估由負責該分店的培訓師及店長填寫。"],
-"꺼져 있으면 스토어매니저 필드 코칭 원문은 작성한 스토어매니저 본인만 볼 수 있습니다.": ["When off, only the authoring manager can read store manager field coaching notes.", "オフにするとストアマネージャーのフィールドコーチング原文は作成したマネージャー本人のみ閲覧できます。", "关闭后，店长现场辅导原文仅作者本人可查看。", "關閉後，店長現場指導原文僅作者本人可查看。"],
+"트레이너 직원 상세·스토어매니저 코칭 공개": ["Open staff details and store manager field coaching to trainers", "トレーナーに従業員詳細・ストアマネージャーのフィールドコーチングを公開", "向培训师公开员工详情及店长现场辅导", "向培訓師公開員工詳情及店長現場指導"],
+"켜져 있으면 트레이너가 모든 지점 직원의 상세 기록과 스토어매니저 코칭 원문·실행 계획·후속 판정 이력을 읽을 수 있습니다. 판정은 그 지점을 맡은 트레이너와 스토어매니저가 합니다.": ["When on, the trainers can read every store's staff details, store manager field coaching notes, action plans and follow-up history. Assessments are written by the trainer in charge of that store and the store manager.", "オンにするとトレーナーは全店舗の従業員詳細、ストアマネージャーのフィールドコーチング原文、実行計画、フォローアップ履歴を閲覧できます。判定はその店舗を担当するトレーナーとストアマネージャーが行います。", "开启后，培训师可查看所有门店员工的详情、店长现场辅导原文、行动计划及跟进记录。评估由负责该门店的培训师和店长填写。", "開啟後，培訓師可查看所有分店員工的詳情、店長現場指導原文、行動計劃及跟進記錄。評估由負責該分店的培訓師及店長填寫。"],
+"꺼져 있으면 스토어매니저 코칭 원문은 작성한 스토어매니저 본인만 볼 수 있습니다.": ["When off, only the authoring manager can read store manager field coaching notes.", "オフにするとストアマネージャーのフィールドコーチング原文は作成したマネージャー本人のみ閲覧できます。", "关闭后，店长现场辅导原文仅作者本人可查看。", "關閉後，店長現場指導原文僅作者本人可查看。"],
 "공개 중": ["Open", "公開中", "公开中", "公開中"],
 "비공개": ["Private", "非公開", "不公开", "不公開"],
 "설정을 바꾸지 못했습니다. 다시 시도해 주세요.": ["Could not change the setting. Please try again.", "設定を変更できませんでした。もう一度お試しください。", "无法更改设置，请重试。", "無法更改設定，請重試。"],
 "담당 직원": ["My staff", "担当従業員", "负责员工", "負責員工"],
 "팀 성장 현황": ["Team growth", "チーム成長状況", "团队成长概况", "團隊成長概況"],
 "직원 계획·후속 확인": ["Staff plans · Follow-up", "従業員の計画・確認", "员工计划 · 跟进", "員工計劃 · 跟進"],
-"필드 코칭 기록": ["Field coaching records", "フィールドコーチング記録", "现场辅导记录", "現場指導記錄"],
-"필드 코칭 등록": ["Register field coaching", "フィールドコーチング登録", "登记现场辅导", "登記現場指導"],
-"스토어매니저 필드 코칭 등록": ["Register store manager field coaching", "ストアマネージャーのフィールドコーチング登録", "登记店长现场辅导", "登記店長現場指導"],
+"트레이너 코칭 기록": ["Field coaching records", "フィールドコーチング記録", "现场辅导记录", "現場指導記錄"],
+"트레이너 코칭 등록": ["Register field coaching", "フィールドコーチング登録", "登记现场辅导", "登記現場指導"],
+"스토어매니저 코칭 등록": ["Register store manager field coaching", "ストアマネージャーのフィールドコーチング登録", "登记店长现场辅导", "登記店長現場指導"],
 "지점 관리·팀 현황": ["Stores · Team overview", "店舗管理・チーム状況", "门店管理 · 团队概况", "分店管理 · 團隊概況"],
 "담당자 지정": ["Assign staff", "担当者指定", "指定负责人", "指定負責人"],
 "교육·코칭 시간 보고서": ["Learning and coaching time report", "学習・コーチング時間レポート", "学习及辅导时间报表", "學習及指導時間報表"],
@@ -246,7 +246,7 @@ const T: Record<string, [string, string, string, string]> = {
 "培训要点 · 可选",
 "培訓重點 · 可選"
 ],
-"교육·코칭 기록과 이러닝 학습 이력을 한곳에서 확인합니다.": [
+"교육·코칭 기록과 논픽션 아카데미 학습 이력을 한곳에서 확인합니다.": [
 "View training, coaching and e-learning history in one place.",
 "研修・コーチング記録とeラーニング履歴をまとめて確認します。",
 "在一处查看培训、辅导及在线学习记录。",
@@ -528,7 +528,7 @@ const T: Record<string, [string, string, string, string]> = {
 "链接已过期或您目前没有权限。请从培训详情重新确认。",
 "連結已過期或您目前沒有權限。請從培訓詳情重新確認。"
 ],
-"스토어매니저 필드 코칭": [
+"스토어매니저 코칭": [
 "Store manager field coaching",
 "ストアマネージャーのフィールドコーチング",
 "店长现场辅导",
@@ -864,13 +864,7 @@ const T: Record<string, [string, string, string, string]> = {
 "此页面仅包含获准的培训及辅导记录。员工全部学习、团队公开及报表范围尚未确定。",
 "此頁面只包含獲准的培訓及指導記錄。員工全部學習、團隊公開及報表範圍尚未確定。"
 ],
-"이러닝": [
-"E-learning",
-"eラーニング",
-"在线课程",
-"網上課程"
-],
-"이러닝 학습 이력": [
+"논픽션 아카데미 학습 이력": [
 "E-learning history",
 "eラーニング履歴",
 "在线课程记录",
@@ -1392,7 +1386,7 @@ const T: Record<string, [string, string, string, string]> = {
 "反馈",
 "回饋"
 ],
-"필드 코칭": [
+"트레이너 코칭": [
 "Field coaching",
 "フィールドコーチング",
 "现场辅导",
@@ -1446,7 +1440,7 @@ const T: Record<string, [string, string, string, string]> = {
 "现场观察",
 "現場觀察"
 ],
-"필드 코칭 · 참석 관리": [
+"트레이너 코칭 · 참석 관리": [
 "Field coaching · Attendance",
 "フィールドコーチング・出席管理",
 "现场辅导 · 出席管理",

@@ -21,7 +21,7 @@ export const pctText = (v: number | null) => (v === null ? '–' : `${v}%`);
 export function planFunnel(t: Totals) {
   const judged = t.plans_completed + t.plans_not_completed;
   return [
-    { key: 'attended', label: '필드 코칭 참석', value: t.plans_needed },
+    { key: 'attended', label: '코칭 참석', value: t.plans_needed },
     { key: 'written', label: '실행 계획 작성', value: t.plans_written },
     { key: 'judged', label: '후속 판정 완료', value: judged },
     { key: 'completed', label: '이행완료', value: t.plans_completed },

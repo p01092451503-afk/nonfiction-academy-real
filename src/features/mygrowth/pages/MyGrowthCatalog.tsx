@@ -74,7 +74,7 @@ export function OfflineCourses() { const { i18n } = useTranslation();
     {form && <form className="grid min-w-0 gap-4 border-b-2 border-border/80 pb-6" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <div className="min-w-0 space-y-2"><Label htmlFor="course-title">{growthText("과정명")}</Label><Input id="course-title" required maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
-        <div className="min-w-0 space-y-2"><Label htmlFor="course-type">{growthText("교육 유형")}</Label><Input id="course-type" required maxLength={60} placeholder={growthText("예: 본사 집합 교육")} value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} /></div>
+        <div className="min-w-0 space-y-2"><Label htmlFor="course-type">{growthText("교육 유형")}</Label><Input id="course-type" required maxLength={60} placeholder={growthText("예: 집합 교육")} value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} /></div>
         <div className="min-w-0 space-y-2"><Label htmlFor="course-minutes">{growthText("기본 교육 시간 (분)")}</Label><Input id="course-minutes" type="number" min={1} max={1440} required value={form.minutes} onChange={e => setForm({ ...form, minutes: e.target.value })} /></div>
         <div className="min-w-0 space-y-2"><Label htmlFor="course-location">{growthText("기본 교육 장소 · 선택")}</Label><Input id="course-location" maxLength={300} placeholder={growthText("예: 본사 3층 교육장")} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} /></div>
       </div>

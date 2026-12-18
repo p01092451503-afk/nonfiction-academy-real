@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import type { DashboardFilters } from "./DashboardFilterBar";
+import { learnerCsv, type LearnerCsvRow } from "./learnerCsv";
 
 type SortKey =
   | "completed_courses"
@@ -80,44 +81,31 @@ export const DashboardLearnerTable = ({
 
   const SortIcon = () => <ArrowUpDown className="h-3 w-3" />;
 
-  const handleDownloadCsv = () => {
-    if (!learners || learners.length === 0) {
+  const [exporting, setExporting] = useState(false);
+  // 내려받기는 화면에 보이는 인원 수와 관계없이 조건에 맞는 전원을 다시 불러와 만든다.
+  const handleDownloadCsv = async () => {
+    setExporting(true);
+    const { data, error } = await supabase.rpc("dashboard_learner_details", {
+      p_filters: filters as any,
+      p_leader_id: leaderId || null,
+      p_sort_by: sortBy,
+      p_limit: 100000,
+    });
+    setExporting(false);
+    if (error) {
+      toast({ title: t("common.downloadFailed", { defaultValue: "내려받지 못했습니다. 다시 시도해 주십시오." }), variant: "destructive" });
+      return;
+    }
+    const all = (data ?? []) as LearnerCsvRow[];
+    if (all.length === 0) {
       toast({ title: t("common.noData") });
       return;
     }
-    const headers = [
-      t("dashboard.learners.name", { defaultValue: "이름" }),
-      "Email",
-      t("dashboard.learners.department", { defaultValue: "소속" }),
-      t("dashboard.learners.country", { defaultValue: "국가" }),
-      t("dashboard.learners.totalEnrollments", { defaultValue: "총 수강" }),
-      t("dashboard.learners.completedCourses", { defaultValue: "완료 강의" }),
-      t("dashboard.learners.avgProgress", { defaultValue: "평균 진행률(%)" }),
-      t("dashboard.learners.learningMinutes", { defaultValue: "학습 시간(분)" }),
-      t("dashboard.learners.learningDays", { defaultValue: "학습일" }),
-      t("dashboard.learners.comments", { defaultValue: "댓글" }),
-      t("dashboard.learners.pointsEarned", { defaultValue: "획득 포인트" }),
-      t("dashboard.learners.totalPoints", { defaultValue: "누적 포인트" }),
-      "Level",
-      t("dashboard.learners.streakDays", { defaultValue: "연속 학습일" }),
-    ];
-    const escape = (v: any) => {
-      const s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const rows = learners.map((l) => [
-      l.full_name, l.email, l.department_name, l.country,
-      l.total_enrollments, l.completed_courses, l.avg_progress,
-      Math.round(l.learning_minutes), l.learning_days, l.comment_count,
-      l.points_earned, l.total_points, l.level, l.streak_days,
-    ].map(escape).join(","));
-    const csv = "\uFEFF" + [headers.map(escape).join(","), ...rows].join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([learnerCsv(all)], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const ts = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `learner-details-${ts}.csv`;
+    a.download = `learner-details-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -135,7 +123,7 @@ export const DashboardLearnerTable = ({
           variant="outline"
           size="sm"
           onClick={handleDownloadCsv}
-          disabled={isLoading || !learners?.length}
+          disabled={isLoading || exporting || !learners?.length}
           className="h-8 text-xs gap-1.5"
         >
           <Download className="h-3.5 w-3.5" />

@@ -11,8 +11,8 @@ const adminGroups = [
 ];
 const growth = [
   { group: "인사이트", item: "교육·코칭 시간 보고서" },
-  { group: "학습 운영", item: "본사 집합 교육" },
-  { group: "학습 운영", item: "필드 코칭 기록" },
+  { group: "학습 운영", item: "집합 교육" },
+  { group: "학습 운영", item: "트레이너 코칭 기록" },
 ];
 const labels = adminGroups.map((g) => g.label);
 
@@ -21,7 +21,7 @@ describe("buildAdminNavGroups", () => {
     const result = buildAdminNavGroups(adminGroups, growth);
     expect(result.map((g) => g.label)).toEqual(labels);
     expect(result[0].items).toEqual(["대시보드", "교육·코칭 시간 보고서"]);
-    expect(result[3].items).toEqual(["수강 관리", "본사 집합 교육", "필드 코칭 기록"]);
+    expect(result[3].items).toEqual(["수강 관리", "집합 교육", "트레이너 코칭 기록"]);
   });
 
   it("기존 관리자 메뉴는 하나도 빠지지 않고 순서도 유지된다", () => {

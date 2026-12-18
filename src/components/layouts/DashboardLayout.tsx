@@ -127,7 +127,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   }, [managerView, location.pathname, navigate]);
   const growthItems: NavItem[] = growth.navigationAllowed ? [
     { key: 'coachingPlans', label: growthText("코칭·실행 계획"), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
-    ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: k('스토어매니저 필드 코칭 등록'), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
+    ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: k('스토어매니저 코칭 등록'), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
     { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/my-growth/reports', icon: BarChart3, protected: true },
   ] : [];
 
@@ -306,8 +306,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   ];
   const trainerNav: NavItem[] = [
     { key: 'growthStats', label: growthText("코칭 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
-    { key: 'growthTraining', label: '본사 집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
-    { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
+    { key: 'growthTraining', label: '집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
+    { key: 'growthVisitCoaching', label: k('트레이너 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
     { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
     { key: 'growthAppointments', label: '지점 담당자 지정', href: '/trainer/my-growth/workspace/assignments', icon: Building2, protected: true },
     { key: 'growthCourses', label: '강의 관리', href: '/trainer/my-growth/courses', icon: BookOpen, protected: true },
@@ -328,14 +328,14 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
     place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
     place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
-    // 코칭 통계는 묶음 맨 위, 본사 집합 교육 위에 둔다.
+    // 코칭 통계는 묶음 맨 위, 집합 교육 위에 둔다.
     ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("코칭 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
     ...(canOpenGrowthWork(caps, 'can_educate') ? [
-      place("교육·코칭 운영", { key: 'growthTraining', label: growthText("본사 집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
-      place("교육·코칭 운영", { key: 'growthVisitCoaching', label: k('필드 코칭 기록'), href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
+      place("교육·코칭 운영", { key: 'growthTraining', label: growthText("집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
+      place("교육·코칭 운영", { key: 'growthVisitCoaching', label: '트레이너 코칭 관리·등록', href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
     ] : []),
     ...(caps?.administrator ? [
-      place("교육·코칭 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 필드 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
+      place("교육·코칭 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
       place("교육·코칭 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
     ] : []),
     place("교육·코칭 운영", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),

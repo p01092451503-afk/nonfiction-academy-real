@@ -18,7 +18,7 @@ import { useCapabilities } from '../screens/data';
 import PlanListFilters from '../components/PlanListFilters';
 import { emptyPlanFilters, filterPlanRecords , saveFailureHint } from '../planFilters';
 
-const KINDS: () => Record<string, string> = () => ({ education: growthText("오프라인 교육"), field_coaching: growthText("필드 코칭"), manager_coaching: growthText("스토어매니저 필드 코칭") });
+const KINDS: () => Record<string, string> = () => ({ education: growthText("오프라인 교육"), field_coaching: growthText("트레이너 코칭"), manager_coaching: growthText("스토어매니저 코칭") });
 const LANGS: () => Record<string, string> = () => ({ ko: growthText("한국어"), en: growthText("영어"), ja: growthText("일본어"), zh: growthText("중국어"), yue: growthText("광동어") });
 export const PLAN_MAX = 5000;
 

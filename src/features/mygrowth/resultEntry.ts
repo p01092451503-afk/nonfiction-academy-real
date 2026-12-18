@@ -4,7 +4,7 @@ export function koreanToday(now = new Date()): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
-/** 하루를 넘는 진행 시간은 입력 실수로 보고 받지 않습니다 (필드 코칭 기록과 같은 기준). */
+/** 하루를 넘는 진행 시간은 입력 실수로 보고 받지 않습니다 (트레이너 코칭 기록과 같은 기준). */
 export const MAX_SESSION_MINUTES = 1440;
 
 export function validSessionMinutes(actual: string): boolean {

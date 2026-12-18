@@ -11,7 +11,7 @@ describe('학습자 화면 이동', () => {
   it('하단 메뉴는 홈·학습·코칭·피드백 네 가지입니다', () => {
     expect(Object.keys(growthDestinations)).toEqual(['home', 'learning', 'coaching', 'feedback']);
   });
-  it('피드백은 스토어매니저 필드 코칭을, 코칭은 트레이너 필드 코칭을 엽니다', () => {
+  it('피드백은 스토어매니저 코칭을, 코칭은 트레이너 코칭을 엽니다', () => {
     expect(growthDestinations.feedback).toBe('/my-growth/manager-coaching?type=manager');
     expect(growthDestinations.coaching).toBe('/my-growth/coaching?type=field');
     expect(growthSection('/my-growth/manager-coaching')).toBe('feedback');

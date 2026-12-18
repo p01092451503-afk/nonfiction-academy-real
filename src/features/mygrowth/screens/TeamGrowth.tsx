@@ -44,10 +44,10 @@ export default function TeamGrowth({ initialBranch, employeeId, embedded = false
       if (error) throw error;
       const current = filterTeamRows(z.array(teamRowSchema).parse(data).filter(row => !employeeId || row.user_id === employeeId), search, filter);
       if (!current.length) throw new Error('empty');
-      const workbook = buildTeamWorkbook(current, [growthText('이름'), growthText('지점'), growthText('온라인 강의'), growthText('수료'), growthText('참석 대상'), growthText('참석'), growthText('필드 코칭'), growthText('스토어매니저 필드 코칭'), growthText('실행 계획 대상'), growthText('작성됨'), growthText('미작성 실행 계획'), growthText('후속 확인 필요')], [
+      const workbook = buildTeamWorkbook(current, [growthText('이름'), growthText('지점'), growthText('온라인 강의'), growthText('수료'), growthText('참석 대상'), growthText('참석'), growthText('트레이너 코칭'), growthText('스토어매니저 코칭'), growthText('실행 계획 대상'), growthText('작성됨'), growthText('미작성 실행 계획'), growthText('후속 확인 필요')], [
         [growthText('지점'), currentEdu && branch === ALL ? growthText('전체 지점') : current[0]?.branch_name ?? ''],
         [growthText('직원 이름 검색'), search.trim()], [growthText('조회 상태'), growthText(filter === 'all' ? '전체' : filter === 'missing' ? '미작성 실행 계획' : '후속 확인 필요')],
-        [growthText('스토어매니저 필드 코칭'), growthText(currentEdu ? '트레이너 열람' : '현재 담당 직원 범위')],
+        [growthText('스토어매니저 코칭'), growthText(currentEdu ? '트레이너 열람' : '현재 담당 직원 범위')],
       ], currentEdu || Boolean(scope.data.manager));
       const url = URL.createObjectURL(new Blob([XLSX.write(workbook, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       const link = document.createElement('a'); link.href = url; link.download = '팀성장현황.xlsx'; document.body.appendChild(link); link.click(); link.remove();

@@ -81,14 +81,14 @@ export default function FieldCoachingRecords() {
   return <section className={`${touchArea} min-w-0 space-y-6`}>
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-b-2 border-border/80 pb-4">
       <div className="min-w-0">
-        <h1 className="flex min-w-0 items-center gap-2 text-xl font-semibold sm:text-2xl"><ClipboardPen className="h-6 w-6 shrink-0" />{k('필드 코칭')}</h1>
-        <p className="mt-1 text-muted-foreground">{k('필드 코칭 · 진행한 뒤 기록')}</p>
+        <h1 className="flex min-w-0 items-center gap-2 text-xl font-semibold sm:text-2xl"><ClipboardPen className="h-6 w-6 shrink-0" />{k('트레이너 코칭')}</h1>
+        <p className="mt-1 text-muted-foreground">{k('트레이너 코칭 · 진행한 뒤 기록')}</p>
       </div>
       {!editing && !selected && trainers.length > 0 && <Button className="h-12 w-full text-base sm:h-10 sm:w-auto sm:text-sm" onClick={start}><Plus className="h-5 w-5" />{k('코칭 기록 작성')}</Button>}
     </header>
     {learnerArea && <nav aria-label={k('코칭 유형')} className="flex min-w-0 gap-2">
-      <Button asChild><Link to="/my-growth/workspace/coaching">{k('필드 코칭')}</Link></Button>
-      <Button asChild variant="outline"><Link to="/my-growth/workspace/manager-coaching">{k('스토어매니저 필드 코칭')}</Link></Button>
+      <Button asChild><Link to="/my-growth/workspace/coaching">{k('트레이너 코칭')}</Link></Button>
+      <Button asChild variant="outline"><Link to="/my-growth/workspace/manager-coaching">{k('스토어매니저 코칭')}</Link></Button>
     </nav>}
     {notice && !editing && <p role="status" className="rounded-md bg-success/10 p-4 text-sm">{notice}</p>}
     {query.isLoading ? <p className="flex min-w-0 items-center gap-2 py-12 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />{k('불러오는 중입니다.')}</p>
@@ -127,7 +127,7 @@ export default function FieldCoachingRecords() {
           <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 결과')}</h3><CoachingText value={detail.coaching_result} /></section>
           <p className="text-sm text-muted-foreground">{k('코칭받은 직원은 본인 화면에서 이 기록을 보고 실행 계획을 작성할 수 있습니다.')}</p>
         </> : <>
-          <p className="rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">{k('일정을 먼저 등록한 필드 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.')}</p>
+          <p className="rounded-md bg-muted/50 p-4 text-sm text-muted-foreground">{k('일정을 먼저 등록한 트레이너 코칭입니다. 기록은 그대로 보존하며 참석 입력도 계속할 수 있습니다.')}</p>
           {detail.summary && <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 기록')}</h3><CoachingText value={detail.summary} /></section>}
           <TrainingAttendance key={selected} trainingId={selected} />
         </>}

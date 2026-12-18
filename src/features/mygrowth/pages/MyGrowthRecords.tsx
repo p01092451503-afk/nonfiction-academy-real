@@ -6,18 +6,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { useUser } from '@/contexts/UserContext';
 
 /**
- * 기능 03: 공통 성장 기록과 이러닝 참고 조회.
+ * 기능 03: 공통 성장 기록과 논픽션 아카데미 참고 조회.
  *
- * - 공통 기록(mygrowth_records)과 이러닝 참고(수강 원본 읽기 전용)를 한 화면에 보여 줍니다.
- * - 이러닝 값은 기존 원본을 읽기만 하며 어떤 것도 다시 쓰지 않습니다.
+ * - 공통 기록(mygrowth_records)과 논픽션 아카데미 참고(수강 원본 읽기 전용)를 한 화면에 보여 줍니다.
+ * - 논픽션 아카데미 값은 기존 원본을 읽기만 하며 어떤 것도 다시 쓰지 않습니다.
  * - 조회는 서버 기능이 지정 검수자 본인 기록만 반환하도록 제한되어 있습니다.
  */
 
 const TYPE_LABEL: () => Record<string, string> = () => ({
   offline_training: growthText("오프라인 교육"),
-  elearning: growthText("이러닝"),
-  field_coaching: growthText("필드 코칭"),
-  manager_coaching: growthText("스토어매니저 필드 코칭"),
+  elearning: growthText("논픽션 아카데미"),
+  field_coaching: growthText("트레이너 코칭"),
+  manager_coaching: growthText("스토어매니저 코칭"),
 });
 
 const STATUS_LABEL: () => Record<string, string> = () => ({
@@ -86,7 +86,7 @@ export default function MyGrowthRecords() { useTranslation();
       <div className="border-b-2 border-border/80 pb-4">
         <h1 className="text-xl sm:text-2xl font-semibold">{growthText("성장 기록")}</h1>
         <p className="text-muted-foreground mt-1">
-          {growthText("교육·코칭 기록과 이러닝 학습 이력을 한곳에서 확인합니다.")}</p>
+          {growthText("교육·코칭 기록과 논픽션 아카데미 학습 이력을 한곳에서 확인합니다.")}</p>
       </div>
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
@@ -135,7 +135,7 @@ export default function MyGrowthRecords() { useTranslation();
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">{growthText("이러닝 학습 이력")}</h2>
+          <h2 className="font-semibold">{growthText("논픽션 아카데미 학습 이력")}</h2>
           <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             {growthText("읽기 전용")}</span>
         </div>

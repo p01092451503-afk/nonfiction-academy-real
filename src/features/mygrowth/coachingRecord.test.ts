@@ -5,7 +5,7 @@ const id = (n: number) => `b0000000-0000-4000-8000-0000000000${n}`;
 const valid = { title: '고객 응대 코칭', branch: id(11), trainer: id(21), date: '2026-12-02', time: '14:30', location: '성수 매장', minutes: 40, content: '시향 안내 순서를 함께 연습했습니다.', result: '첫 인사 뒤 질문을 먼저 하도록 피드백했습니다.', targets: [id(23)] };
 const now = new Date('2026-12-03T06:00:00Z'); // 한국 시간 2026-12-03 15:00
 
-describe('필드 코칭 사후 기록 규칙', () => {
+describe('트레이너 코칭 사후 기록 규칙', () => {
   it('계획 시간 없이 실제 진행 내용만으로 저장할 수 있습니다', () => {
     expect(coachingRecordIssue(valid, now)).toBeNull();
     expect(Object.keys(coachingRecordSchema.shape)).not.toContain('planned');
