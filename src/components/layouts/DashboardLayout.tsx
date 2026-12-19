@@ -237,9 +237,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     {
       label: "인사이트",
       items: [
-        { key: "dashboard", label: t("nav.dashboard"), href: "/admin", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
-        { key: "trafficMonitoring", label: t("nav.trafficMonitoring", "통계 현황"), href: "/admin/traffic", icon: BarChart3, tourId: "nav-traffic" },
-        { key: "globalDashboard", label: t("nav.globalDashboard", "글로벌 대시보드"), href: "/admin/global-dashboard", icon: Globe2 },
+        // 「통계 현황」·「글로벌 대시보드」는 이러닝 대시보드 하나로 통합(2026-12-08 검수 A4)
+        { key: "dashboard", label: t("admin.elearningDashboard", "이러닝 대시보드"), href: "/admin", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
       ],
     },
     {

@@ -15,13 +15,11 @@ import { formatDistanceToNow } from "date-fns";
 import { ko, enUS } from "date-fns/locale";
 import StatCard from "@/components/ui/stat-card";
 import { useDashboardSparklines, computeDelta } from "@/hooks/useDashboardSparklines";
-import DashboardInsights from "@/components/admin/DashboardInsights";
 import DashboardFilterBar, { DashboardFilters } from "@/components/admin/DashboardFilterBar";
 import DashboardMetricCards from "@/components/admin/DashboardMetricCards";
-import DashboardWeeklySummary from "@/components/admin/DashboardWeeklySummary";
-import DashboardDropoffCourses from "@/components/admin/DashboardDropoffCourses";
 
 import DashboardLearnerTable from "@/components/admin/DashboardLearnerTable";
+import DashboardRegionStatus from "@/components/admin/DashboardRegionStatus";
 
 const defaultFilters: DashboardFilters = {
   years: [],
@@ -238,9 +236,9 @@ const AdminDashboard = () => {
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center gap-2">
             <LayoutDashboard className="h-5 w-5 sm:h-6 sm:w-6" />
-            {t("admin.adminDashboard")}
+            {t("admin.elearningDashboard", "이러닝 대시보드")}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">{t("admin.platformOverview")}</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("admin.elearningDashboardDesc", "논픽션 아카데미 학습 현황을 한 화면에서 확인합니다")}</p>
         </div>
 
 
@@ -251,21 +249,14 @@ const AdminDashboard = () => {
           role="admin"
         />
 
-        {/* ④ 6 Average Metric Cards */}
-        <DashboardMetricCards filters={filters} />
+        {/* ① 학습자 평균 현황 */}
+        <DashboardMetricCards filters={filters} compact />
 
-        {/* ⑤ Weekly Summary + Dropoff Courses */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <DashboardWeeklySummary filters={filters} />
-          <DashboardDropoffCourses filters={filters} limit={5} />
-        </div>
+        {/* ② 학습자 상세: 학습 기록이 없는 회원도 전원, 10명씩 */}
+        <DashboardLearnerTable filters={filters} limit={100000} pageSize={10} />
 
-
-        {/* ⑦ Learner Details Table */}
-        <DashboardLearnerTable filters={filters} limit={100} />
-
-        {/* ⑧ Insights: Learning Health · User · Content Quality */}
-        <DashboardInsights />
+        {/* ③ 국가별 현황 ④ 지점 현황: 기간 조건만 적용 */}
+        <DashboardRegionStatus years={filters.years} months={filters.months} />
 
         {/* ⑨ Bottom Row: Activity Feed + Quick Summary */}
         <div className="grid lg:grid-cols-5 gap-4">

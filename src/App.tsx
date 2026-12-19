@@ -92,7 +92,6 @@ const AdminSettings = lazyWithRetry(() => import("./pages/admin/AdminSettings"))
 const AdminLearning = lazyWithRetry(() => import("./pages/admin/AdminLearning"));
 const AdminAttendance = lazyWithRetry(() => import("./pages/admin/AdminAttendance"));
 const AdminCompletion = lazyWithRetry(() => import("./pages/admin/AdminCompletion"));
-const AdminTraffic = lazyWithRetry(() => import("./pages/admin/AdminTraffic"));
 const AdminPlatformUpdates = lazyWithRetry(() => import("./pages/admin/AdminPlatformUpdates"));
 const AdminPWASettings = lazyWithRetry(() => import("./pages/admin/AdminPWASettings"));
 const AdminKpi = lazyWithRetry(() => import("./pages/admin/AdminKpi"));
@@ -110,7 +109,6 @@ const AdminVideoMobileCheck = lazyWithRetry(() => import("./pages/admin/AdminVid
 const AdminI18n = lazyWithRetry(() => import("./pages/admin/AdminI18n"));
 const AdminSystemInfo = lazyWithRetry(() => import("./pages/admin/AdminSystemInfo"));
 const AdminTracks = lazyWithRetry(() => import("./pages/admin/AdminTracks"));
-const AdminGlobalDashboard = lazyWithRetry(() => import("./pages/admin/AdminGlobalDashboard"));
 const AdminLegacyRecords = lazyWithRetry(() => import("./pages/admin/AdminLegacyRecords"));
 const AdminMigrationRecords = lazyWithRetry(() => import("./pages/admin/AdminMigrationRecords"));
 const AdminPlatformHealth = lazyWithRetry(() => import("./pages/admin/AdminPlatformHealth"));
@@ -199,7 +197,7 @@ const AppRoutes = () => {
             <Route path="/admin/learning" element={<AdminLearning />} />
             <Route path="/admin/attendance" element={<AdminAttendance role="admin" />} />
             <Route path="/admin/completion" element={<AdminCompletion />} />
-            <Route path="/admin/traffic" element={<AdminTraffic />} />
+            <Route path="/admin/traffic" element={<Navigate to="/admin" replace />} />
             <Route path="/admin/platform-updates" element={<AdminPlatformUpdates />} />
             <Route path="/admin/pwa-settings" element={<AdminPWASettings />} />
             <Route path="/admin/kpi" element={<AdminKpi />} />
@@ -217,7 +215,7 @@ const AppRoutes = () => {
             <Route path="/admin/system-info" element={<AdminSystemInfo />} />
             <Route path="/admin/platform-health" element={<AdminPlatformHealth />} />
             <Route path="/admin/tracks" element={<AdminTracks />} />
-            <Route path="/admin/global-dashboard" element={<AdminGlobalDashboard />} />
+            <Route path="/admin/global-dashboard" element={<Navigate to="/admin" replace />} />
             <Route path="/admin/legacy-records" element={<AdminLegacyRecords />} />
             <Route path="/admin/migration-records" element={<AdminMigrationRecords />} />
             <Route path="/admin/courses/:courseId" element={<CourseDetail />} />

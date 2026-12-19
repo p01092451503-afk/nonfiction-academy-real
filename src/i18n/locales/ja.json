@@ -192,7 +192,8 @@
       "commentCount": "平均コメント数",
       "pointsEarned": "平均ポイント",
       "learningDays": "平均累積学習日数",
-      "userCountHint": "{{count}}名を基準"
+      "userCountHint": "{{count}}名を基準",
+      "title": "Learner averages"
     },
     "weekly": {
       "title": "週間サマリー",
@@ -219,7 +220,10 @@
       "learningMinutes": "学習時間(分)",
       "learningDays": "学習日数",
       "comments": "コメント",
-      "pointsEarned": "獲得ポイント"
+      "pointsEarned": "獲得ポイント",
+      "total": "{{count}} in total",
+      "prev": "Previous",
+      "next": "Next"
     },
     "learningDays": "累計学習日数",
     "learningDaysPeriodSub": "選択期間の学習日数",
@@ -231,7 +235,19 @@
     "stats": "学習統計",
     "continueLearning": "Continue learning",
     "myStats": "My learning status",
-    "goCatalog": "Browse courses"
+    "goCatalog": "Browse courses",
+    "region": {
+      "countryTitle": "By country",
+      "branchTitle": "By branch",
+      "top": "Top 5 branches",
+      "watch": "Branches needing attention",
+      "learners": "Learners",
+      "avgProgress": "Avg. progress",
+      "avgCompleted": "Avg. completed courses",
+      "avgMinutes": "Avg. learning time (min)",
+      "unassigned": "Unassigned",
+      "periodOnly": "Only the period filter applies"
+    }
   },
   "teacher": {
     "teacherDashboard": "講師ダッシュボード",
@@ -907,7 +923,9 @@
     "attStudy": "学習時間",
     "attDone": "完了",
     "attHour": "時間",
-    "attMinute": "分"
+    "attMinute": "分",
+    "elearningDashboard": "E-learning dashboard",
+    "elearningDashboardDesc": "NONFICTION Academy learning status at a glance"
   },
   "deptAdmin": {
     "dashboard": "部署管理者ダッシュボード",

@@ -112,11 +112,6 @@ export const useGuidedTour = (role: "student" | "teacher" | "admin") => {
         description: t("tour.completionMgmtDesc", "수료 기준을 설정하고 수료증을 발급·관리할 수 있습니다."),
       },
       {
-        element: '[data-tour="nav-traffic"]',
-        title: t("tour.traffic", "통계 현황"),
-        description: t("tour.trafficDesc", "플랫폼 이용 통계와 트래픽을 모니터링할 수 있습니다."),
-      },
-      {
         element: '[data-tour="nav-settings"]',
         title: t("tour.settings", "설정"),
         description: t("tour.settingsDesc", "플랫폼 전반의 설정을 관리할 수 있습니다."),

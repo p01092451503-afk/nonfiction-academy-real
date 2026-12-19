@@ -192,7 +192,8 @@
       "commentCount": "평균 댓글 수",
       "pointsEarned": "평균 포인트",
       "learningDays": "평균 누적 학습일",
-      "userCountHint": "{{count}}명 기준"
+      "userCountHint": "{{count}}명 기준",
+      "title": "학습자 평균 현황"
     },
     "weekly": {
       "title": "주간 요약",
@@ -219,7 +220,10 @@
       "learningMinutes": "학습 시간(분)",
       "learningDays": "학습일",
       "comments": "댓글",
-      "pointsEarned": "획득 포인트"
+      "pointsEarned": "획득 포인트",
+      "total": "총 {{count}}명",
+      "prev": "이전",
+      "next": "다음"
     },
     "learningDays": "누적 학습일",
     "learningDaysPeriodSub": "선택 기간 학습일",
@@ -231,7 +235,19 @@
     "stats": "학습 통계",
     "continueLearning": "이어서 학습하기",
     "myStats": "나의 학습 현황",
-    "goCatalog": "강의 탐색으로 이동"
+    "goCatalog": "강의 탐색으로 이동",
+    "region": {
+      "countryTitle": "국가별 현황",
+      "branchTitle": "지점 현황",
+      "top": "우수 지점 TOP5",
+      "watch": "주의 필요 지점",
+      "learners": "학습자",
+      "avgProgress": "평균 진행률",
+      "avgCompleted": "평균 완료 강의",
+      "avgMinutes": "평균 학습 시간(분)",
+      "unassigned": "미지정",
+      "periodOnly": "기간 조건만 적용됩니다"
+    }
   },
   "teacher": {
     "teacherDashboard": "강사 대시보드",
@@ -907,7 +923,9 @@
     "attStudy": "학습시간",
     "attDone": "완료",
     "attHour": "시간",
-    "attMinute": "분"
+    "attMinute": "분",
+    "elearningDashboard": "이러닝 대시보드",
+    "elearningDashboardDesc": "논픽션 아카데미 학습 현황을 한 화면에서 확인합니다"
   },
   "deptAdmin": {
     "dashboard": "부서관리자 대시보드",

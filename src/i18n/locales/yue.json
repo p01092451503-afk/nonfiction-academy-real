@@ -192,7 +192,8 @@
       "commentCount": "平均留言數",
       "pointsEarned": "平均積分",
       "learningDays": "平均累積學習日數",
-      "userCountHint": "根據 {{count}} 人"
+      "userCountHint": "根據 {{count}} 人",
+      "title": "Learner averages"
     },
     "weekly": {
       "title": "每週摘要",
@@ -219,7 +220,10 @@
       "learningMinutes": "學習時間(分)",
       "learningDays": "學習日數",
       "comments": "留言",
-      "pointsEarned": "獲得積分"
+      "pointsEarned": "獲得積分",
+      "total": "{{count}} in total",
+      "prev": "Previous",
+      "next": "Next"
     },
     "learningDays": "累積學習日數",
     "learningDaysPeriodSub": "揀咗嘅期間學習日數",
@@ -231,7 +235,19 @@
     "stats": "學習統計",
     "continueLearning": "Continue learning",
     "myStats": "My learning status",
-    "goCatalog": "Browse courses"
+    "goCatalog": "Browse courses",
+    "region": {
+      "countryTitle": "By country",
+      "branchTitle": "By branch",
+      "top": "Top 5 branches",
+      "watch": "Branches needing attention",
+      "learners": "Learners",
+      "avgProgress": "Avg. progress",
+      "avgCompleted": "Avg. completed courses",
+      "avgMinutes": "Avg. learning time (min)",
+      "unassigned": "Unassigned",
+      "periodOnly": "Only the period filter applies"
+    }
   },
   "teacher": {
     "teacherDashboard": "導師主頁",
@@ -907,7 +923,9 @@
     "attStudy": "學習時間",
     "attDone": "完成",
     "attHour": "小時",
-    "attMinute": "分鐘"
+    "attMinute": "分鐘",
+    "elearningDashboard": "E-learning dashboard",
+    "elearningDashboardDesc": "NONFICTION Academy learning status at a glance"
   },
   "deptAdmin": {
     "dashboard": "部門管理員儀表板",

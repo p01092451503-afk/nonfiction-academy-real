@@ -8,9 +8,11 @@ import type { DashboardFilters } from "./DashboardFilterBar";
 interface DashboardMetricCardsProps {
   filters: DashboardFilters;
   leaderId?: string;
+  /** 이러닝 대시보드용: 휴대전화 3×2, 컴퓨터 6개 한 줄 */
+  compact?: boolean;
 }
 
-export const DashboardMetricCards = ({ filters, leaderId }: DashboardMetricCardsProps) => {
+export const DashboardMetricCards = ({ filters, leaderId, compact }: DashboardMetricCardsProps) => {
   const { t } = useTranslation();
 
   const { data: metrics, isLoading } = useQuery({
@@ -84,6 +86,32 @@ export const DashboardMetricCards = ({ filters, leaderId }: DashboardMetricCards
       tone: "success" as const,
     },
   ];
+
+  if (compact) {
+    return (
+      <section className="stat-card !p-4 sm:!p-5 space-y-3" aria-label={t("dashboard.metric.title", { defaultValue: "학습자 평균 현황" })}>
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-base font-semibold text-foreground">{t("dashboard.metric.title", { defaultValue: "학습자 평균 현황" })}</h3>
+          {!isLoading && (
+            <span className="text-xs text-muted-foreground">
+              {t("dashboard.metric.userCountHint", { defaultValue: "{{count}}명 기준", count: metrics?.user_count ?? 0 })}
+            </span>
+          )}
+        </div>
+        <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-6">
+          {items.map((item) => (
+            <div key={item.key} className="min-w-0 bg-card px-2 py-3 text-center sm:py-4">
+              <dd className="truncate text-lg font-semibold leading-tight text-foreground sm:text-xl">
+                {isLoading ? "-" : item.value}
+                <span className="ml-0.5 text-xs font-normal text-muted-foreground">{item.unit}</span>
+              </dd>
+              <dt className="mt-1 break-keep text-[11px] leading-tight text-muted-foreground sm:text-xs">{item.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

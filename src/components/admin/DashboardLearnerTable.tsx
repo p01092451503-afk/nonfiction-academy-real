@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpDown, ArrowUp, ArrowDown, Users, Download } from "lucide-react";
+import { ArrowUp, ArrowDown, Users, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -29,15 +29,22 @@ interface DashboardLearnerTableProps {
   filters: DashboardFilters;
   leaderId?: string;
   limit?: number;
+  /** 지정하면 불러온 전원을 이 인원 수씩 나누어 보여 줍니다. */
+  pageSize?: number;
 }
 
 export const DashboardLearnerTable = ({
   filters,
   leaderId,
   limit = 100,
+  pageSize,
 }: DashboardLearnerTableProps) => {
   const { t } = useTranslation();
   const [sortBy, setSortBy] = useState<SortKey>("completed_courses");
+  const [pageState, setPageState] = useState({ key: "", page: 1 });
+  const pageKey = JSON.stringify([filters, leaderId, sortBy]);
+  const page = pageState.key === pageKey ? pageState.page : 1;
+  const setPage = (p: number) => setPageState({ key: pageKey, page: p });
 
   const { data: learners, isLoading } = useQuery({
     queryKey: ["dashboard-learner-details", filters, leaderId, sortBy, limit],
@@ -79,7 +86,10 @@ export const DashboardLearnerTable = ({
     { key: "points_earned", label: t("dashboard.learners.pointsEarned", { defaultValue: "획득 포인트" }), align: "right" },
   ];
 
-  const SortIcon = () => <ArrowUpDown className="h-3 w-3" />;
+  const total = learners?.length ?? 0;
+  const pageCount = pageSize ? Math.max(1, Math.ceil(total / pageSize)) : 1;
+  const currentPage = Math.min(page, pageCount);
+  const visibleLearners = pageSize ? learners?.slice((currentPage - 1) * pageSize, currentPage * pageSize) : learners;
 
   const [exporting, setExporting] = useState(false);
   // 내려받기는 화면에 보이는 인원 수와 관계없이 조건에 맞는 전원을 다시 불러와 만든다.
@@ -177,7 +187,7 @@ export const DashboardLearnerTable = ({
                 </TableCell>
               </TableRow>
             ) : (
-              learners?.map((learner) => (
+              visibleLearners?.map((learner) => (
                 <TableRow key={learner.user_id} className="border-b border-border/50">
                   <TableCell className="text-sm font-medium text-foreground whitespace-nowrap">
                     {learner.full_name}
@@ -214,6 +224,20 @@ export const DashboardLearnerTable = ({
           </TableBody>
         </Table>
       </div>
+      {pageSize && total > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">{t("dashboard.learners.total", { defaultValue: "총 {{count}}명", count: total })}</span>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="h-8 text-xs" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+              {t("dashboard.learners.prev", { defaultValue: "이전" })}
+            </Button>
+            <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite">{currentPage} / {pageCount}</span>
+            <Button variant="outline" size="sm" className="h-8 text-xs" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>
+              {t("dashboard.learners.next", { defaultValue: "다음" })}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
