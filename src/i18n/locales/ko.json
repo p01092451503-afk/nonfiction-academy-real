@@ -228,7 +228,10 @@
     "completionRateSub": "전체 과정 개인 이수율",
     "periodPoints": "기간 획득 포인트",
     "periodPointsSub": "선택 기간 합계",
-    "stats": "학습 통계"
+    "stats": "학습 통계",
+    "continueLearning": "이어서 학습하기",
+    "myStats": "나의 학습 현황",
+    "goCatalog": "강의 탐색으로 이동"
   },
   "teacher": {
     "teacherDashboard": "강사 대시보드",
@@ -1158,7 +1161,12 @@
     "overdue": "마감 초과",
     "progress": "진행률",
     "noMandatory": "현재 미완료 필수교육이 없습니다",
-    "deadline": "마감일"
+    "deadline": "마감일",
+    "sectionTitle": "필수 강의",
+    "completed": "완료",
+    "notCompleted": "미완료",
+    "showMore": "더 보기",
+    "showLess": "접기"
   },
   "message": {
     "sendMessage": "메시지 보내기",
@@ -1188,7 +1196,15 @@
     "enrolled": "수강 중",
     "pendingApproval": "승인 대기중",
     "rejected": "신청 반려",
-    "startLearning": "학습 시작"
+    "startLearning": "학습 시작",
+    "status": {
+      "all": "전체",
+      "learning": "학습중",
+      "notStarted": "미수강",
+      "completed": "완료"
+    },
+    "statusFilter": "학습 상태",
+    "loadingMore": "강의를 더 불러오는 중"
   },
   "enrollment": {
     "management": "수강 승인 관리",

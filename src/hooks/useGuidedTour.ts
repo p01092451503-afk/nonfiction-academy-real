@@ -51,19 +51,9 @@ export const useGuidedTour = (role: "student" | "teacher" | "admin") => {
         description: t("tour.catalogDesc", "수강 가능한 모든 강의를 탐색하고 수강 신청할 수 있습니다."),
       },
       {
-        element: '[data-tour="nav-courses"]',
-        title: t("tour.myCourses", "내 강의"),
-        description: t("tour.myCoursesDesc", "현재 수강 중인 강의 목록과 진도율을 확인할 수 있습니다."),
-      },
-      {
         element: '[data-tour="nav-assignments"]',
         title: t("tour.assignments", "과제"),
         description: t("tour.assignmentsDesc", "제출해야 할 과제를 확인하고 제출할 수 있습니다."),
-      },
-      {
-        element: '[data-tour="nav-achievements"]',
-        title: t("tour.achievements", "성취"),
-        description: t("tour.achievementsDesc", "획득한 배지, 포인트, 수료증을 확인할 수 있습니다."),
       },
     ];
 

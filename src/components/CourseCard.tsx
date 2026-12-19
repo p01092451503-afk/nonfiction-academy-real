@@ -28,10 +28,6 @@ const CourseCard = ({ course, categorySlug, categoryName, studentCount, contentC
   const isDraft = course.status === "draft";
   const linkTo = href || `/courses/${course.id}`;
 
-  const difficultyLabel: Record<string, string> = {
-    beginner: t("teacher.beginner"), intermediate: t("teacher.intermediate"), advanced: t("teacher.advanced"),
-  };
-
   return (
     <Link to={linkTo} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xl" aria-label={course.title}>
       <div className="stat-card !p-0 overflow-hidden cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5">
@@ -52,11 +48,6 @@ const CourseCard = ({ course, categorySlug, categoryName, studentCount, contentC
             {categoryName && <span className="inline-flex items-center gap-1 text-[10px] font-medium text-white/90 bg-white/20 px-2 py-0.5 rounded-md backdrop-blur-sm mb-1.5"><Sparkles className="h-2.5 w-2.5" /> {categoryName}</span>}
             <h3 className="text-sm font-bold text-white leading-snug line-clamp-2">{course.title}</h3>
           </div>
-          {course.difficulty_level && (
-            <div className="absolute top-3 right-3">
-              <span className="text-[10px] font-bold bg-white/90 text-foreground px-2 py-1 rounded-lg backdrop-blur-sm">{difficultyLabel[course.difficulty_level] || course.difficulty_level}</span>
-            </div>
-          )}
         </div>
         <div className="p-3.5 space-y-2.5">
           {course.description && <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{course.description}</p>}

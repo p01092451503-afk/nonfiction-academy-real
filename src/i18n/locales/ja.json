@@ -228,7 +228,10 @@
     "completionRateSub": "全コースの個人修了率",
     "periodPoints": "期間獲得ポイント",
     "periodPointsSub": "選択期間の合計",
-    "stats": "学習統計"
+    "stats": "学習統計",
+    "continueLearning": "Continue learning",
+    "myStats": "My learning status",
+    "goCatalog": "Browse courses"
   },
   "teacher": {
     "teacherDashboard": "講師ダッシュボード",
@@ -1158,7 +1161,12 @@
     "overdue": "期限超過",
     "progress": "進捗率",
     "noMandatory": "現在、未完了の必修教育はありません",
-    "deadline": "締め切り"
+    "deadline": "締め切り",
+    "sectionTitle": "Required courses",
+    "completed": "Completed",
+    "notCompleted": "Not completed",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "message": {
     "sendMessage": "メッセージを送信",
@@ -1188,7 +1196,15 @@
     "enrolled": "受講中",
     "pendingApproval": "承認待ち",
     "rejected": "申請却下",
-    "startLearning": "学習を開始"
+    "startLearning": "学習を開始",
+    "status": {
+      "all": "All",
+      "learning": "In progress",
+      "notStarted": "Not started",
+      "completed": "Completed"
+    },
+    "statusFilter": "Learning status",
+    "loadingMore": "Loading more courses"
   },
   "enrollment": {
     "management": "受講承認管理",

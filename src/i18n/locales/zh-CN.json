@@ -228,7 +228,10 @@
     "completionRateSub": "全部课程个人完成率",
     "periodPoints": "期间获得积分",
     "periodPointsSub": "所选期间合计",
-    "stats": "学习统计"
+    "stats": "学习统计",
+    "continueLearning": "Continue learning",
+    "myStats": "My learning status",
+    "goCatalog": "Browse courses"
   },
   "teacher": {
     "teacherDashboard": "讲师仪表板",
@@ -1158,7 +1161,12 @@
     "overdue": "已逾期",
     "progress": "进度",
     "noMandatory": "当前没有未完成的必修课程",
-    "deadline": "截止日期"
+    "deadline": "截止日期",
+    "sectionTitle": "Required courses",
+    "completed": "Completed",
+    "notCompleted": "Not completed",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "message": {
     "sendMessage": "发送消息",
@@ -1188,7 +1196,15 @@
     "enrolled": "已报名",
     "pendingApproval": "待批准",
     "rejected": "申请被拒绝",
-    "startLearning": "开始学习"
+    "startLearning": "开始学习",
+    "status": {
+      "all": "All",
+      "learning": "In progress",
+      "notStarted": "Not started",
+      "completed": "Completed"
+    },
+    "statusFilter": "Learning status",
+    "loadingMore": "Loading more courses"
   },
   "enrollment": {
     "management": "报名批准管理",

@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  BookOpen, Clock, ClipboardCheck, Award, Play, ArrowRight, TrendingUp, BarChart3, Star,
-  AlertTriangle, Calendar, MessageSquare,
-} from "lucide-react";
+import { Play, BarChart3, ChevronRight, RotateCcw } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -14,7 +11,6 @@ import { normalizeLang } from "@/lib/i18nLang";
 import { localizeCourse } from "@/lib/i18nCourse";
 import { computeCourseProgress } from "@/lib/courseCompletion";
 import { MultiSelectPopover } from "@/components/ui/MultiSelectPopover";
-import { Filter, RotateCcw } from "lucide-react";
 
 import GrowthHome from "@/features/mygrowth/screens/Home";
 import HomeTasks from "@/features/mygrowth/screens/HomeTasks";
@@ -34,6 +30,7 @@ const StudentDashboard = () => {
   const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1), label: String(i + 1) }));
   const [periodYears, setPeriodYears] = useState<string[]>([]);
   const [periodMonths, setPeriodMonths] = useState<string[]>([]);
+  const [showAllMandatory, setShowAllMandatory] = useState(false);
 
   // Build date ranges (UTC) for the selected years × months. Empty => no filter.
   const periodRanges = useMemo(() => {
@@ -82,22 +79,6 @@ const StudentDashboard = () => {
     enabled: !!user?.id,
   });
 
-  // 강사 프로필 조회
-  const instructorIds = [...new Set(enrollments.map((e: any) => e.courses?.instructor_id).filter(Boolean))];
-  const { data: instructorProfiles = [] } = useQuery({
-    queryKey: ["dash-instructors", instructorIds],
-    queryFn: async () => {
-      if (instructorIds.length === 0) return [];
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("user_id, full_name")
-        .in("user_id", instructorIds);
-      if (error) throw error;
-      return data;
-    },
-    enabled: instructorIds.length > 0,
-  });
-  const instructorMap = new Map(instructorProfiles.map((p: any) => [p.user_id, p.full_name]));
 
   // 각 강좌의 다음 차시 조회
   const courseIds = enrollments.map((e: any) => e.course_id);
@@ -172,48 +153,6 @@ const StudentDashboard = () => {
       const inProgress = Math.max(0, total - data.filter((e: any) => e.completed_at).length);
       const avgProgress = total > 0 ? Math.round(data.reduce((s, e: any) => s + (e.completed_at ? 100 : (Number(e.progress) || 0)), 0) / total) : 0;
       return { total, completed, inProgress, avgProgress };
-    },
-    enabled: !!user?.id,
-  });
-
-  // 완료한 과제 (기간 필터: submitted_at 범위)
-  const { data: completedAssignments = 0 } = useQuery({
-    queryKey: ["dash-completed-assignments", user?.id, periodKey],
-    queryFn: async () => {
-      let q = supabase
-        .from("assignment_submissions")
-        .select("submitted_at", { count: "exact" })
-        .eq("student_id", user!.id)
-        .eq("status", "graded");
-      if (periodRanges && periodRanges.length) {
-        const min = periodRanges.reduce((a, r) => (r.start < a ? r.start : a), periodRanges[0].start);
-        const max = periodRanges.reduce((a, r) => (r.end > a ? r.end : a), periodRanges[0].end);
-        q = q.gte("submitted_at", min).lt("submitted_at", max);
-      }
-      const { data, count, error } = await q;
-      if (error) throw error;
-      if (!periodRanges) return count || 0;
-      return (data || []).filter((s: any) => inRange(s.submitted_at)).length;
-    },
-    enabled: !!user?.id,
-  });
-
-  const { data: totalAssignments = 0 } = useQuery({
-    queryKey: ["dash-total-assignments", user?.id, periodKey],
-    queryFn: async () => {
-      let q = supabase
-        .from("assignment_submissions")
-        .select("submitted_at", { count: "exact" })
-        .eq("student_id", user!.id);
-      if (periodRanges && periodRanges.length) {
-        const min = periodRanges.reduce((a, r) => (r.start < a ? r.start : a), periodRanges[0].start);
-        const max = periodRanges.reduce((a, r) => (r.end > a ? r.end : a), periodRanges[0].end);
-        q = q.gte("submitted_at", min).lt("submitted_at", max);
-      }
-      const { data, count, error } = await q;
-      if (error) throw error;
-      if (!periodRanges) return count || 0;
-      return (data || []).filter((s: any) => inRange(s.submitted_at)).length;
     },
     enabled: !!user?.id,
   });
@@ -330,20 +269,27 @@ const StudentDashboard = () => {
 
 
 
-  // 필수교육 (마감 임박 우선)
+  // 필수 강의: 수강 여부와 관계없이 공개된 필수 강의 전체, 미완료 → 완료 순
   const { data: mandatoryCourses = [] } = useQuery({
     queryKey: ["dash-mandatory", user?.id, lang],
     queryFn: async () => {
-      // Get enrolled mandatory courses that are not completed
-      const { data: myEnrollments } = await supabase
-        .from("enrollments")
-        .select("id, course_id, progress")
-        .eq("user_id", user!.id)
-        .is("completed_at", null);
+      const { data: courses, error } = await supabase
+        .from("courses")
+        .select("id, title, deadline, is_mandatory, course_i18n(language_code, title), course_contents(language_code, title, is_published, order_index)")
+        .eq("is_mandatory", true)
+        .eq("status", "published")
+        .order("deadline", { ascending: true });
+      if (error) throw error;
+      if (!courses || courses.length === 0) return [];
+      const courseIds = courses.map((c) => c.id);
 
-      if (!myEnrollments || myEnrollments.length === 0) return [];
-      const enrolledMap = new Map(myEnrollments.map(e => [e.course_id, e]));
-      const courseIds = [...enrolledMap.keys()];
+      const { data: myEnrollments, error: enrollError } = await supabase
+        .from("enrollments")
+        .select("id, course_id, progress, completed_at")
+        .eq("user_id", user!.id)
+        .in("course_id", courseIds);
+      if (enrollError) throw enrollError;
+      const enrolledMap = new Map((myEnrollments || []).map((e) => [e.course_id, e]));
 
       // 정책: 다국어 차시 중 하나라도 완료되면 강의 100% 완료.
       // enrollment.progress 가 stale 일 수 있으므로 content_progress 로 실측한다.
@@ -353,7 +299,7 @@ const StudentDashboard = () => {
         .in("course_id", courseIds);
       const contentIdToCourse = new Map((contents || []).map((c: any) => [c.id, c.course_id]));
       const allContentIds = (contents || []).map((c: any) => c.id);
-      let completedCourses = new Set<string>();
+      const completedCourses = new Set<string>();
       if (allContentIds.length > 0) {
         const { data: progress } = await supabase
           .from("content_progress")
@@ -367,151 +313,65 @@ const StudentDashboard = () => {
         });
       }
 
-      // 완료된 강의는 대시보드 필수교육 안내에서 제외 + enrollment 자동 동기화
-      const stillPending = courseIds.filter(id => !completedCourses.has(id));
-      const toSync = [...completedCourses].filter(id => {
+      // 기존 동작 유지: 실제로는 완료됐는데 수강 기록이 미완료로 남은 경우 자동 동기화
+      const toSync = [...completedCourses].filter((id) => {
         const e = enrolledMap.get(id) as any;
-        return e && (Number(e.progress) !== 100);
+        return e && !e.completed_at && Number(e.progress) !== 100;
       });
       if (toSync.length > 0 && !growth.allowed) {
-        await Promise.all(toSync.map(cid => {
+        await Promise.all(toSync.map((cid) => {
           const e = enrolledMap.get(cid) as any;
           return supabase.from("enrollments")
             .update({ progress: 100, completed_at: new Date().toISOString() })
             .eq("id", e.id);
         }));
       }
-      if (stillPending.length === 0) return [];
 
-      const { data: courses, error } = await supabase
-        .from("courses")
-        .select("id, title, deadline, is_mandatory, course_i18n(language_code, title), course_contents(language_code, title, is_published, order_index)")
-        .eq("is_mandatory", true)
-        .eq("status", "published")
-        .in("id", stillPending)
-        .order("deadline", { ascending: true });
-
-      if (error) throw error;
-      return (courses || []).map(c => ({
-        ...localizeCourse(c as any, lang),
-        progress: 0,
-        daysLeft: c.deadline ? Math.ceil((new Date(c.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null,
-      }));
-    },
-    enabled: !!user?.id,
-  });
-
-  // 추천 강의 (수강하지 않은 published 강좌)
-  const { data: recommendedCourses = [] } = useQuery({
-    queryKey: ["dash-recommended", user?.id, lang],
-    queryFn: async () => {
-      const { data: enrolledData } = await supabase
-        .from("enrollments")
-        .select("course_id")
-        .eq("user_id", user!.id);
-      const enrolledIds = (enrolledData || []).map((e) => e.course_id);
-
-      let query = supabase
-        .from("courses")
-        .select("id, title, instructor_id, course_i18n(language_code, title), course_contents(language_code, title, is_published, order_index)")
-        .eq("status", "published")
-        .limit(3);
-
-      if (enrolledIds.length > 0) {
-        // Filter out enrolled courses - use not.in
-        const { data, error } = await supabase
-          .from("courses")
-          .select("id, title, instructor_id, course_i18n(language_code, title), course_contents(language_code, title, is_published, order_index)")
-          .eq("status", "published")
-          .not("id", "in", `(${enrolledIds.join(",")})`)
-          .limit(3);
-        if (error) throw error;
-        return (data || []).map((c: any) => localizeCourse(c, lang));
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return (data || []).map((c: any) => localizeCourse(c, lang));
+      return courses
+        .map((c) => {
+          const e = enrolledMap.get(c.id) as any;
+          const completed = !!e && (!!e.completed_at || completedCourses.has(c.id));
+          return {
+            ...localizeCourse(c as any, lang),
+            enrolled: !!e,
+            completed,
+            progress: completed ? 100 : Math.min(100, Math.max(0, Math.round(Number(e?.progress) || 0))),
+            daysLeft: c.deadline ? Math.ceil((new Date(c.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null,
+          };
+        })
+        .sort((a, b) => Number(a.completed) - Number(b.completed));
     },
     enabled: !!user?.id,
   });
 
 
-  // 추천 강좌 강사 정보
-  const recInstructorIds = [...new Set(recommendedCourses.map((c: any) => c.instructor_id).filter(Boolean))];
-  const { data: recInstructorProfiles = [] } = useQuery({
-    queryKey: ["dash-rec-instructors", recInstructorIds],
-    queryFn: async () => {
-      if (recInstructorIds.length === 0) return [];
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("user_id, full_name")
-        .in("user_id", recInstructorIds);
-      if (error) throw error;
-      return data;
-    },
-    enabled: recInstructorIds.length > 0,
-  });
-  const recInstructorMap = new Map(recInstructorProfiles.map((p: any) => [p.user_id, p.full_name]));
-
-  // 추천 강좌 수강생 수
-  const { data: recEnrollCounts = [] } = useQuery({
-    queryKey: ["dash-rec-enroll-counts", recommendedCourses.map((c: any) => c.id)],
-    queryFn: async () => {
-      const ids = recommendedCourses.map((c: any) => c.id);
-      if (ids.length === 0) return [];
-      const { data, error } = await supabase
-        .from("enrollments")
-        .select("course_id")
-        .in("course_id", ids);
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: recommendedCourses.length > 0,
-  });
-  const recEnrollCountMap = new Map<string, number>();
-  recEnrollCounts.forEach((e: any) => {
-    recEnrollCountMap.set(e.course_id, (recEnrollCountMap.get(e.course_id) || 0) + 1);
-  });
-
-  const assignmentCompletionRate = totalAssignments > 0 ? Math.round((completedAssignments / totalAssignments) * 100) : 0;
-
-  const stats = [
-    { label: t("dashboard.coursesInProgress"), value: String(enrollmentStats?.inProgress || 0), sub: t("dashboard.inProgress"), icon: BookOpen, href: "/dashboard/courses" },
-    { label: t("dashboard.coursesCompleted"), value: String(enrollmentStats?.completed || 0), sub: t("dashboard.totalCourses", { count: enrollmentStats?.total || 0 }), icon: ClipboardCheck, href: "/dashboard/courses" },
-    { label: t("dashboard.learningTime"), value: learningMinutes >= 60 ? `${Math.floor(learningMinutes / 60)}h ${learningMinutes % 60}m` : `${learningMinutes}m`, sub: t("dashboard.cumulativeLearning"), icon: Clock },
-    { label: t("dashboard.badgesEarned"), value: String(badgeCount), sub: t("dashboard.earnedBadges"), icon: Award, href: "/dashboard/achievements" },
-  ];
-
-  const detailStats = [
-    {
-      label: t("dashboard.learningDays", { defaultValue: "누적 학습일" }),
-      value: `${learningDays}${t("common.days")}`,
-      sub: periodRanges
-        ? t("dashboard.learningDaysPeriodSub", { defaultValue: "선택 기간 학습일" })
-        : t("dashboard.learningDaysSub", { defaultValue: "학습한 총 일수" }),
-      icon: TrendingUp,
-    },
-    { label: t("dashboard.level"), value: `Lv.${gamification?.level || 1}`, sub: `${gamification?.experience_points || 0} XP`, icon: Star },
-    {
-      label: t("dashboard.completionRate", { defaultValue: "이수율" }),
-      value: `${enrollmentStats?.avgProgress || 0}%`,
-      sub: t("dashboard.completionRateSub", { defaultValue: "전체 과정 개인 이수율" }),
-      icon: ClipboardCheck,
-    },
+  const fmtMinutes = learningMinutes >= 60 ? `${Math.floor(learningMinutes / 60)}h ${learningMinutes % 60}m` : `${learningMinutes}m`;
+  // 학습 지표 9개: 숫자와 지표명만 보여 줍니다.
+  const kpis = [
+    { label: t("dashboard.coursesInProgress"), value: String(enrollmentStats?.inProgress || 0) },
+    { label: t("dashboard.coursesCompleted"), value: String(enrollmentStats?.completed || 0) },
+    { label: t("dashboard.learningTime"), value: fmtMinutes },
+    { label: t("dashboard.badgesEarned"), value: String(badgeCount) },
+    { label: t("dashboard.learningDays", { defaultValue: "누적 학습일" }), value: `${learningDays}${t("common.days")}` },
+    { label: t("dashboard.level"), value: `Lv.${gamification?.level || 1}` },
+    { label: t("dashboard.completionRate", { defaultValue: "이수율" }), value: `${enrollmentStats?.avgProgress || 0}%` },
     {
       label: periodRanges ? t("dashboard.periodPoints", { defaultValue: "기간 획득 포인트" }) : t("dashboard.totalPoints"),
       value: String(periodRanges ? periodPoints : (gamification?.total_points || 0)),
-      sub: periodRanges ? t("dashboard.periodPointsSub", { defaultValue: "선택 기간 합계" }) : t("dashboard.cumulativePoints"),
-      icon: Award,
     },
-    { label: t("dashboard.myComments", "내 댓글 수"), value: String(myCommentCount), sub: t("dashboard.myCommentsSub", "강의 작성 댓글"), icon: MessageSquare },
+    { label: t("dashboard.myComments", "내 댓글 수"), value: String(myCommentCount) },
   ];
 
+  // 이어서 학습하기: 진행 중 강의 1개만 (학습을 시작한 강의 우선)
+  const current: any = enrollments.find((e: any) => getDisplayedCourseProgress(e) > 0) ?? enrollments[0];
+  const currentNext = current ? getNextContent(current.course_id) : undefined;
+  const currentProgress = current ? getDisplayedCourseProgress(current) : 0;
+  const MANDATORY_VISIBLE = 3;
+  const shownMandatory = showAllMandatory ? mandatoryCourses : mandatoryCourses.slice(0, MANDATORY_VISIBLE);
 
   return (
     <>
-      <div className={growth.allowed ? "growth-ui space-y-8" : "space-y-8"}>
+      <div className={growth.allowed ? "growth-ui space-y-6" : "space-y-6"}>
         {/* Header */}
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center gap-2">
@@ -524,258 +384,153 @@ const StudentDashboard = () => {
         {growth.allowed && <GrowthHome embedded />}
         {growth.allowed && <HomeTasks />}
 
-        {/* 개인 통계 기간 필터 */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-sm font-medium text-foreground mr-1">
-            <Filter className="h-4 w-4 text-muted-foreground" />
-            <span>{t("dashboard.filter.period", { defaultValue: "기간" })}</span>
-          </div>
-          <MultiSelectPopover
-            label={t("dashboard.filter.year", { defaultValue: "년도" })}
-            placeholder={t("dashboard.filter.selectYear", { defaultValue: "년도 선택" })}
-            options={YEAR_OPTIONS}
-            selected={periodYears}
-            onChange={setPeriodYears}
-            width="w-[180px]"
-          />
-          <MultiSelectPopover
-            label={t("dashboard.filter.month", { defaultValue: "월" })}
-            placeholder={t("dashboard.filter.selectMonth", { defaultValue: "월 선택" })}
-            options={MONTH_OPTIONS}
-            selected={periodMonths}
-            onChange={setPeriodMonths}
-            width="w-[180px]"
-          />
-          {(periodYears.length > 0 || periodMonths.length > 0) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => { setPeriodYears([]); setPeriodMonths([]); }}
-              className="h-9 text-xs text-muted-foreground hover:text-destructive gap-1"
-            >
-              <RotateCcw className="h-3 w-3" />
-              {t("dashboard.filter.clear", { defaultValue: "초기화" })}
-            </Button>
-          )}
-        </div>
-
-
-        {/* Stat Cards - Compact 2 rows */}
-        <section className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3" aria-label={t("dashboard.stats", "학습 통계")}>
-          {[...stats, ...detailStats].map((stat) => {
-            const content = (
-              <>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] sm:text-xs text-muted-foreground leading-tight truncate">{stat.label}</span>
-                  <stat.icon className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1" aria-hidden="true" />
+        {/* 이어서 학습하기 */}
+        <section className="stat-card !p-5 sm:!p-6 space-y-4" aria-label={t("dashboard.continueLearning", "이어서 학습하기")}>
+          <h2 className="text-base font-semibold text-foreground">{t("dashboard.continueLearning", "이어서 학습하기")}</h2>
+          {!current ? (
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">{t("dashboard.noCourses")}</p>
+              <Button asChild size="sm" variant="outline" className="rounded-full">
+                <Link to="/catalog">{t("dashboard.goCatalog", "강의 탐색으로 이동")}</Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3" role="article" aria-label={current.courses?.title}>
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-semibold text-foreground sm:text-base">{current.courses?.title}</h3>
+                  {currentNext && (
+                    <p className="mt-1 truncate text-xs text-muted-foreground">{t("dashboard.nextLesson", { title: currentNext.title })}</p>
+                  )}
                 </div>
-                <p className="text-lg sm:text-xl font-bold text-foreground leading-tight">{stat.value}</p>
-                <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-0.5 truncate">{stat.sub}</p>
-              </>
-            );
-            const href = (stat as any).href;
-            return href ? (
-              <Link key={stat.label} to={href} className="stat-card !p-2.5 sm:!p-3 hover:shadow-md transition-shadow cursor-pointer" role="group" aria-label={stat.label}>
-                {content}
-              </Link>
-            ) : (
-              <div key={stat.label} className="stat-card !p-2.5 sm:!p-3" role="group" aria-label={stat.label}>
-                {content}
+                <Button
+                  size="sm"
+                  className="w-full shrink-0 gap-1.5 rounded-full sm:w-auto"
+                  onClick={() =>
+                    navigate(
+                      currentNext
+                        ? `/student/courses/${current.course_id}/content/${currentNext.id}?view=learn`
+                        : `/student/courses/${current.course_id}?view=learn`,
+                    )
+                  }
+                  aria-label={`${current.courses?.title} - ${t("common.continue")}`}
+                >
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" /> {t("common.continue")}
+                </Button>
               </div>
-            );
-          })}
+              <div className="flex items-center gap-3">
+                <Progress value={currentProgress} className="h-2 flex-1" aria-label={`${t("dashboard.progressRate")}: ${currentProgress}%`} />
+                <span className="shrink-0 text-xs font-semibold text-foreground">{currentProgress}%</span>
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* 필수교육 안내 */}
+        {/* 필수 강의: 미완료 → 완료 순, 3개까지 보이고 나머지는 접어 둡니다 */}
         {mandatoryCourses.length > 0 && (
-          <section className="stat-card !p-6 space-y-4 border-destructive/30" aria-label={t("mandatory.title")} role="alert">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden="true" />
-              <div>
-                <h2 className="text-lg font-bold text-foreground">{t("mandatory.title")}</h2>
-                <p className="text-xs text-muted-foreground">{t("mandatory.subtitle")}</p>
-              </div>
+          <section className="stat-card !p-5 sm:!p-6 space-y-3" aria-label={t("mandatory.sectionTitle", "필수 강의")}>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-base font-semibold text-foreground">{t("mandatory.sectionTitle", "필수 강의")}</h2>
+              <span className="text-xs text-muted-foreground">
+                {mandatoryCourses.filter((m: any) => m.completed).length}/{mandatoryCourses.length}
+              </span>
             </div>
-            <div className="rounded-2xl overflow-hidden border border-border">
-              {mandatoryCourses.map((mc: any, index: number) => {
-                const isOverdue = mc.daysLeft !== null && mc.daysLeft < 0;
-                const isToday = mc.daysLeft === 0;
-                const isUrgent = mc.daysLeft !== null && mc.daysLeft <= 3;
+            <ul className="min-w-0">
+              {shownMandatory.map((mc: any) => {
+                const isOverdue = !mc.completed && mc.daysLeft !== null && mc.daysLeft < 0;
+                const dueLabel = mc.completed || mc.daysLeft === null
+                  ? ""
+                  : isOverdue ? t("mandatory.overdue") : mc.daysLeft === 0 ? t("mandatory.today") : t("mandatory.daysLeft", { days: mc.daysLeft });
                 return (
-                  <div key={mc.id} className={`!p-3 sm:!p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 border-b-2 border-border/80 last:border-b-0 ${isOverdue ? "bg-destructive/5" : isUrgent ? "bg-orange-50/50 dark:bg-orange-950/10" : ""}`} role="article" aria-label={mc.title}>
-                    <div className="flex-1 min-w-0 space-y-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm font-semibold text-foreground truncate">{mc.title}</h3>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                          isOverdue ? "bg-destructive/10 text-destructive" :
-                          isToday ? "bg-destructive/10 text-destructive" :
-                          isUrgent ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400" :
-                          "bg-muted text-muted-foreground"
-                        }`} role="status">
-                          {isOverdue ? t("mandatory.overdue") :
-                           isToday ? t("mandatory.today") :
-                           mc.daysLeft !== null ? t("mandatory.daysLeft", { days: mc.daysLeft }) : ""}
-                        </span>
+                  <li key={mc.id} className="border-b-2 border-border/80 last:border-b-0">
+                    <Link
+                      to={mc.enrolled ? `/student/courses/${mc.id}?view=learn` : `/student/courses/${mc.id}`}
+                      className="flex min-w-0 items-center gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className={`truncate text-sm font-medium ${mc.completed ? "text-muted-foreground" : "text-foreground"}`}>{mc.title}</p>
+                        <p className={`mt-0.5 text-xs ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>
+                          {mc.completed
+                            ? t("mandatory.completed", "완료")
+                            : [`${t("mandatory.notCompleted", "미완료")} · ${mc.progress}%`, dueLabel].filter(Boolean).join(" · ")}
+                        </p>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <Progress value={mc.progress} className="h-2 flex-1" aria-label={`${t("dashboard.progressRate")}: ${Math.round(mc.progress)}%`} />
-                        <span className="text-xs font-semibold text-foreground shrink-0">{Math.round(mc.progress)}%</span>
-                      </div>
-                      {mc.deadline && (
-                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          <time dateTime={mc.deadline}>{t("mandatory.deadline")}: {mc.deadline}</time>
-                        </div>
-                      )}
-                    </div>
-                    <Button size="sm" variant={isOverdue || isUrgent ? "destructive" : "outline"} className="shrink-0 rounded-full gap-1.5 w-full sm:w-auto" onClick={() => navigate(`/student/courses/${mc.id}?view=learn`)} aria-label={`${mc.title} - ${t("common.continue")}`}>
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" /> {t("common.continue")}
-                    </Button>
-                  </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
+            {mandatoryCourses.length > MANDATORY_VISIBLE && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full text-xs text-muted-foreground"
+                aria-expanded={showAllMandatory}
+                onClick={() => setShowAllMandatory((v) => !v)}
+              >
+                {showAllMandatory
+                  ? t("mandatory.showLess", "접기")
+                  : `${t("mandatory.showMore", "더 보기")} (${mandatoryCourses.length - MANDATORY_VISIBLE})`}
+              </Button>
+            )}
           </section>
         )}
 
-        <div className="stat-card !p-6 space-y-5">
-          <div>
-            <h2 className="text-lg font-bold text-foreground">{t("dashboard.ongoingCourses")}</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">{t("dashboard.continueStudy")}</p>
+        {/* 학습 지표: 카드 1개, 3×3 */}
+        <section className="stat-card !p-5 sm:!p-6 space-y-4" aria-label={t("dashboard.myStats", "나의 학습 현황")}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-foreground">{t("dashboard.myStats", "나의 학습 현황")}</h2>
+            <Link
+              to="/dashboard/achievements"
+              className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t("nav.achievements")}
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          {enrollments.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-sm text-muted-foreground">{t("dashboard.noCourses")}</p>
-            </div>
-          ) : (
-            <div className="space-y-0 rounded-2xl overflow-hidden border border-border">
-              {enrollments.map((enrollment: any, index: number) => {
-                const nextContent = getNextContent(enrollment.course_id);
-                const progress = getDisplayedCourseProgress(enrollment);
-                const instructorName = instructorMap.get(enrollment.courses?.instructor_id) || t("dashboard.instructor");
-
-                return (
-                  <div key={enrollment.id} className="!p-4 sm:!p-5 space-y-3 border-b-2 border-border/80 last:border-b-0" role="article" aria-label={enrollment.courses?.title}>
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
-                      <div className="space-y-1 min-w-0 flex-1">
-                        <h3 className="text-sm sm:text-base font-semibold text-foreground truncate">
-                          {enrollment.courses?.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-muted-foreground">{instructorName}</p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="gap-1.5 shrink-0 rounded-full w-full sm:w-auto"
-                        onClick={() => {
-                          if (nextContent) {
-                            navigate(`/student/courses/${enrollment.course_id}/content/${nextContent.id}?view=learn`);
-                          } else {
-                            navigate(`/student/courses/${enrollment.course_id}?view=learn`);
-                          }
-                        }}
-                        aria-label={`${enrollment.courses?.title} - ${t("common.continue")}`}
-                      >
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" /> {t("common.continue")}
-                      </Button>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{t("dashboard.progressRate")}</span>
-                        <span className="font-semibold text-foreground">{progress}%</span>
-                      </div>
-                      <Progress value={progress} className="h-2.5" aria-label={`${t("dashboard.progressRate")}: ${progress}%`} />
-                    </div>
-
-                    {nextContent && (
-                      <p className="text-xs text-muted-foreground">
-                        {t("dashboard.nextLesson", { title: nextContent.title })}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* 학습 통계 + 추천 강의 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {/* 학습 통계 */}
-          <div className="stat-card !p-6 space-y-5">
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <TrendingUp className="h-5 w-5" aria-hidden="true" /> {t("dashboard.learningStats")}
-            </h2>
-            <div className="space-y-5">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">{t("dashboard.weeklyGoal")}</span>
-                  <span className="font-semibold text-foreground">
-                    {gamification?.experience_points ? Math.round(gamification.experience_points / 60) : 0}h / 20h
-                  </span>
-                </div>
-                <Progress
-                  value={Math.min(100, ((gamification?.experience_points ? gamification.experience_points / 60 : 0) / 20) * 100)}
-                  className="h-3"
-                  aria-label={`${t("dashboard.weeklyGoal")}: ${gamification?.experience_points ? Math.round(gamification.experience_points / 60) : 0}h / 20h`}
-                />
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">{t("dashboard.assignmentCompletionRate")}</span>
-                  <span className="font-semibold text-foreground">{assignmentCompletionRate}%</span>
-                </div>
-                <Progress value={assignmentCompletionRate} className="h-3" aria-label={`${t("dashboard.assignmentCompletionRate")}: ${assignmentCompletionRate}%`} />
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">{t("dashboard.averageScore")}</span>
-                  <span className="font-semibold text-foreground">{enrollmentStats?.avgProgress || 0}{t("common.points")}</span>
-                </div>
-                <Progress value={enrollmentStats?.avgProgress || 0} className="h-3" aria-label={`${t("dashboard.averageScore")}: ${enrollmentStats?.avgProgress || 0}${t("common.points")}`} />
-              </div>
-            </div>
-          </div>
-
-          {/* 추천 강의 */}
-          <div className="stat-card !p-6 space-y-5">
-            <div>
-              <h2 className="text-lg font-bold text-foreground">{t("dashboard.recommendedCourses")}</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">{t("dashboard.recommendedDesc")}</p>
-            </div>
-            {recommendedCourses.length === 0 ? (
-              <div className="text-center py-6">
-                <p className="text-sm text-muted-foreground">{t("dashboard.noRecommended")}</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {recommendedCourses.map((course: any) => (
-                  <div key={course.id} className="stat-card !p-3 sm:!p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4" role="article" aria-label={course.title}>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-sm font-semibold text-foreground truncate">{course.title}</h3>
-                      <p className="text-xs text-muted-foreground">{recInstructorMap.get(course.instructor_id) || t("dashboard.instructor")}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" aria-hidden="true" />
-                        <span>{(recEnrollCountMap.get(course.id) || 0).toLocaleString()} {t("dashboard.students")}</span>
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      className="shrink-0 rounded-full w-full sm:w-auto"
-                      onClick={() => navigate(`/student/courses/${course.id}?view=learn`)}
-                      aria-label={`${course.title} - ${t("common.details")}`}
-                    >
-                      {t("common.details")}
-                    </Button>
-                  </div>
-                ))}
-              </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <MultiSelectPopover
+              label={t("dashboard.filter.year", { defaultValue: "년도" })}
+              placeholder={t("dashboard.filter.selectYear", { defaultValue: "년도 선택" })}
+              options={YEAR_OPTIONS}
+              selected={periodYears}
+              onChange={setPeriodYears}
+              width="w-[180px]"
+            />
+            <MultiSelectPopover
+              label={t("dashboard.filter.month", { defaultValue: "월" })}
+              placeholder={t("dashboard.filter.selectMonth", { defaultValue: "월 선택" })}
+              options={MONTH_OPTIONS}
+              selected={periodMonths}
+              onChange={setPeriodMonths}
+              width="w-[180px]"
+            />
+            {(periodYears.length > 0 || periodMonths.length > 0) && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => { setPeriodYears([]); setPeriodMonths([]); }}
+                className="h-9 gap-1 text-xs text-muted-foreground hover:text-destructive"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                {t("dashboard.filter.clear", { defaultValue: "초기화" })}
+              </Button>
             )}
           </div>
-        </div>
+
+          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border">
+            {kpis.map((kpi) => (
+              <div key={kpi.label} className="min-w-0 bg-card px-2 py-3 text-center sm:py-4">
+                <dd className="truncate text-lg font-semibold leading-tight text-foreground sm:text-xl">{kpi.value}</dd>
+                <dt className="mt-1 break-keep text-[11px] leading-tight text-muted-foreground sm:text-xs">{kpi.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </>
   );

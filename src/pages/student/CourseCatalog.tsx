@@ -1,8 +1,8 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Search, BookOpen, Users, Clock, Sparkles, ChevronRight, ChevronLeft, Hourglass, Compass } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,14 +86,6 @@ const CatalogCourseCard = ({
           )}
         </div>
 
-        {course.difficulty_level && (
-          <div className="absolute right-3 top-3">
-            <span className="rounded-lg bg-white/90 px-2 py-1 text-[10px] font-bold text-foreground backdrop-blur-sm">
-              {t(`teacher.${course.difficulty_level}`)}
-            </span>
-          </div>
-        )}
-
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
           {cat && (
             <span className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-white/20 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm">
@@ -176,30 +168,6 @@ const CategoryCarousel = ({ category, courses, helpers }: { category: any; cours
         </button>
       </div>
 
-      <div className="w-full min-w-0 space-y-3 sm:hidden" role="list" aria-label={category.name}>
-        {courses.map((course: any) => {
-          const cat = helpers.categoryMap.get(course.category_id);
-          const gradient = categoryGradients[cat?.slug || ""] || "from-primary to-primary/80";
-
-          return (
-            <div key={course.id} role="listitem" className="w-full min-w-0">
-              <CatalogCourseCard
-                course={course}
-                cat={cat}
-                gradient={gradient}
-                enrollmentStatus={helpers.enrollmentStatusMap.get(course.id)}
-                studentCount={helpers.countMap.get(course.id) || 0}
-                lessons={helpers.contentCountMap.get(course.id) || 0}
-                onEnroll={helpers.onEnroll}
-                isPending={helpers.isPending}
-                t={helpers.t}
-                isGridItem={true}
-              />
-            </div>
-          );
-        })}
-      </div>
-
       <div className="relative hidden min-w-0 sm:block">
         {courses.length > 3 && <ScrollArrow direction="left" onClick={() => scroll("left")} />}
         <div ref={scrollRef} className="flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scrollbar-hide">
@@ -231,6 +199,68 @@ const CategoryCarousel = ({ category, courses, helpers }: { category: any; cours
   );
 };
 
+type LearnStatus = "learning" | "notStarted" | "completed";
+const STATUS_FILTERS = ["all", "learning", "notStarted", "completed"] as const;
+const MOBILE_PAGE = 10;
+
+/** 휴대전화용 강의 목록: 왼쪽 정사각 썸네일, 오른쪽 강의명·카테고리·진행 상태. 스크롤하면 이어서 불러옵니다. */
+const MobileCourseList = ({ courses, categoryMap, statusOf, progressOf, t }: { courses: any[]; categoryMap: Map<string, any>; statusOf: (id: string) => LearnStatus; progressOf: (id: string) => number; t: any }) => {
+  const [visible, setVisible] = useState(MOBILE_PAGE);
+  const sentinel = useRef<HTMLLIElement>(null);
+  const hasMore = visible < courses.length;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setVisible((v) => v + MOBILE_PAGE);
+    }, { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, visible]);
+
+  return (
+    <ul className="min-w-0 sm:hidden" aria-label={t("catalog.title")}>
+      {courses.slice(0, visible).map((course: any) => {
+        const cat = categoryMap.get(course.category_id);
+        const gradient = categoryGradients[cat?.slug || ""] || "from-primary to-primary/80";
+        const status = statusOf(course.id);
+        return (
+          <li key={course.id} className="border-b-2 border-border/80 last:border-b-0">
+            <Link to={`/student/courses/${course.id}`} className="flex min-w-0 items-center gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <div className={`h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-gradient-to-br ${gradient}`}>
+                <CourseThumbnail
+                  src={course.thumbnail_url}
+                  alt=""
+                  className="h-full w-full rounded-none"
+                  imageClassName="h-full w-full object-cover"
+                  fallbackClassName="flex h-full w-full items-center justify-center rounded-none bg-transparent"
+                  iconClassName="h-6 w-6 text-primary-foreground/40"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug text-foreground">{course.title}</h3>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {[course.is_mandatory ? t("common.required") : null, cat?.name].filter(Boolean).join(" · ")}
+                </p>
+                <p className={`mt-1 text-xs ${status === "notStarted" ? "text-muted-foreground" : "font-medium text-foreground"}`}>
+                  {t(`catalog.status.${status}`)}
+                  {status === "learning" ? ` · ${progressOf(course.id)}%` : ""}
+                </p>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          </li>
+        );
+      })}
+      {hasMore && (
+        <li ref={sentinel} className="py-4 text-center text-xs text-muted-foreground" role="status">
+          {t("catalog.loadingMore", "강의를 더 불러오는 중")}
+        </li>
+      )}
+    </ul>
+  );
+};
+
 const CourseCatalog = () => {
   useContentClassName("flex-1 min-w-0 overflow-x-hidden px-5 py-6 sm:px-6 sm:py-6 lg:px-8 lg:py-8");
   const { user } = useUser();
@@ -241,6 +271,16 @@ const CourseCatalog = () => {
   const lang = normalizeLang(i18n.language);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
+  const [params, setParams] = useSearchParams();
+  const rawStatus = params.get("status") ?? "all";
+  const statusFilter = (STATUS_FILTERS as readonly string[]).includes(rawStatus) ? rawStatus : "all";
+  const setStatusFilter = (v: string) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (v === "all") next.delete("status");
+      else next.set("status", v);
+      return next;
+    }, { replace: true });
 
   const isLangSwitching = useLanguageSwitching();
 
@@ -283,7 +323,7 @@ const CourseCatalog = () => {
   const { data: enrollments = [] } = useQuery({
     queryKey: ["my-enrollment-status", user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("enrollments").select("course_id, status").eq("user_id", user!.id);
+      const { data, error } = await supabase.from("enrollments").select("course_id, status, completed_at, progress").eq("user_id", user!.id);
       if (error) throw error;
       return data;
     },
@@ -347,10 +387,19 @@ const CourseCatalog = () => {
   const contentCountMap = new Map<string, number>();
   contentCounts.forEach((c: any) => contentCountMap.set(c.course_id, (contentCountMap.get(c.course_id) || 0) + 1));
   const categoryMap = new Map(categories.map((c: any) => [c.id, c]));
+  const enrollmentMap = new Map<string, any>(enrollments.map((e: any) => [e.course_id, e]));
+  const statusOf = (courseId: string): LearnStatus => {
+    const e = enrollmentMap.get(courseId);
+    if (!e) return "notStarted";
+    return e.completed_at ? "completed" : "learning";
+  };
+  const progressOf = (courseId: string) => Math.min(100, Math.max(0, Math.round(Number(enrollmentMap.get(courseId)?.progress) || 0)));
 
   const q = search.trim().toLowerCase();
   const filtered = courses.filter((c: any) => {
-    const matchCategory = activeCategory === "all" || c.category_id === activeCategory;
+    const matchCategory =
+      (activeCategory === "all" || c.category_id === activeCategory) &&
+      (statusFilter === "all" || statusOf(c.id) === statusFilter);
     if (!q) return matchCategory;
     // Search across the localized title/description AND every stored i18n row,
     // so a JA user can find a course even when only KO/EN text was entered.
@@ -372,7 +421,7 @@ const CourseCatalog = () => {
     coursesByCategory.set(c.category_id, arr);
   });
 
-  const isCarouselView = activeCategory === "all" && !search;
+  const isCarouselView = activeCategory === "all" && !search && statusFilter === "all";
 
   const carouselHelpers = {
     categoryMap,
@@ -397,6 +446,22 @@ const CourseCatalog = () => {
             {t("catalog.totalCourses")}: {courses.length} · {t("catalog.totalCategories")}: {categories.length} · {t("catalog.myEnrolled")}: {enrollments.filter((e: any) => e.status === "approved").length}
           </p>
         </header>
+
+        <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label={t("catalog.statusFilter", "학습 상태")}>
+          {STATUS_FILTERS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={statusFilter === key}
+              onClick={() => setStatusFilter(key)}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                statusFilter === key ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t(`catalog.status.${key}`)}
+            </button>
+          ))}
+        </div>
 
         <nav className="w-full min-w-0 max-w-full overflow-x-auto border-b border-border scrollbar-hide" role="tablist" aria-label={t("catalog.title")}>
           <div className="flex w-max min-w-full items-center gap-1 pb-2">
@@ -458,8 +523,22 @@ const CourseCatalog = () => {
               <Skeleton key={i} className="h-64 rounded-xl" />
             ))}
           </div>
-        ) : isCarouselView ? (
-          <div className="min-w-0 space-y-8 sm:space-y-10">
+        ) : (
+          <>
+          {filtered.length === 0 ? (
+            <p className="py-12 text-center text-sm text-muted-foreground sm:hidden">{t("catalog.noCourses")}</p>
+          ) : (
+            <MobileCourseList
+              key={`${activeCategory}|${statusFilter}|${q}`}
+              courses={filtered}
+              categoryMap={categoryMap as Map<string, any>}
+              statusOf={statusOf}
+              progressOf={progressOf}
+              t={t}
+            />
+          )}
+          {isCarouselView ? (
+          <div className="hidden min-w-0 space-y-10 sm:block">
             {categories.map((cat: any) => {
               const catCourses = coursesByCategory.get(cat.id) || [];
               return <CategoryCarousel key={cat.id} category={cat} courses={catCourses} helpers={carouselHelpers} />;
@@ -473,7 +552,7 @@ const CourseCatalog = () => {
             )}
           </div>
         ) : (
-          <section className="min-w-0" aria-live="polite">
+          <section className="hidden min-w-0 sm:block" aria-live="polite">
             <p className="mb-4 text-sm text-muted-foreground">{t("catalog.resultCount", { count: filtered.length })}</p>
             {filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center space-y-3 py-20">
@@ -507,6 +586,8 @@ const CourseCatalog = () => {
               </div>
             )}
           </section>
+          )}
+          </>
         )}
       </div>
     </>

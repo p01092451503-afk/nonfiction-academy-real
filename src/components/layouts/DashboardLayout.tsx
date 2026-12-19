@@ -211,11 +211,11 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const studentNav: NavItem[] = [
     { key: "dashboard", label: t("nav.dashboard"), href: "/student", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
     { key: "catalog", label: t("nav.courseCatalog"), href: "/catalog", icon: Compass, tourId: "nav-catalog" },
-    { key: "myCourses", label: growth.navigationAllowed ? growthText("내 학습") : t("nav.myCourses"), href: "/dashboard/courses", icon: BookOpen, tourId: "nav-courses" },
+    // 「내 강의」 메뉴는 삭제(2026-12-08 검수 A3). 마이그로스 검수 계정의 「내 학습」만 유지합니다.
+    ...(growth.navigationAllowed ? [{ key: "myCourses", label: growthText("내 학습"), href: "/dashboard/courses", icon: BookOpen, tourId: "nav-courses" } as NavItem] : []),
     ...growthItems,
     ...(hasAssignedTracks ? [{ key: "myTracks", label: t("nav.myTracks", "내 학습 트랙"), href: "/student/tracks", icon: Layers } as NavItem] : []),
     { key: "assignments", label: t("nav.assignments"), href: "/dashboard/assignments", icon: ClipboardList, tourId: "nav-assignments" },
-    { key: "achievements", label: t("nav.achievements"), href: "/dashboard/achievements", icon: Trophy, tourId: "nav-achievements" },
     { key: "announcements", label: t("nav.announcements", "공지사항"), href: "/student/announcements", icon: Megaphone, showNew: hasNewAnnouncement },
     { key: "board", label: t("nav.board", "게시판"), href: "/student/board", icon: FileText, showNew: hasNewBoardPost },
     { key: "appInstall", label: t("nav.appInstall", "앱 설치"), href: "/student/app-install", icon: Smartphone },

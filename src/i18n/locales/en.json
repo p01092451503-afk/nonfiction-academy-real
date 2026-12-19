@@ -231,7 +231,10 @@
     "completionRateSub": "Personal completion rate across all courses",
     "periodPoints": "Points in Period",
     "periodPointsSub": "Total for selected period",
-    "stats": "Learning Stats"
+    "stats": "Learning Stats",
+    "continueLearning": "Continue learning",
+    "myStats": "My learning status",
+    "goCatalog": "Browse courses"
   },
   "teacher": {
     "teacherDashboard": "Teacher Dashboard",
@@ -1161,7 +1164,12 @@
     "overdue": "Overdue",
     "progress": "Progress",
     "noMandatory": "No pending required training",
-    "deadline": "Deadline"
+    "deadline": "Deadline",
+    "sectionTitle": "Required courses",
+    "completed": "Completed",
+    "notCompleted": "Not completed",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "message": {
     "sendMessage": "Send Message",
@@ -1191,7 +1199,15 @@
     "enrolled": "Enrolled",
     "pendingApproval": "Pending Approval",
     "rejected": "Rejected",
-    "startLearning": "Start Learning"
+    "startLearning": "Start Learning",
+    "status": {
+      "all": "All",
+      "learning": "In progress",
+      "notStarted": "Not started",
+      "completed": "Completed"
+    },
+    "statusFilter": "Learning status",
+    "loadingMore": "Loading more courses"
   },
   "enrollment": {
     "management": "Enrollment Approvals",

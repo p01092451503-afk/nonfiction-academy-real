@@ -228,7 +228,10 @@
     "completionRateSub": "全部課程個人完成率",
     "periodPoints": "期間獲得積分",
     "periodPointsSub": "揀咗嘅期間合計",
-    "stats": "學習統計"
+    "stats": "學習統計",
+    "continueLearning": "Continue learning",
+    "myStats": "My learning status",
+    "goCatalog": "Browse courses"
   },
   "teacher": {
     "teacherDashboard": "導師主頁",
@@ -1158,7 +1161,12 @@
     "overdue": "已過期",
     "progress": "進度",
     "noMandatory": "目前冇未完成嘅必修課程",
-    "deadline": "截止日期"
+    "deadline": "截止日期",
+    "sectionTitle": "Required courses",
+    "completed": "Completed",
+    "notCompleted": "Not completed",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "message": {
     "sendMessage": "傳送訊息",
@@ -1188,7 +1196,15 @@
     "enrolled": "學習緊",
     "pendingApproval": "等緊審批",
     "rejected": "申請被駁回",
-    "startLearning": "開始學習"
+    "startLearning": "開始學習",
+    "status": {
+      "all": "All",
+      "learning": "In progress",
+      "notStarted": "Not started",
+      "completed": "Completed"
+    },
+    "statusFilter": "Learning status",
+    "loadingMore": "Loading more courses"
   },
   "enrollment": {
     "management": "課程審批管理",
