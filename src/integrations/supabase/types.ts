@@ -5113,6 +5113,7 @@ export type Database = {
         Args: { _active: boolean; _branch_id: string; _user_id: string }
         Returns: string
       }
+      mygrowth_staff_academy: { Args: { _employee: string }; Returns: Json }
       mygrowth_staff_detail: {
         Args: { _employee: string; _training: string }
         Returns: Json
@@ -5126,6 +5127,10 @@ export type Database = {
         }[]
       }
       mygrowth_staff_feed: { Args: { _employee: string }; Returns: Json }
+      mygrowth_staff_growth_overview: {
+        Args: { _from?: string; _to?: string }
+        Returns: Json
+      }
       mygrowth_staff_record_scope: {
         Args: { _employee: string; _training: string }
         Returns: boolean

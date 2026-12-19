@@ -484,6 +484,13 @@
       "when": 1797685011575,
       "tag": "0068_mygrowth_material_scope_branch_members",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797685197804,
+      "tag": "0069_mygrowth_staff_growth_overview",
+      "breakpoints": true
     }
   ]
 }

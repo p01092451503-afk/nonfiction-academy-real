@@ -308,6 +308,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthTraining', label: '집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
     { key: 'growthVisitCoaching', label: k('트레이너 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
     { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
+    { key: 'growthStaffStatus', label: k('직원별 성장 현황'), href: '/trainer/my-growth/staff-growth', icon: Users, protected: true },
     { key: 'growthAppointments', label: '지점 담당자 지정', href: '/trainer/my-growth/workspace/assignments', icon: Building2, protected: true },
     { key: 'growthCourses', label: '강의 관리', href: '/trainer/my-growth/courses', icon: BookOpen, protected: true },
     { key: 'growthMaterials', label: '교육자료 관리', href: '/trainer/my-growth/materials', icon: FileText, protected: true },
@@ -339,6 +340,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     ] : []),
     place("교육·코칭 운영", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
     place("교육·코칭 운영", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
+    // 2026-12-08 검수 T3: 검색 → 매장 → 직원 → 개인 현황. TODO(고객 확인 대기): 트레이너 메뉴 재구성 때 「My Growth」 묶음으로 옮깁니다.
+    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStaffStatus', label: k('직원별 성장 현황'), href: `${growthRoot}/staff-growth`, icon: Users })] : []),
     place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
     place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),
   ];
