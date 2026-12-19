@@ -45,9 +45,3 @@ export function growthLanding(roles: readonly string[] | null | undefined, caps:
   // TODO(고객 확인 대기): 러닝리더(매장 전파교육 담당) 시작 화면은 역할 정의가 확정되면 여기에 분기를 추가한다.
   return existingHome(roles ?? []) === '/admin' ? '/admin' : '/my-growth';
 }
-
-/** Display preference belongs to this signed-in account, never to a previous login. */
-export function managerDisplayMode(userId: string | undefined, selection: { userId: string; mode: 'manager' | 'learner' } | undefined, pathname: string): 'manager' | 'learner' {
-  if (pathname.startsWith('/my-growth/workspace/')) return 'manager';
-  return userId && selection?.userId === userId ? selection.mode : 'manager';
-}

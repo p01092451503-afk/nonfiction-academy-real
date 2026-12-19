@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAccessMyGrowth, existingHome, growthLanding, usesAdminShell, managerDisplayMode } from './access';
+import { canAccessMyGrowth, existingHome, growthLanding, usesAdminShell } from './access';
 
 describe('마이그로스 접근 경계', () => {
   const approved = { enabled: true, verifiedUserId: 'reviewer', serverConfirmedReviewer: true };
@@ -15,10 +15,6 @@ describe('마이그로스 접근 경계', () => {
   it('관리자 권한이 없는 트레이너는 로그인 뒤 관리자 화면으로 보내지 않습니다', () => expect(growthLanding(['student'], { trainer: true })).toBe('/trainer/my-growth/workspace/training'));
   it('스토어매니저는 담당 직원 화면에서 시작합니다', () => expect(growthLanding(['student'], { manager: true })).toBe('/my-growth/workspace/staff'));
   it('직원과 담당자 확인 실패는 담당 업무를 열지 않습니다', () => { expect(growthLanding(['student'], { manager: false })).toBe('/my-growth'); expect(growthLanding(['student'], undefined)).toBe('/my-growth'); });
-  it('새 로그인은 스토어매니저 보기를 기본으로 합니다', () => expect(managerDisplayMode('manager', undefined, '/student')).toBe('manager'));
-  it('다른 계정의 직원 보기 선택을 이어받지 않습니다', () => expect(managerDisplayMode('manager', { userId: 'other', mode: 'learner' }, '/student')).toBe('manager'));
-  it('같은 계정이 직접 선택한 직원 보기는 유지합니다', () => expect(managerDisplayMode('manager', { userId: 'manager', mode: 'learner' }, '/student')).toBe('learner'));
-  it('담당 업무로 돌아오면 스토어매니저 메뉴를 표시합니다', () => expect(managerDisplayMode('manager', { userId: 'manager', mode: 'learner' }, '/my-growth/workspace/staff')).toBe('manager'));
   it('2026-12-08 검수: 시작 화면은 관리자·트레이너 → 트레이너 My Growth 대시보드, 스토어매니저 → 매니저 화면, 그 외 직원 → 직원 My Growth 대시보드입니다', () => {
     expect(growthLanding(['admin', 'student'], { trainer: true, can_appoint: true })).toBe('/admin/my-growth/stats');
     expect(growthLanding(['student'], { trainer: true, can_appoint: true })).toBe('/trainer/my-growth/stats');

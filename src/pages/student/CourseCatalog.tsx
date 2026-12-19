@@ -390,7 +390,8 @@ const CourseCatalog = () => {
   const enrollmentMap = new Map<string, any>(enrollments.map((e: any) => [e.course_id, e]));
   const statusOf = (courseId: string): LearnStatus => {
     const e = enrollmentMap.get(courseId);
-    if (!e) return "notStarted";
+    // 승인 대기·반려된 수강 신청은 카드와 같게 미수강으로 봅니다.
+    if (!e || e.status !== "approved") return "notStarted";
     return e.completed_at ? "completed" : "learning";
   };
   const progressOf = (courseId: string) => Math.min(100, Math.max(0, Math.round(Number(enrollmentMap.get(courseId)?.progress) || 0)));

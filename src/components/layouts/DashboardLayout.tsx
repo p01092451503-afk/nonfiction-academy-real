@@ -24,7 +24,7 @@ import NotificationBell from "@/components/NotificationBell";
 import GuidedTourButton from "@/components/GuidedTourButton";
 import nonfictionLogo from "@/assets/nonfiction-logo.png";
 import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
-import { usesAdminShell, managerDisplayMode } from '@/features/mygrowth/access';
+import { usesAdminShell } from '@/features/mygrowth/access';
 import { buildAdminNavGroups, type GrowthPlacement } from './adminNavGroups';
 import { useCapabilities } from '@/features/mygrowth/screens/data';
 import { canOpenGrowthWork } from '@/features/mygrowth/rolePolicy';
@@ -109,21 +109,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   // 관리자 권한도 가진 트레이너는 트레이너 주소에서도 기존 관리자 메뉴를 그대로 본다 (화면 구성만, 권한 부여 아님).
   const trainerAdminShell = usesAdminShell(roles, trainerView);
   const adminMenu = activeRole === "admin" || trainerAdminShell;
-  const [seniorSelection, setSeniorSelection] = useState<{ userId: string; mode: 'manager' | 'learner' }>();
-  const seniorView = managerDisplayMode(user?.id, seniorSelection, location.pathname);
-  useEffect(() => {
-    const update = (event: Event) => {
-      const detail = (event as CustomEvent<{ userId?: string; mode?: string }>).detail;
-      if (user?.id && detail?.userId === user.id && (detail.mode === 'manager' || detail.mode === 'learner')) {
-        setSeniorSelection({ userId: user.id, mode: detail.mode });
-      }
-    };
-    window.addEventListener('mygrowth-role-view', update);
-    return () => window.removeEventListener('mygrowth-role-view', update);
-  }, [user?.id]);
   // 2026-12-08 검수 E2·M1: 일반 사용자의 역할 전환을 없애고, 스토어매니저는 직원 메뉴와 매니저 메뉴를 함께 봅니다.
-  // 보기 선택(seniorView)은 더 이상 메뉴를 가르지 않습니다. 기록 권한은 계속 서버가 판단합니다.
-  void seniorView;
+  // 기록 권한은 계속 서버가 판단합니다.
   const managerView = isSeniorManager;
   const growthItems: NavItem[] = growth.navigationAllowed ? [
     { key: 'coachingPlans', label: growthText("코칭·실행 계획"), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
@@ -298,11 +285,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const filterItems = (items: NavItem[], menuRole: string = activeRole) =>
     items.filter((it) => it.protected || isMenuVisible(menuRole as "student" | "teacher" | "admin", it.key));
 
-  // 스토어매니저 보기: 학습자 메뉴 없이 담당 업무 메뉴만 표시 (표시 전용, 기록 권한은 서버가 판단)
-  const managerNav: NavItem[] = [
-    ...growthItems.filter((it) => it.key !== 'coachingPlans'),
-    { key: "myPage", label: t("nav.myPage"), href: "/mypage", icon: UserCircle, protected: true },
-  ];
   const trainerNav: NavItem[] = [
     { key: 'growthStats', label: growthText("코칭 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
     { key: 'growthTraining', label: '집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
@@ -317,7 +299,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
     { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/trainer/my-growth/review-access', icon: ShieldCheck, protected: true },
   ];
-  void managerNav;
   const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : studentNav);
   const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
   const showGrowthAdminItems = isGrowthAdmin || trainerAdminShell;
