@@ -477,6 +477,13 @@
       "when": 1797684805987,
       "tag": "0067_mygrowth_manager_coaching_related_material",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797685011575,
+      "tag": "0068_mygrowth_material_scope_branch_members",
+      "breakpoints": true
     }
   ]
 }

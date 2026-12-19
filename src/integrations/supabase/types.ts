@@ -4556,6 +4556,10 @@ export type Database = {
         }
         Returns: number
       }
+      mygrowth_branch_material_trainings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       mygrowth_can_appoint: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4885,6 +4889,10 @@ export type Database = {
       mygrowth_material_archive: {
         Args: { _material: string }
         Returns: undefined
+      }
+      mygrowth_material_branch_member: {
+        Args: { _training: string }
+        Returns: boolean
       }
       mygrowth_material_issue: { Args: { _material: string }; Returns: string }
       mygrowth_material_list: { Args: { _training: string }; Returns: Json }

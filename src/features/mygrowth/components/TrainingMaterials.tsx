@@ -28,7 +28,7 @@ export default function TrainingMaterials({ trainingId, editable = false }: { tr
       if (!/\.(docx?|pdf|xlsx?|pptx?)$/i.test(file.name) || file.size < 1 || file.size > 50 * 1024 * 1024) throw new Error();
       const body = new FormData(); body.append('file', file); body.append('training', trainingId);
       const { error } = await supabase.functions.invoke('mygrowth-materials', { body }); if (error) throw error;
-      setFile(undefined); if (fileInput.current) fileInput.current.value = ''; setNotice(growthText("교육자료를 등록했습니다.")); await client.invalidateQueries({ queryKey: key });
+      setFile(undefined); if (fileInput.current) fileInput.current.value = ''; setNotice(growthText("교육자료를 등록했습니다.")); await client.invalidateQueries({ queryKey: key }); await client.invalidateQueries({ queryKey: ['mygrowth-material-overview'] });
     } catch { setNotice(growthText("등록하지 못했습니다. 담당 범위, 실제 문서 형식과 파일당 50MB 이하 용량을 확인하십시오.")); }
     finally { setBusy(false); }
   }

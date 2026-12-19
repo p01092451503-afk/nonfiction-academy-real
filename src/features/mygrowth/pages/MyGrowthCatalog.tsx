@@ -14,6 +14,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { managementRoot, OFFLINE_COURSE_MENU_LABEL } from '../roleViews';
 import { QueryState } from '../screens/Shared';
 import { koreanToday } from '../resultEntry';
+import { k } from '../uiText';
+import TrainingMaterials from '../components/TrainingMaterials';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { scheduleLabel, scheduleProblem, splitSchedules, type CourseSchedule, type ScheduleForm } from '../courseSchedule';
 
 export type OfflineCourse = { id: string; title: string; training_type: string; default_minutes: number; description: string | null; active: boolean; default_location?: string | null; schedules?: CourseSchedule[] };
@@ -122,10 +125,23 @@ export function MaterialOverview() { useTranslation(); const root = managementRo
   const client = useQueryClient();
   const key = ['mygrowth-material-overview'];
   const query = useQuery({ queryKey: key, ...fresh, queryFn: async () => { const { data, error } = await supabase.rpc('mygrowth_material_overview'); if (error) throw error; return (data ?? []) as unknown as Material[]; } });
+  // 2026-12-08 검수 T6: 자료를 올릴 때 등록된 집합 교육에서 연관 교육을 고릅니다. 고른 교육의 직원 상세에 자료가 보입니다.
+  const [related, setRelated] = useState('');
+  const trainings = useQuery({ queryKey: ['mygrowth-material-trainings'], ...fresh, queryFn: async () => { const { data, error } = await supabase.rpc('mygrowth_training_list'); if (error) throw error; return data ?? []; } });
   const [notice, setNotice] = useState('');
   const archive = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.rpc('mygrowth_material_archive', { _material: id }); if (error) throw error; }, onSuccess: async () => { await client.invalidateQueries({ queryKey: key }); setNotice(growthText("교육자료를 보관 처리했습니다. 직원 화면과 내려받기에서 더 이상 보이지 않습니다.")); }, onError: () => setNotice(growthText("처리하지 못했습니다.")) });
   return <div className="min-w-0 space-y-6">
     <Header icon={FileText} title={growthText("교육자료 관리")} sub={growthText("교육별 첨부 자료 · 워드·PDF·엑셀·PPT, 파일당 50MB")} action={<Button asChild variant="outline"><Link to={`${root}/workspace/training`}>{growthText("자료 올리기 (오프라인 교육)")}</Link></Button>} />
+    <section aria-label={k("자료 등록")} className="min-w-0 space-y-3 rounded-lg border border-border p-4">
+      <div className="max-w-xl space-y-2"><Label htmlFor="material-related-training">{k("연관 교육")}</Label>
+        <Select value={related} onValueChange={setRelated} disabled={trainings.isPending || trainings.isError || !trainings.data?.length}>
+          <SelectTrigger id="material-related-training"><SelectValue placeholder={trainings.isError ? k("교육 목록을 불러오지 못했습니다.") : trainings.data && !trainings.data.length ? k("등록된 집합 교육이 없습니다.") : k("자료를 연결할 교육을 선택하십시오")} /></SelectTrigger>
+          <SelectContent>{(trainings.data ?? []).map(t => <SelectItem key={t.id} value={t.id}>{t.training_date} · {t.title} · {t.branch_name}</SelectItem>)}</SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">{k("선택한 교육의 직원 상세 화면에 자료가 보입니다. 같은 지점의 미참석 직원도 볼 수 있습니다.")}</p>
+      </div>
+      {related && <TrainingMaterials key={related} trainingId={related} editable />}
+    </section>
     {notice && <Alert><AlertDescription>{notice}</AlertDescription></Alert>}
     <QueryState query={query}>{!query.data?.length ? <p className="py-8 text-sm text-muted-foreground">{growthText("첨부된 교육자료가 없습니다.")}</p> : <ul>{query.data.map(m => <li key={m.id} className="flex min-w-0 items-center justify-between gap-3 border-b-2 border-border/80 py-4"><div className="min-w-0"><p className="font-medium break-all">{m.filename}</p><p className="text-sm text-muted-foreground break-words">{m.training_title} · {m.training_date} · {m.branch} · {size(m.bytes)}{m.uploader ? ` · ${m.uploader}` : ''}</p></div><Button variant="outline" size="sm" disabled={archive.isPending} onClick={() => { if (window.confirm(`「${m.filename}」${growthText("보관")} 처리하시겠습니까?`)) archive.mutate(m.id); }}><Archive className="h-4 w-4" />{growthText("보관")}</Button></li>)}</ul>}</QueryState>
   </div>;
