@@ -3010,6 +3010,152 @@ export type Database = {
           },
         ]
       }
+      mygrowth_survey_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          id: string
+          submitted_at: string
+          survey_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          id?: string
+          submitted_at?: string
+          survey_id: string
+          user_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          id?: string
+          submitted_at?: string
+          survey_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_survey_templates: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          questions: NonNullable<Json>
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          questions: NonNullable<Json>
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          questions?: NonNullable<Json>
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_survey_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_surveys: {
+        Row: {
+          anonymous: boolean
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          questions: NonNullable<Json>
+          status: string
+          template_id: string | null
+          tenant_id: string
+          title: string
+          training_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonymous?: boolean
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          questions: NonNullable<Json>
+          status?: string
+          template_id?: string | null
+          tenant_id: string
+          title: string
+          training_id: string
+          updated_at?: string
+        }
+        Update: {
+          anonymous?: boolean
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          questions?: NonNullable<Json>
+          status?: string
+          template_id?: string | null
+          tenant_id?: string
+          title?: string
+          training_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_surveys_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_survey_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mygrowth_surveys_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mygrowth_surveys_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: true
+            referencedRelation: "mygrowth_trainings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_training_attendance_audit: {
         Row: {
           after_attendees: string[]
@@ -5134,6 +5280,48 @@ export type Database = {
       mygrowth_staff_record_scope: {
         Args: { _employee: string; _training: string }
         Returns: boolean
+      }
+      mygrowth_survey_answers_valid: {
+        Args: { a: Json; q: Json }
+        Returns: boolean
+      }
+      mygrowth_survey_for_training: {
+        Args: { _training: string }
+        Returns: Json
+      }
+      mygrowth_survey_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      mygrowth_survey_questions_valid: { Args: { q: Json }; Returns: boolean }
+      mygrowth_survey_results: { Args: { _survey: string }; Returns: Json }
+      mygrowth_survey_save: {
+        Args: {
+          _anonymous: boolean
+          _description: string
+          _id: string
+          _questions: Json
+          _status: string
+          _template: string
+          _title: string
+          _training: string
+        }
+        Returns: string
+      }
+      mygrowth_survey_submit: {
+        Args: { _answers: Json; _survey: string }
+        Returns: string
+      }
+      mygrowth_survey_template_copy: { Args: { _id: string }; Returns: string }
+      mygrowth_survey_template_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      mygrowth_survey_template_save: {
+        Args: {
+          _description: string
+          _id: string
+          _questions: Json
+          _title: string
+        }
+        Returns: string
       }
       mygrowth_team_branches: {
         Args: Record<PropertyKey, never>
