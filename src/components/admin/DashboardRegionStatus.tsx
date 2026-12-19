@@ -34,7 +34,7 @@ export const DashboardRegionStatus = ({ years, months }: { years: number[]; mont
         p_limit: 100000,
       });
       if (error) throw error;
-      return (data ?? []) as RegionLearnerRow[];
+      return (data ?? []) as unknown as RegionLearnerRow[];
     },
     staleTime: 60_000,
   });

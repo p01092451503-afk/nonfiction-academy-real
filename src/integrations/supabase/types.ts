@@ -2625,6 +2625,7 @@ export type Database = {
           next_action: string | null
           observation: string | null
           original_language: string
+          related_material: string | null
           training_id: string
         }
         ComputedFields: never
@@ -2633,6 +2634,7 @@ export type Database = {
           next_action?: string | null
           observation?: string | null
           original_language: string
+          related_material?: string | null
           training_id: string
         }
         Update: {
@@ -2640,6 +2642,7 @@ export type Database = {
           next_action?: string | null
           observation?: string | null
           original_language?: string
+          related_material?: string | null
           training_id?: string
         }
         Relationships: [
@@ -4968,6 +4971,23 @@ export type Database = {
           _target_ids: string[]
           _title: string
           _trainer_id: string
+        }
+        Returns: string
+      }
+      mygrowth_record_manager_coaching: {
+        Args: {
+          _actual_minutes: number
+          _branch_id: string
+          _content: string
+          _location: string
+          _original_language: string
+          _related_material: string
+          _request_id: string
+          _target_ids: string[]
+          _title: string
+          _topic: string
+          _trainer_id: string
+          _training_date: string
         }
         Returns: string
       }

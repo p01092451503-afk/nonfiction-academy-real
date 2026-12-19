@@ -59,6 +59,7 @@ const T: Record<string, [string, string, string, string]> = {
 "담당 직원": ["My staff", "担当従業員", "负责员工", "負責員工"],
 "팀 성장 현황": ["Team growth", "チーム成長状況", "团队成长概况", "團隊成長概況"],
 "직원 계획·후속 확인": ["Staff plans · Follow-up", "従業員の計画・確認", "员工计划 · 跟进", "員工計劃 · 跟進"],
+"관련 자료": ["Related materials", "関連資料", "相关资料", "相關資料"],
 "트레이너 코칭 기록": ["Field coaching records", "フィールドコーチング記録", "现场辅导记录", "現場指導記錄"],
 "트레이너 코칭 등록": ["Register field coaching", "フィールドコーチング登録", "登记现场辅导", "登記現場指導"],
 "스토어매니저 코칭 등록": ["Register store manager field coaching", "ストアマネージャーのフィールドコーチング登録", "登记店长现场辅导", "登記店長現場指導"],

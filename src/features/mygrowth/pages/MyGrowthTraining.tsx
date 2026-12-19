@@ -25,7 +25,7 @@ import { FormActionBar, QuickPicks, SaveConfirm, StaffPicker, missingItems, touc
 import { useCapabilities } from '../screens/data';
 import { emptyTrainingFilters, filterTrainingRecords } from '../trainingFilters';
 
-const blank = () => ({ requestId: crypto.randomUUID(), branch: '', trainer: '', title: '', type: '', date: koreanToday(), location: '', actual: '', summary: '', observation: '', feedback: '', nextAction: '', language: 'ko', targets: [] as string[] });
+const blank = () => ({ requestId: crypto.randomUUID(), branch: '', trainer: '', title: '', type: '', date: koreanToday(), location: '', actual: '', summary: '', observation: '', feedback: '', nextAction: '', material: '', language: 'ko', targets: [] as string[] });
 
 export default function MyGrowthTraining({ coaching = false, manager = false, visit = false }: { coaching?: boolean; manager?: boolean; visit?: boolean }) { useTranslation();
   coaching = coaching || manager || visit;
@@ -54,7 +54,7 @@ export default function MyGrowthTraining({ coaching = false, manager = false, vi
   }});
   const save = useMutation({ mutationFn: async () => {
     if (coaching) {
-      z.object({ title: z.string().trim().min(1).max(200), location: z.string().trim().min(1).max(300), observation: z.string().max(5000), feedback: z.string().max(5000), nextAction: z.string().max(5000) }).parse(form);
+      z.object({ title: z.string().trim().min(1).max(200), location: z.string().trim().min(1).max(300), observation: z.string().max(5000), feedback: z.string().max(5000), nextAction: z.string().max(5000), material: z.string().max(5000) }).parse(form);
     }
     if (manager || visit) z.object({ feedback: z.string().trim().min(1).max(5000) }).parse(form);
     const entry = parseResultEntry(form.date, form.actual);
@@ -62,7 +62,8 @@ export default function MyGrowthTraining({ coaching = false, manager = false, vi
     const result = visit
       ? await supabase.rpc('mygrowth_record_visit_coaching_result', { ...common, _observation: form.observation, _feedback: form.feedback, _next_action: form.nextAction })
       : manager
-      ? await supabase.rpc('mygrowth_record_coaching_result', { ...common, _observation: form.observation, _feedback: form.feedback, _next_action: form.nextAction, _original_language: form.language })
+      // 2026-12-08 검수 E10·M4: 코칭 주제·코칭 내용·관련 자료. TODO(고객 확인 대기): 코칭명 선택 목록은 정해지면 제목 입력을 선택으로 바꿉니다.
+      ? await supabase.rpc('mygrowth_record_manager_coaching', { ...common, _topic: form.observation, _content: form.feedback, _related_material: form.material, _original_language: form.language })
       : await supabase.rpc('mygrowth_record_training_result', { ...common, _training_type: form.type, _summary: form.summary });
     const { data, error } = result;
     if (error) throw error;
@@ -76,8 +77,8 @@ export default function MyGrowthTraining({ coaching = false, manager = false, vi
   const today = koreanToday();
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const feedbackRequired = manager || visit;
-  const feedbackLabel = manager ? growthText("스토어매니저 피드백") : visit ? "트레이너 피드백" : growthText("피드백");
-  const dirty = Boolean(form.title || form.type || form.location || form.actual || form.summary || form.observation || form.feedback || form.nextAction || form.targets.length);
+  const feedbackLabel = manager ? k("코칭 내용") : visit ? "트레이너 피드백" : growthText("피드백");
+  const dirty = Boolean(form.title || form.type || form.location || form.actual || form.summary || form.observation || form.feedback || form.nextAction || form.material || form.targets.length);
   const missing = missingItems([[`${noun} ${growthText("제목")}`, Boolean(form.title.trim())], ...(!coaching ? [[growthText("교육 유형"), Boolean(form.type.trim())] as [string, boolean]] : []), [growthText("지점"), Boolean(form.branch)], [`${noun} ${growthText("담당자")}`, Boolean(form.trainer)], [`${noun} ${growthText("일자")}`, Boolean(form.date)], [`${noun} ${growthText("장소")}`, Boolean(form.location.trim())], [growthText("실제 진행 시간 (분)"), validSessionMinutes(form.actual)], ...(feedbackRequired ? [[feedbackLabel, Boolean(form.feedback.trim())] as [string, boolean]] : []), [growthText("실제 참석 직원"), form.targets.length > 0]]);
   const detail = data?.list.find(t => t.id === selected);
   const visibleRecords = filterTrainingRecords(data?.list ?? [], listFilters);
@@ -95,7 +96,7 @@ export default function MyGrowthTraining({ coaching = false, manager = false, vi
           {manager && <div className="min-w-0 space-y-2"><Label htmlFor="coaching-language">{growthText("원문 언어")}</Label><select id="coaching-language" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.language} onChange={e => setForm({ ...form, language: e.target.value })}>{[['ko', growthText("한국어")], ['en', growthText("영어")], ['ja', growthText("일본어")], ['zh', growthText("중국어")], ['yue', growthText("광동어")]].map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></div>}
           {field('date', `${noun} ${growthText("일자")}`, 'date')}{field('location', `${noun} ${growthText("장소")}`)}{field('actual', growthText("실제 진행 시간 (분)"), 'number')}
         </div>
-        {coaching ? <div className="grid min-w-0 gap-5">{(['observation', 'feedback', 'nextAction'] as const).map((name, i) => <div key={name} className="space-y-2 min-w-0"><Label htmlFor={`coaching-${name}`}>{(manager ? [growthText("관찰"), growthText("스토어매니저 피드백"), growthText("다음 실행")] : [growthText("현장 관찰"), visit ? "트레이너 피드백" : growthText("피드백"), growthText("다음 실행")])[i]}{(manager || visit) && name === 'feedback' ? '' : growthText("· 선택")}</Label><CoachingEditor required={(manager || visit) && name === 'feedback'} id={`coaching-${name}`} maxLength={5000} value={form[name]} onChange={value => setForm({ ...form, [name]: value })} rows={5} /></div>)}</div> : <div className="space-y-2"><Label htmlFor="training-summary">{growthText("교육 핵심 정리 · 선택")}</Label><CoachingEditor id="training-summary" value={form.summary} onChange={summary => setForm({ ...form, summary })} rows={4} /></div>}
+        {coaching ? <div className="grid min-w-0 gap-5">{((manager ? ['observation', 'feedback', 'material'] : ['observation', 'feedback', 'nextAction']) as ('observation' | 'feedback' | 'nextAction' | 'material')[]).map((name, i) => <div key={name} className="space-y-2 min-w-0"><Label htmlFor={`coaching-${name}`}>{(manager ? [k("코칭 주제"), k("코칭 내용"), k("관련 자료")] : [growthText("현장 관찰"), visit ? "트레이너 피드백" : growthText("피드백"), growthText("다음 실행")])[i]}{(manager || visit) && name === 'feedback' ? '' : growthText("· 선택")}</Label><CoachingEditor required={(manager || visit) && name === 'feedback'} id={`coaching-${name}`} maxLength={5000} value={form[name]} onChange={value => setForm({ ...form, [name]: value })} rows={5} /></div>)}</div> : <div className="space-y-2"><Label htmlFor="training-summary">{growthText("교육 핵심 정리 · 선택")}</Label><CoachingEditor id="training-summary" value={form.summary} onChange={summary => setForm({ ...form, summary })} rows={4} /></div>}
         <StaffPicker key={form.branch} title={growthText("실제 참석 직원")} staff={staff} selected={form.targets} onChange={targets => setForm({ ...form, targets })} branchChosen={Boolean(form.branch)} allowSelectAll />
       </fieldset>
       <FormActionBar pending={save.isPending} saveLabel={<>{noun} {growthText("결과 저장")}</>} missing={missing} error={notice} dirty={dirty} onCancel={() => { setEditing(false); setNotice(''); }} />

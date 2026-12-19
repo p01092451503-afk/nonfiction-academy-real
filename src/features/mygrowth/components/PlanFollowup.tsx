@@ -4,7 +4,7 @@ import { k, kMap } from '../uiText';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { CheckCheck, History, Loader2, Pencil, Save } from 'lucide-react';
+import { CheckCheck, ChevronDown, History, Loader2, Pencil, Save } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useUser } from '@/contexts/UserContext';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ type Status = keyof ReturnType<typeof statuses>;
 type Draft = { status: Status; note: string; version: number; planUpdatedAt: string; requestId: string };
 const fmt = (v: string) => growthDate(v);
 
-export default function PlanFollowup({ planId, staff = false }: { planId: string; staff?: boolean }) { useTranslation();
+function FollowupBody({ planId, staff = false, managerFollowup = false }: { planId: string; staff?: boolean; managerFollowup?: boolean }) { useTranslation();
   const { user } = useUser();
   const qc = useQueryClient();
   const key = ['mygrowth-followup', user?.id, planId];
@@ -53,8 +53,8 @@ export default function PlanFollowup({ planId, staff = false }: { planId: string
   if (query.isError || !query.data) return <div role="alert" className="space-y-2 py-4"><p className="text-sm">{growthText("판정 이력과 접근 권한을 확인하지 못했습니다.")}</p><Button variant="outline" onClick={() => void query.refetch()}>{growthText("다시 확인")}</Button></div>;
   const data = query.data;
   const latest = data.history[0];
-  return <section aria-label={growthText("후속 확인")} className="min-w-0 space-y-4 border-t border-border pt-4 mt-4">
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><h3 className="flex min-w-0 items-center gap-2 font-semibold"><CheckCheck className="h-5 w-5 shrink-0" />{growthText("후속 확인")}<span className="text-sm font-normal text-muted-foreground">{latest ? statuses()[latest.status] : growthText("판정 전")}</span></h3>
+  return <section aria-label={managerFollowup ? 'Manager Follow-up' : growthText("후속 확인")} className={`min-w-0 space-y-4 ${managerFollowup ? 'mt-3' : 'border-t border-border pt-4 mt-4'}`}>
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><h3 className="flex min-w-0 items-center gap-2 font-semibold"><CheckCheck className="h-5 w-5 shrink-0" />{managerFollowup ? 'Manager Follow-up' : growthText("후속 확인")}<span className="text-sm font-normal text-muted-foreground">{latest ? statuses()[latest.status] : growthText("판정 전")}</span></h3>
       {staff && data.can_assess && !draft && <Button variant="outline" disabled={query.isFetching} onClick={() => { setNotice(''); setDraft({ status: latest && isFollowupChoice(latest.status) ? latest.status : 'completed', note: '', version: data.version, planUpdatedAt: data.plan_updated_at, requestId: crypto.randomUUID() }); }}><Pencil className="h-4 w-4" />{latest ? growthText("추가 판정·정정") : growthText("이행 판정")}</Button>}
     </div>
     {notice && <p role="status" className="text-sm break-words">{notice}</p>}
@@ -68,4 +68,18 @@ export default function PlanFollowup({ planId, staff = false }: { planId: string
     </form>}
     {data.history.length > 0 && <details><summary className="cursor-pointer text-sm font-medium"><History className="inline h-4 w-4 mr-1" />{growthText("판정 이력")}{data.history.length}{growthText("건")}</summary><ol className="mt-3">{data.history.map(h => <li key={h.version} className="min-w-0 border-b-2 border-border/80 py-4 space-y-2 text-sm"><p className="font-medium">{h.version}{growthText("차 ·")}{statuses()[h.status]}</p><p className="text-xs text-muted-foreground break-words">{h.assessed_by} · {fmt(h.assessed_at)}</p><CoachingText value={h.note} /><details><summary className="cursor-pointer text-xs text-muted-foreground">{growthText("판정 당시 실행 계획")}</summary><CoachingText className="mt-2" value={h.plan_body} /></details></li>)}</ol></details>}
   </section>;
+}
+
+/**
+ * managerFollowup: 직원의 트레이너 코칭 레포트에서 「Manager Follow-up」 버튼으로 접어 두고, 누르면 내용을 펼칩니다.
+ * 기존 이행 판정 자료와 저장 기능은 바꾸지 않습니다(대체 여부는 고객 확인 대기).
+ */
+export default function PlanFollowup(props: { planId: string; staff?: boolean; managerFollowup?: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!props.managerFollowup) return <FollowupBody {...props} />;
+  const panel = `manager-followup-${props.planId}`;
+  return <div className="min-w-0 border-t border-border pt-4 mt-4">
+    <Button type="button" variant="outline" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>Manager Follow-up<ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></Button>
+    {open && <div id={panel}><FollowupBody {...props} /></div>}
+  </div>;
 }
