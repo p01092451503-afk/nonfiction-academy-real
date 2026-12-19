@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Shield, GraduationCap, Users, ArrowLeftRight } from "lucide-react";
 import {
@@ -12,9 +12,6 @@ import { useUser } from "@/contexts/UserContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSystemSettings } from "@/hooks/useSystemSettings";
 import { getTeacherRoleLabelKey } from "@/lib/teacherSubtype";
-import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
-import { useCapabilities } from '@/features/mygrowth/screens/data';
-import { growthRoleViews } from '@/features/mygrowth/roleViews';
 
 const roleConfig = {
   admin: { icon: Shield, path: "/admin", labelKey: "roles.admin" },
@@ -23,18 +20,19 @@ const roleConfig = {
 } as const;
 
 const RoleSwitcher = () => {
-  const { roles, primaryRole, isAdmin, isTeacher, isStudent } = useUserRole();
-  const { user, profile } = useUser();
+  const { roles, isAdmin, isTeacher } = useUserRole();
+  const { profile } = useUser();
   const navigate = useNavigate();
-  const location = useLocation();
   const { t } = useTranslation();
   const { teacherRoleEnabled } = useSystemSettings();
-  const growth = useMyGrowthAccess();
-  const caps = useCapabilities(growth.navigationAllowed);
-  const growthViews = growth.navigationAllowed && !caps.isError ? growthRoleViews(caps.data, roles).filter(r => r.key !== 'learning_leader' || teacherRoleEnabled) : [];
-  const switchLabel = growth.navigationAllowed ? '역할 전환' : t('roles.switchRole', '역할 전환');
+  const switchLabel = t('roles.switchRole', '역할 전환');
 
   const teacherLabelKey = getTeacherRoleLabelKey(profile?.position);
+
+  // 2026-12-08 검수 E2: 역할 전환은 관리자에게만 남깁니다(트레이너 ↔ 학습자).
+  // 기존 아카데미 「러닝 리더」 권한 사용자는 러닝 리더 화면과 학습 화면을 오가는 유일한 길이므로 그대로 둡니다.
+  // TODO(고객 확인 대기): 새 러닝리더 역할이 확정되면 이 예외를 정리합니다.
+  const keepsSwitch = isAdmin || (isTeacher && teacherRoleEnabled);
 
   // Map roles to switchable dashboard roles (super_admin → admin)
   const switchableRoles = (Array.from(
@@ -42,7 +40,7 @@ const RoleSwitcher = () => {
   ).filter((r) => r in roleConfig) as Array<keyof typeof roleConfig>)
     .filter((r) => (r === "teacher" ? teacherRoleEnabled : true));
 
-  if (switchableRoles.length <= 1 && growthViews.length <= 1) return null;
+  if (!keepsSwitch || switchableRoles.length <= 1) return null;
 
   // Trigger button: shield + arrows + "역할 전환"
   const Trigger = (
@@ -62,22 +60,12 @@ const RoleSwitcher = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{Trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[160px]">
-        {growthViews.map(view => <DropdownMenuItem key={view.key} onClick={() => {
-          if (view.key === 'employee' || view.key === 'store_manager') {
-            const mode = view.key === 'employee' ? 'learner' : 'manager';
-            window.dispatchEvent(new CustomEvent('mygrowth-role-view', { detail: { userId: user?.id, mode } }));
-          }
-          navigate(view.path);
-        }} className="text-xs gap-2"><Users className="h-3.5 w-3.5" />{view.label}</DropdownMenuItem>)}
-        {switchableRoles.filter(role => !growthViews.some(view =>
-          (role === 'student' && view.key === 'employee') ||
-          (role === 'teacher' && view.key === 'learning_leader') ||
-          (role === 'admin' && view.key === 'admin')
-        )).map((role) => {
+        {switchableRoles.map((role) => {
           const config = roleConfig[role];
           if (!config) return null;
           const Icon = config.icon;
-          const labelKey = role === "teacher" ? teacherLabelKey : config.labelKey;
+          // 관리자 화면은 고객사 용어에 맞춰 「트레이너」로 표시합니다.
+          const labelKey = role === "teacher" ? teacherLabelKey : role === "admin" ? "roles.trainerView" : config.labelKey;
           return (
             <DropdownMenuItem
               key={role}
@@ -85,7 +73,7 @@ const RoleSwitcher = () => {
               className="text-xs gap-2"
             >
               <Icon className="h-3.5 w-3.5" />
-              {t(labelKey)}
+              {role === "admin" ? t(labelKey, "트레이너") : t(labelKey)}
             </DropdownMenuItem>
           );
         })}

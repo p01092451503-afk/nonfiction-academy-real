@@ -121,10 +121,10 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     window.addEventListener('mygrowth-role-view', update);
     return () => window.removeEventListener('mygrowth-role-view', update);
   }, [user?.id]);
-  const managerView = isSeniorManager && seniorView === "manager";
-  useEffect(() => {
-    if (managerView && location.pathname === "/student") navigate("/my-growth/workspace/staff", { replace: true });
-  }, [managerView, location.pathname, navigate]);
+  // 2026-12-08 검수 E2·M1: 일반 사용자의 역할 전환을 없애고, 스토어매니저는 직원 메뉴와 매니저 메뉴를 함께 봅니다.
+  // 보기 선택(seniorView)은 더 이상 메뉴를 가르지 않습니다. 기록 권한은 계속 서버가 판단합니다.
+  void seniorView;
+  const managerView = isSeniorManager;
   const growthItems: NavItem[] = growth.navigationAllowed ? [
     { key: 'coachingPlans', label: growthText("코칭·실행 계획"), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
     ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: k('스토어매니저 코칭 등록'), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
@@ -316,7 +316,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
     { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/trainer/my-growth/review-access', icon: ShieldCheck, protected: true },
   ];
-  const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : managerView ? managerNav : studentNav);
+  void managerNav;
+  const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : studentNav);
   const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
   const showGrowthAdminItems = isGrowthAdmin || trainerAdminShell;
   // 트레이너 주소에서 들어왔으면 그 주소 안에서 이동해 현재 메뉴 표시가 유지된다.
@@ -555,7 +556,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
           </DropdownMenu>
         </header>
         <main className={`${outletContentClass || contentClassName || "flex-1 min-w-0 p-6 lg:p-8"} ${activeRole === "student" && growth.navigationAllowed ? "!pb-[calc(5rem+env(safe-area-inset-bottom))] lg:!pb-8" : ""}`} role="main">{children}</main>
-        {activeRole === "student" && growth.navigationAllowed && !managerView && !trainerView && <MobileGrowthNav />}
+        {activeRole === "student" && growth.navigationAllowed && !trainerView && <MobileGrowthNav />}
       </div>
     </div>
     </ContentClassContext.Provider>

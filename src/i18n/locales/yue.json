@@ -135,7 +135,8 @@
     "learningManager": "學習經理",
     "teacherSubtype": "講師類型",
     "teacherSubtypeHint": "請選擇學習領袖/學習經理",
-    "switchRole": "切換角色"
+    "switchRole": "切換角色",
+    "trainerView": "培訓師"
   },
   "dashboard": {
     "myComments": "我嘅留言數",

@@ -138,7 +138,8 @@
     "learningManager": "Learning Manager",
     "teacherSubtype": "Teacher Type",
     "teacherSubtypeHint": "Choose Learning Leader or Learning Manager",
-    "switchRole": "Switch role"
+    "switchRole": "Switch role",
+    "trainerView": "Trainer"
   },
   "dashboard": {
     "myComments": "My Comments",

@@ -135,7 +135,8 @@
     "learningManager": "Learning Manager",
     "teacherSubtype": "講師タイプ",
     "teacherSubtypeHint": "Learning Leader / Learning Manager を選択",
-    "switchRole": "役割切替"
+    "switchRole": "役割切替",
+    "trainerView": "トレーナー"
   },
   "dashboard": {
     "myComments": "マイコメント数",

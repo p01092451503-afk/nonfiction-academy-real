@@ -32,10 +32,17 @@ export function usesAdminShell(roles: readonly string[] | null | undefined, serv
  * 로그인 직후 검수 계정이 처음 보는 화면. 관리자 권한도 가진 트레이너는 마이그로스가 합쳐진 기존 관리자 화면에서 시작한다.
  * 이동할 주소만 정하며, 각 화면의 접근은 기존 관리자 권한과 서버 범위가 따로 지킨다.
  */
-export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean; manager?: boolean } | undefined): string {
-  if (caps?.trainer === true) return usesAdminShell(roles, true) ? '/admin' : '/trainer/my-growth/workspace/training';
-  if (caps?.administrator === true) return '/admin/my-growth/status';
+export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean; manager?: boolean; can_appoint?: boolean } | undefined): string {
+  // 2026-12-08 검수 E2: 관리자·트레이너 → 트레이너 My Growth 대시보드(현재는 코칭 통계 화면), 스토어매니저 → 매니저 화면, 그 외 직원 → 직원 My Growth 대시보드.
+  if (caps?.trainer === true) {
+    const adminShell = usesAdminShell(roles, true);
+    // 통계 화면은 담당자 지정 권한이 확인된 계정에만 열리므로, 없으면 이전과 같은 화면에서 시작한다.
+    if (caps.can_appoint === true) return adminShell ? '/admin/my-growth/stats' : '/trainer/my-growth/stats';
+    return adminShell ? '/admin' : '/trainer/my-growth/workspace/training';
+  }
+  if (caps?.administrator === true) return caps.can_appoint === true ? '/admin/my-growth/stats' : '/admin/my-growth/status';
   if (caps?.manager === true) return '/my-growth/workspace/staff';
+  // TODO(고객 확인 대기): 러닝리더(매장 전파교육 담당) 시작 화면은 역할 정의가 확정되면 여기에 분기를 추가한다.
   return existingHome(roles ?? []) === '/admin' ? '/admin' : '/my-growth';
 }
 
