@@ -12,6 +12,9 @@ import { useUser } from "@/contexts/UserContext";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSystemSettings } from "@/hooks/useSystemSettings";
 import { getTeacherRoleLabelKey } from "@/lib/teacherSubtype";
+import { useMyGrowthAccess } from "@/features/mygrowth/useMyGrowthAccess";
+import { useCapabilities } from "@/features/mygrowth/screens/data";
+import { trainerKeepsLearnerSwitch } from "@/features/mygrowth/access";
 
 const roleConfig = {
   admin: { icon: Shield, path: "/admin", labelKey: "roles.admin" },
@@ -33,6 +36,10 @@ const RoleSwitcher = () => {
   // 기존 아카데미 「러닝 리더」 권한 사용자는 러닝 리더 화면과 학습 화면을 오가는 유일한 길이므로 그대로 둡니다.
   // TODO(고객 확인 대기): 새 러닝리더 역할이 확정되면 이 예외를 정리합니다.
   const keepsSwitch = isAdmin || (isTeacher && teacherRoleEnabled);
+  // 2026-12-20: 관리자 권한이 없는 트레이너는 고객 확인 전까지 학습 화면으로 가는 길을 유지합니다.
+  const growth = useMyGrowthAccess();
+  const caps = useCapabilities(growth.navigationAllowed && !isAdmin);
+  const trainerSwitch = growth.navigationAllowed && !caps.isError && trainerKeepsLearnerSwitch(roles, caps.data);
 
   // Map roles to switchable dashboard roles (super_admin → admin)
   const switchableRoles = (Array.from(
@@ -40,7 +47,7 @@ const RoleSwitcher = () => {
   ).filter((r) => r in roleConfig) as Array<keyof typeof roleConfig>)
     .filter((r) => (r === "teacher" ? teacherRoleEnabled : true));
 
-  if (!keepsSwitch || switchableRoles.length <= 1) return null;
+  if (!trainerSwitch && (!keepsSwitch || switchableRoles.length <= 1)) return null;
 
   // Trigger button: shield + arrows + "역할 전환"
   const Trigger = (
@@ -60,7 +67,19 @@ const RoleSwitcher = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{Trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[160px]">
-        {switchableRoles.map((role) => {
+        {trainerSwitch && (
+          <>
+            <DropdownMenuItem onClick={() => navigate("/trainer/my-growth/workspace/training")} className="text-xs gap-2">
+              <Users className="h-3.5 w-3.5" />
+              {t("roles.trainerView", "트레이너")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate("/student")} className="text-xs gap-2">
+              <GraduationCap className="h-3.5 w-3.5" />
+              {t("roles.student")}
+            </DropdownMenuItem>
+          </>
+        )}
+        {!trainerSwitch && switchableRoles.map((role) => {
           const config = roleConfig[role];
           if (!config) return null;
           const Icon = config.icon;

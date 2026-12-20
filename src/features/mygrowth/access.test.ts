@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAccessMyGrowth, existingHome, growthLanding, usesAdminShell } from './access';
+import { trainerKeepsLearnerSwitch, canAccessMyGrowth, existingHome, growthLanding, usesAdminShell } from './access';
 
 describe('마이그로스 접근 경계', () => {
   const approved = { enabled: true, verifiedUserId: 'reviewer', serverConfirmedReviewer: true };
@@ -23,5 +23,14 @@ describe('마이그로스 접근 경계', () => {
     expect(growthLanding(['student'], {})).toBe('/my-growth');
     // 러닝리더 분기는 아직 없으므로 기존 러닝 리더 권한만으로는 직원 화면에서 시작합니다.
     expect(growthLanding(['student', 'teacher'], {})).toBe('/my-growth');
+  });
+});
+
+describe('관리자 권한이 없는 트레이너의 학습 화면 경로', () => {
+  it('관리자 권한이 없는 트레이너는 역할 전환을 유지합니다', () => expect(trainerKeepsLearnerSwitch(['student'], { trainer: true })).toBe(true));
+  it('관리자 권한이 있는 트레이너는 기존 관리자 역할 전환을 씁니다', () => expect(trainerKeepsLearnerSwitch(['admin', 'student'], { trainer: true })).toBe(false));
+  it('직원과 스토어매니저에게는 역할 전환을 만들지 않습니다', () => {
+    expect(trainerKeepsLearnerSwitch(['student'], { trainer: false })).toBe(false);
+    expect(trainerKeepsLearnerSwitch(['student'], undefined)).toBe(false);
   });
 });

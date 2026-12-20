@@ -45,3 +45,13 @@ export function growthLanding(roles: readonly string[] | null | undefined, caps:
   // TODO(고객 확인 대기): 러닝리더(매장 전파교육 담당) 시작 화면은 역할 정의가 확정되면 여기에 분기를 추가한다.
   return existingHome(roles ?? []) === '/admin' ? '/admin' : '/my-growth';
 }
+
+/**
+ * 2026-12-20: 아카데미 관리자 권한이 없는 트레이너에게도 학습 화면으로 가는 역할 전환을 남깁니다.
+ * 「관리자만 유지」가 아카데미 관리자만인지 트레이너 전체인지 고객 확인 전까지의 임시 유지입니다(.lovable/decisions.md 7번).
+ * 화면 표시만 정하며 권한을 주지 않습니다. 서버가 확인한 트레이너 여부(caps.trainer)만 봅니다.
+ */
+export function trainerKeepsLearnerSwitch(roles: readonly string[] | null | undefined, caps: { trainer?: boolean } | undefined): boolean {
+  const admin = (roles ?? []).some((r) => r === 'admin' || r === 'super_admin');
+  return !admin && caps?.trainer === true;
+}
