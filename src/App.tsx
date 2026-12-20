@@ -90,6 +90,9 @@ const AdminUsers = lazyWithRetry(() => import("./pages/admin/AdminUsers"));
 const AdminCourses = lazyWithRetry(() => import("./pages/admin/AdminCourses"));
 const AdminSettings = lazyWithRetry(() => import("./pages/admin/AdminSettings"));
 const AdminLearning = lazyWithRetry(() => import("./pages/admin/AdminLearning"));
+// 2026-12-20: 메뉴에서는 숨겼지만 고객 확인 전까지 관리자가 주소로 직접 열 수 있게 유지합니다(접속 통계, 트랙별 수료 표).
+const AdminTraffic = lazyWithRetry(() => import("./pages/admin/AdminTraffic"));
+const AdminGlobalDashboard = lazyWithRetry(() => import("./pages/admin/AdminGlobalDashboard"));
 const AdminAttendance = lazyWithRetry(() => import("./pages/admin/AdminAttendance"));
 const AdminCompletion = lazyWithRetry(() => import("./pages/admin/AdminCompletion"));
 const AdminPlatformUpdates = lazyWithRetry(() => import("./pages/admin/AdminPlatformUpdates"));
@@ -197,7 +200,7 @@ const AppRoutes = () => {
             <Route path="/admin/learning" element={<AdminLearning />} />
             <Route path="/admin/attendance" element={<AdminAttendance role="admin" />} />
             <Route path="/admin/completion" element={<AdminCompletion />} />
-            <Route path="/admin/traffic" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/traffic" element={<AdminTraffic />} />
             <Route path="/admin/platform-updates" element={<AdminPlatformUpdates />} />
             <Route path="/admin/pwa-settings" element={<AdminPWASettings />} />
             <Route path="/admin/kpi" element={<AdminKpi />} />
@@ -215,7 +218,7 @@ const AppRoutes = () => {
             <Route path="/admin/system-info" element={<AdminSystemInfo />} />
             <Route path="/admin/platform-health" element={<AdminPlatformHealth />} />
             <Route path="/admin/tracks" element={<AdminTracks />} />
-            <Route path="/admin/global-dashboard" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/global-dashboard" element={<AdminGlobalDashboard />} />
             <Route path="/admin/legacy-records" element={<AdminLegacyRecords />} />
             <Route path="/admin/migration-records" element={<AdminMigrationRecords />} />
             <Route path="/admin/courses/:courseId" element={<CourseDetail />} />

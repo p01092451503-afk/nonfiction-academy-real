@@ -156,6 +156,8 @@ describe("getCourseTitleByLang / getCourseDescByLang (course-level header)", () 
     { language_code: "en",    title: "English Course",  description: "English desc" },
     { language_code: "ja",    title: "日本語コース",    description: "日本語の説明" },
     { language_code: "zh-CN", title: "中文课程名称",    description: "中文描述" },
+    // 2026-12-20: 광둥어(yue)는 지원 언어이므로 번역 행을 함께 둔다(이전에는 언어 목록에만 추가되어 있었다).
+    { language_code: "yue",   title: "粵語課程名稱",    description: "粵語描述" },
   ];
 
   it("returns base Korean for ko", () => {
@@ -218,7 +220,7 @@ describe("course edit translation safety", () => {
   });
 });
 
-describe("CreateCourse data model: 1 강의 = 4 차시 (one row per language)", () => {
+describe("CreateCourse data model: 1 강의 = 언어별 차시 5개 (one row per language)", () => {
   /**
    * The teacher CreateCourse form persists one row per language to
    * `course_contents`. This validates the shape produced by
@@ -235,9 +237,11 @@ describe("CreateCourse data model: 1 강의 = 4 차시 (one row per language)", 
       order_index: i,
     }));
 
-  it("creates exactly 4 slots, one per supported language, in canonical order", () => {
+  it("creates exactly 5 slots, one per supported language (ko, en, zh-CN, ja, yue)", () => {
     const slots = buildDefaultLessonSlots();
-    expect(slots).toHaveLength(4);
+    // 지원 언어는 5개(한국어·영어·중국어 간체·일본어·광둥어)다. 등록 화면의 LESSON_LANGS와 같은 개수여야 한다.
+    expect(slots).toHaveLength(LESSON_LANGS.length);
+    expect(slots).toHaveLength(5);
     expect(slots.map((s) => s.language_code)).toEqual(["ko", "en", "zh-CN", "ja", "yue"]);
   });
 
@@ -250,11 +254,12 @@ describe("CreateCourse data model: 1 강의 = 4 차시 (one row per language)", 
         en: "Lesson 1. English",
         "zh-CN": "第 1 课. 中文",
         ja: "レッスン 1. 日本語",
+        yue: "粵語",
       }[s.language_code],
     }));
 
     const titles = slots.map((s) => getContentTitle(s as CourseContentLike, []));
-    expect(titles).toEqual(["한국어", "English", "中文", "日本語"]);
+    expect(titles).toEqual(["한국어", "English", "中文", "日本語", "粵語"]);
     // No duplicates → no language is masquerading as another.
     expect(new Set(titles).size).toBe(titles.length);
   });

@@ -1,0 +1,42 @@
+실행: 2026-12-20, 운영 저장소, 검수 계정 3개의 권한으로 서버 기능을 직접 호출(화면 로그인은 이 작업 환경에서 승인되지 않아 사용하지 않음)
+
+[실제 저장 — 커밋됨, 확인 뒤 삭제]
+- 트레이너: 설문 템플릿 1건, 검수 지점 집합 교육(e1…0001)에 설문 1건(실명, open), 교육 자료 등록 예약 1건(ready=false)
+- 직원: 설문 응답 1건 {"q1":4,"q2":1,"q3":[0,2],"q4":"계약 시험 응답"}
+- 스토어매니저: 스토어매니저 코칭 1건(요청 키 c0de1220-…0001, 15분, 대상 직원 1명)
+  저장 결과: 교육 1행(planned=actual=15, attendance_version=1), 대상 1행(attended), 코칭 내용 1행(observation=코칭 주제, feedback=코칭 내용, next_action=null, related_material=입력값 그대로), 참석 이력 1행
+  바뀌지 않은 것: 알림 87건 그대로, 성장 기록 0건 그대로, 수강 기록·실행 계획 변화 없음
+
+[보장 사항 18가지 — 되돌리는 시험]
+1. 직원에게 설문이 보이고 내 응답이 붙음 → 통과
+2. 준비 전(ready=false) 자료는 직원 목록에 없음 → 통과([])
+3. 직원 기록에 관련 자료가 보임 → 통과
+4. 직원은 설문 결과 조회 불가 → 거부 42501
+5. 직원은 자료 등록 불가 → 거부 42501
+6. 범위 밖 답변 → 거부 22023
+7. 트레이너 결과 화면: 응답 1건, 실명 설문이라 응답자 이름 있음, 대상 1명 → 통과
+8. 응답 뒤 문항 변경 → 거부 22023
+9. 응답 뒤 익명 전환 → 거부 22023
+10. 같은 교육에 다른 내용의 두 번째 설문 → 거부 23505
+11. (참고) 트레이너가 스토어매니저 코칭을 봄 = 본사 열람 전환 설정이 켜져 있음(고객 결정, 기본 켜짐)
+12. 스토어매니저가 담당 직원 기록에서 관련 자료 확인 → 통과
+13. 스토어매니저는 설문 생성 불가 → 거부 42501
+14. 같은 요청·같은 내용 재전송 → 기존 번호 반환, 새 행 없음
+15. 같은 요청·다른 관련 자료 → [계약 위반] 통과하고 처음 내용 유지 → Step 4에서 수정
+16. 같은 요청·다른 코칭 내용 → 거부 22023
+17. 같은 답변 재제출 → [계약과 다름] 23505로 거부 → Step 4에서 기존 번호 반환으로 수정
+18. 다른 답변 재제출 → 거부 23505
+시험 뒤 행 수: 교육 20, 코칭 내용 2, 설문 1, 응답 1 (시험 전과 같음)
+
+[실행하지 못한 부분]
+- 교육 자료의 파일 전송(파일 내용 검사 후 ready=true로 바뀌는 단계)과 직원의 내려받기는 로그인한 화면에서만 실행할 수 있어 확인하지 못했습니다. 등록 예약과 권한 검사까지만 확인했습니다.
+
+[정리 SQL — 실행함]
+DELETE FROM public.mygrowth_survey_responses WHERE id='4c07f906-61ff-4a26-92f0-254d93a18d0f';
+DELETE FROM public.mygrowth_surveys WHERE id='e6bbfaf5-4707-492c-aee9-e2e31ebc7d15';
+DELETE FROM public.mygrowth_survey_templates WHERE id='5282820d-c2ac-4d07-92b0-ca3a7418b1c5';
+DELETE FROM public.mygrowth_materials WHERE id='41aeb99a-91d8-4f4f-bbbc-c5c3810515da' AND ready=false;
+DELETE FROM public.mygrowth_training_attendance_audit WHERE training_id='6c2f0c86-5555-48b3-b3bb-4e2f35eb2bf5';
+DELETE FROM public.mygrowth_manager_coaching WHERE training_id='6c2f0c86-5555-48b3-b3bb-4e2f35eb2bf5';
+DELETE FROM public.mygrowth_training_targets WHERE training_id='6c2f0c86-5555-48b3-b3bb-4e2f35eb2bf5';
+DELETE FROM public.mygrowth_trainings WHERE id='6c2f0c86-5555-48b3-b3bb-4e2f35eb2bf5' AND request_id='c0de1220-0000-4000-8000-000000000001';

@@ -1,0 +1,69 @@
+# My Growth 게시 전 계약서 (2026-12-20)
+
+핵심 서버 기능마다 호출 전 조건(requires), 호출 후 보장(ensures), 항상 참인 조건(invariant)을 적었습니다.
+조건은 화면이 아니라 저장소(CHECK·NOT NULL·FK·RLS)와 서버 기능 안의 검사로 지킵니다. 화면 숨김은 보조 수단입니다.
+검증 방법: `.lovable/contract-tests/` 의 SQL 시험(끝에서 전부 되돌려 자료를 남기지 않음)과 `src/features/mygrowth/contracts.test.ts`.
+
+## 공통 invariant
+
+- I1. 검수 명단(`mygrowth_reviewers`)에 없는 계정은 관리자·러닝 리더 권한이 있어도 My Growth 기능을 읽거나 쓸 수 없습니다. 모든 `mygrowth_*` 기능은 `is_mygrowth_reviewer()` 또는 그 위에 선 범위 검사(`mygrowth_edu_tenant`, `mygrowth_session_scope`, `mygrowth_owner_read_target`, `mygrowth_employee_read_scope`)를 거칩니다.
+- I2. 로그인하지 않은 호출자는 어떤 `mygrowth_*`·관리자 집계 기능도 실행할 수 없습니다(실행 권한 자체가 없음).
+- I3. 새 표(설문 3종)는 RLS가 켜져 있고 정책이 없으며 클라이언트 권한이 없습니다. 읽기·쓰기는 서버 기능으로만 합니다.
+- I4. 이번 변경은 기존 행을 지우거나 고치지 않습니다. 새 칸은 비어 있어도 되는 칸으로만 추가합니다.
+- I5. 실패한 호출은 아무것도 저장하지 않습니다(한 호출 = 한 거래).
+- I6. 같은 요청 키로 내용이 같은 요청이 다시 오면 처음 결과를 돌려주고, 내용이 다르면 오류(22023)로 거부합니다. 처음 저장된 내용은 바뀌지 않습니다.
+
+## C1. 스토어매니저 코칭 저장 `mygrowth_record_manager_coaching`
+
+- requires: 호출자는 검수 명단의 현재 스토어매니저이고 `_trainer_id`는 본인(관리자 대리 저장은 같은 회사 범위), `_branch_id`는 본인 소속·지정 지점. 대상은 그 지점의 재직 직원. 날짜는 오늘 이전, 시간은 1분 이상, 제목 1~200자, 장소 1~300자, 코칭 내용 1~5000자, 코칭 주제·관련 자료 5000자 이하, 요청 키 필수.
+- ensures: 교육 1행 + 대상 행 + 코칭 내용 1행 + 참석 이력이 함께 저장되고 `related_material`에 입력값이 그대로 남습니다. 온라인 학습·수료 기록은 바뀌지 않습니다.
+- ensures(중복): 같은 요청 키·같은 내용(관련 자료 포함) → 기존 기록 번호 반환, 새 행 없음. 같은 요청 키·다른 내용 → 22023, 기존 행 그대로.
+- invariant: 스토어매니저 코칭은 작성자와 대상 직원만 읽습니다(트레이너 열람은 서버 전환 설정으로만).
+
+## C2. 교육 자료 열람 `mygrowth_material_scope` · `mygrowth_material_list` · `mygrowth_branch_material_trainings`
+
+- requires: 검수 명단 + (교육 담당 범위 | 참석자 | 그 교육이 열린 지점의 현재 재직 직원). 집합 교육에만 적용.
+- ensures: 준비가 끝나고 보관 처리되지 않은 자료만 목록에 나옵니다. 조회는 아무것도 바꾸지 않습니다.
+- invariant: 다른 지점 직원, 전출한 직원, 명단 밖 계정은 목록·내려받기 표를 받을 수 없습니다. 코칭 기록에는 자료를 붙일 수 없습니다.
+
+## C3. 교육 자료 등록 `mygrowth_material_reserve` (+ 전송 기능)
+
+- requires: 검수 명단 + 그 교육의 담당 범위(본사 교육팀·담당 트레이너). 파일 이름 1~200자, 경로 문자 없음, 확장자 doc/docx/pdf/xls/xlsx/ppt/pptx, 1바이트~50MB.
+- ensures: 자료 1행이 `ready=false`로 생기고, 전송 기능이 파일 내용을 확인한 뒤에만 `ready=true`가 됩니다. 준비 전 자료는 누구의 목록에도 나오지 않습니다.
+- invariant: 같은 지점 미참석자·참석자는 열람만 하고 등록·보관 처리는 할 수 없습니다.
+
+## C4. 직원별 성장 현황 `mygrowth_staff_growth_overview` · `mygrowth_staff_academy`
+
+- requires: 본사 교육팀(`mygrowth_edu_tenant()`). 기간은 시작 ≤ 끝. 아카데미 수치·강의 목록은 아카데미 관리자 권한까지 있어야 합니다.
+- ensures: 읽기 전용. 본인을 뺀 범위 안 직원만 돌려줍니다. 국가 값이 비어 있으면 `country`는 null(화면에서 「미지정」).
+- invariant: 스토어매니저·직원·명단 밖 계정은 42501. 코칭 글·실행 계획 본문은 돌려주지 않습니다.
+
+## C5. 설문 템플릿 `mygrowth_survey_template_list` · `_save` · `_copy`
+
+- requires: 본사 교육팀. 제목 1~200자, 설명 2000자 이하, 문항 1~30개(유형 single/multi/text/scale, 문항 번호 중복 없음, 선택지 2~10개).
+- ensures: 저장 값은 표의 CHECK와 같은 검사 기능을 통과한 값뿐입니다. 복제는 새 행을 만들고 원본을 바꾸지 않습니다.
+- invariant: 다른 회사 템플릿은 읽거나 고칠 수 없습니다.
+
+## C6. 설문 `mygrowth_survey_save` · `_list` · `_results`
+
+- requires: 본사 교육팀. 대상은 같은 회사의 집합 교육이고 교육 1건에 설문 1건(UNIQUE). 상태는 open/closed.
+- ensures: 응답이 1건이라도 있으면 문항과 익명 설정은 바뀌지 않습니다(22023). 익명 설문의 결과에는 응답자·제출 시각이 없습니다.
+- ensures(중복): 같은 교육에 같은 내용의 새 설문 요청이 다시 오면 기존 설문 번호 반환, 내용이 다르면 23505.
+- invariant: 결과는 본사 교육팀만 읽습니다. 직원·스토어매니저는 다른 사람의 응답을 볼 수 없습니다.
+
+## C7. 설문 응답 `mygrowth_survey_for_training` · `mygrowth_survey_submit`
+
+- requires: 검수 명단 + 그 교육의 참석자(`attended`). 설문 상태 open. 답변은 문항 유형·필수 여부·선택지 범위에 맞아야 합니다.
+- ensures: 응답 1행(설문·사람당 1건, UNIQUE). 제출 뒤 답변은 바뀌지 않습니다.
+- ensures(중복): 같은 답변 재제출 → 기존 응답 번호 반환, 새 행 없음. 다른 답변 → 23505, 기존 답변 그대로.
+- invariant: 참석하지 않은 사람·명단 밖 계정은 설문을 볼 수 없고(null) 제출할 수 없습니다(42501).
+
+## C8. 관리자 집계 조회 `dashboard_*` · `admin_*` (이러닝 대시보드)
+
+- requires: 아카데미 관리자·최고관리자, 또는 본인 담당 범위(`p_leader_id = 본인`)를 요청한 러닝 리더, 또는 서버 작업. 추이 조회(`dashboard_sparklines`)는 러닝 리더도 허용(출석 화면에서 사용).
+- ensures: 읽기 전용. 러닝 리더는 본인 지점 범위의 수치만 받습니다.
+- invariant: 일반 직원과 비로그인 호출자는 42501. 화면 주소를 직접 열어도 수치가 내려오지 않습니다.
+
+## 이번에 손대지 않은 것
+
+- 후속 판정 이력(추가만 가능), 참석 저장, 트레이너 코칭 저장, 집합 교육 등록의 계약은 `src/features/mygrowth/AGENTS.md`의 기존 규칙을 따르며 바꾸지 않았습니다.

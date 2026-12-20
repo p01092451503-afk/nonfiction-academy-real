@@ -4536,6 +4536,10 @@ export type Database = {
         Args: { p_filters?: Json; p_leader_id?: string }
         Returns: Json
       }
+      dashboard_caller_allowed: {
+        Args: { p_leader_id: string }
+        Returns: boolean
+      }
       dashboard_dropoff_courses: {
         Args: { p_filters?: Json; p_leader_id?: string; p_limit?: number }
         Returns: Json

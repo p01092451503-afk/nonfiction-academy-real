@@ -123,8 +123,8 @@ describe("i18nQueryCache", () => {
       await qc.fetchQuery({ queryKey: ["content-i18n", "c1"], queryFn: contentFetcher });
     }
 
-    // Initial + one refetch per language switch = 4 total
-    expect(courseFetcher).toHaveBeenCalledTimes(4);
-    expect(contentFetcher).toHaveBeenCalledTimes(4);
+    // 처음 1번 + 언어 전환 4번(en, ja, zh-CN, yue)마다 다시 불러오기 = 5번
+    expect(courseFetcher).toHaveBeenCalledTimes(5);
+    expect(contentFetcher).toHaveBeenCalledTimes(5);
   });
 });
