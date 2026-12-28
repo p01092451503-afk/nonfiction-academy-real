@@ -220,6 +220,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const employeeMenu = buildEmployeeMenu({
     reviewer: growth.navigationAllowed,
     manager: managerView,
+    leader: leaderView,
     text: {
       learningHome: t("nav.learningHome", "학습 홈"),
       catalog: t("nav.courseCatalog"),
@@ -228,6 +229,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       appInstall: t("nav.appInstall", "앱 설치"),
       myPage: t("nav.myPage"),
       storeGroup: k('매장 관리'),
+      leaderGroup: k('러닝리더'),
+      leaderFollowup: k('Learning Leader 팔로업'),
       staff: growthText("담당 직원"),
       team: growthText("매장 성장 현황"),
       plans: growthText("직원 계획·후속 확인"),

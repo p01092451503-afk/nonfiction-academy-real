@@ -2686,6 +2686,162 @@ export type Database = {
           },
         ]
       }
+      mygrowth_ll_report_feedback: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          report_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_ll_report_feedback_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_ll_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_ll_reports: {
+        Row: {
+          body: string
+          branch_id: string
+          created_at: string
+          id: string
+          leader_id: string
+          month: number
+          original_language: string
+          tenant_id: string
+          updated_at: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          branch_id: string
+          created_at?: string
+          id?: string
+          leader_id: string
+          month: number
+          original_language: string
+          tenant_id: string
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          body?: string
+          branch_id?: string
+          created_at?: string
+          id?: string
+          leader_id?: string
+          month?: number
+          original_language?: string
+          tenant_id?: string
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_ll_reports_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mygrowth_ll_reports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mygrowth_ll_schedules: {
+        Row: {
+          attendee_ids: string[]
+          branch_id: string
+          canceled_at: string | null
+          content_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          leader_id: string
+          note: string | null
+          schedule_date: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attendee_ids?: string[]
+          branch_id: string
+          canceled_at?: string | null
+          content_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          leader_id: string
+          note?: string | null
+          schedule_date: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          attendee_ids?: string[]
+          branch_id?: string
+          canceled_at?: string | null
+          content_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          leader_id?: string
+          note?: string | null
+          schedule_date?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_ll_schedules_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mygrowth_ll_schedules_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_ll_weekly_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mygrowth_ll_schedules_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_ll_weekly_contents: {
         Row: {
           archived_at: string | null
@@ -5143,6 +5299,18 @@ export type Database = {
           step: string
         }[]
       }
+      mygrowth_ll_branch_detail: { Args: { _branch: string }; Returns: boolean }
+      mygrowth_ll_branches: {
+        Args: { _month: number; _year: number }
+        Returns: {
+          branch_id: string
+          branch_name: string
+          detail: boolean
+          leader_names: string[]
+          own: boolean
+          schedule_count: number
+        }[]
+      }
       mygrowth_ll_content_archive: { Args: { _id: string }; Returns: undefined }
       mygrowth_ll_content_list: {
         Args: { _month: number; _year: number }
@@ -5178,6 +5346,67 @@ export type Database = {
       mygrowth_ll_leader_branch: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      mygrowth_ll_report_feedback_add: {
+        Args: { _body: string; _report: string }
+        Returns: string
+      }
+      mygrowth_ll_report_list: {
+        Args: { _month: number; _year: number }
+        Returns: {
+          body: string
+          branch_id: string
+          branch_name: string
+          detail: boolean
+          feedback: Json
+          id: string
+          leader_name: string
+          own: boolean
+          updated_at: string
+        }[]
+      }
+      mygrowth_ll_report_save: {
+        Args: {
+          _body: string
+          _language: string
+          _month: number
+          _year: number
+        }
+        Returns: string
+      }
+      mygrowth_ll_schedule_cancel: {
+        Args: { _date: string }
+        Returns: undefined
+      }
+      mygrowth_ll_schedule_month: {
+        Args: { _branch: string; _month: number; _year: number }
+        Returns: {
+          attendee_count: number
+          attendees: Json
+          content_id: string
+          content_title: string
+          kind: string
+          note: string
+          schedule_date: string
+        }[]
+      }
+      mygrowth_ll_schedule_save: {
+        Args: {
+          _attendee_ids: string[]
+          _content_id: string
+          _date: string
+          _kind: string
+          _note: string
+        }
+        Returns: string
+      }
+      mygrowth_ll_staff: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          is_manager: boolean
+          user_id: string
+        }[]
       }
       mygrowth_ll_viewer_tenant: {
         Args: Record<PropertyKey, never>

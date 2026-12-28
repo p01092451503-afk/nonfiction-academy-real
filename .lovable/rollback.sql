@@ -7,6 +7,21 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0079 mygrowth_learning_leader_schedules_reports (일정·리포트·피드백 표 3개와 서버 기능) ─────────
+-- 되돌리면: 러닝리더의 일정·리포트와 트레이너 피드백이 모두 지워집니다.
+DROP FUNCTION IF EXISTS public.mygrowth_ll_report_feedback_add(uuid,text);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_report_list(integer,integer);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_report_save(integer,integer,text,text);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_schedule_month(uuid,integer,integer);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_schedule_cancel(date);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_schedule_save(date,text,uuid,uuid[],text);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_staff();
+DROP FUNCTION IF EXISTS public.mygrowth_ll_branches(integer,integer);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_branch_detail(uuid);
+DROP TABLE IF EXISTS public.mygrowth_ll_report_feedback;
+DROP TABLE IF EXISTS public.mygrowth_ll_reports;
+DROP TABLE IF EXISTS public.mygrowth_ll_schedules;
+
 -- ───────── 0078 mygrowth_learning_leader_contents (주차별 콘텐츠 표 1개와 서버 기능 추가) ─────────
 -- 되돌리면: 작성한 주차별 콘텐츠가 모두 지워집니다. 0079 를 먼저 되돌려야 합니다.
 DROP FUNCTION IF EXISTS public.mygrowth_ll_content_list(integer,integer);

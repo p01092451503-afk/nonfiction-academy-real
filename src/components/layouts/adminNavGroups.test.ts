@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildConsoleMenu, buildEmployeeMenu } from "./adminNavGroups";
 
 const trainer = { adminAccess: true, growthRoot: "/admin/my-growth", canAppoint: true, canEducate: true, administrator: true };
-const text = { learningHome: "학습 홈", catalog: "강의 탐색", myTracks: "내 학습 트랙", board: "게시판", appInstall: "앱 설치", myPage: "마이페이지", storeGroup: "매장 관리", staff: "담당 직원", team: "매장 성장 현황", plans: "직원 계획·후속 확인", managerCoaching: "스토어매니저 코칭 등록", report: "교육·코칭 시간 보고서" };
+const text = { learningHome: "학습 홈", catalog: "강의 탐색", myTracks: "내 학습 트랙", board: "게시판", appInstall: "앱 설치", myPage: "마이페이지", storeGroup: "매장 관리", staff: "담당 직원", team: "매장 성장 현황", plans: "직원 계획·후속 확인", managerCoaching: "스토어매니저 코칭 등록", report: "교육·코칭 시간 보고서", leaderGroup: "러닝리더", leaderFollowup: "Learning Leader 팔로업" };
 const labels = (entries: ReturnType<typeof buildEmployeeMenu>) => entries.map((e) => (e.kind === "group" ? e.label : e.item.label));
 
 describe("직원 메뉴", () => {
@@ -20,6 +20,17 @@ describe("직원 메뉴", () => {
   it("스토어매니저는 직원 메뉴에 매장 관리 묶음이 더해집니다", () => {
     const menu = buildEmployeeMenu({ reviewer: true, manager: true, text });
     expect(labels(menu)).toEqual(["My Growth", "NONFICTION Academy", "게시판", "앱 설치", "마이페이지", "매장 관리"]);
+    const store = menu.at(-1);
+    expect(store?.kind === "group" && store.items.map((i) => i.label)).toContain("Learning Leader 팔로업");
+  });
+
+  it("겸직자는 직원 메뉴에 러닝리더와 매장 관리 메뉴를 함께 봅니다", () => {
+    const menu = buildEmployeeMenu({ reviewer: true, manager: true, leader: true, text });
+    expect(labels(menu)).toEqual(["My Growth", "NONFICTION Academy", "게시판", "앱 설치", "마이페이지", "러닝리더", "매장 관리"]);
+  });
+
+  it("검수 명단 밖 러닝리더에게는 러닝리더 메뉴가 없습니다", () => {
+    expect(labels(buildEmployeeMenu({ reviewer: false, manager: false, leader: true, text }))).toEqual(["NONFICTION Academy", "게시판", "앱 설치", "마이페이지"]);
   });
 });
 

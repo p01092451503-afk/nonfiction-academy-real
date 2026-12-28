@@ -17,7 +17,7 @@ export function growthSection(path: string, section?: unknown): GrowthSection {
     if (section === 'followup') return 'coaching';
     if (['learning', 'coaching', 'feedback'].includes(String(section))) return section as GrowthSection;
   }
-  if (path.startsWith('/dashboard/courses') || path.startsWith('/student/courses') || path.startsWith('/my-growth/learning')) return 'learning';
+  if (path.startsWith('/dashboard/courses') || path.startsWith('/student/courses') || path === '/my-growth/learning') return 'learning';
   if (path.startsWith('/my-growth/manager-coaching')) return 'feedback';
   if (path.startsWith('/my-growth/coaching') || path.startsWith('/my-growth/followup')) return 'coaching';
   return 'home';

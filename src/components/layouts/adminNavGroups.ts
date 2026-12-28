@@ -110,15 +110,17 @@ export interface EmployeeMenuInput {
   reviewer: boolean;
   /** 서버가 확인한 스토어매니저 여부. */
   manager: boolean;
+  /** 서버가 확인한 러닝리더 여부. */
+  leader?: boolean;
   /** 화면 문구 함수(다국어). */
-  text: { learningHome: string; catalog: string; myTracks: string; board: string; appInstall: string; myPage: string; storeGroup: string; staff: string; team: string; plans: string; managerCoaching: string; report: string };
+  text: { learningHome: string; catalog: string; myTracks: string; board: string; appInstall: string; myPage: string; storeGroup: string; staff: string; team: string; plans: string; managerCoaching: string; report: string; leaderGroup: string; leaderFollowup: string };
 }
 
 /**
  * 직원 메뉴: My Growth / NONFICTION Academy(학습 홈·강의 탐색·내 학습 트랙) / 게시판 / 앱 설치 / 마이페이지.
- * 스토어매니저는 같은 메뉴 아래에 매장 관리 묶음이 더해집니다.
+ * 러닝리더는 러닝리더 묶음, 스토어매니저는 매장 관리 묶음이 같은 메뉴 아래에 더해집니다(겸직자는 둘 다).
  */
-export function buildEmployeeMenu({ reviewer, manager, text }: EmployeeMenuInput): EmployeeMenuEntry[] {
+export function buildEmployeeMenu({ reviewer, manager, leader, text }: EmployeeMenuInput): EmployeeMenuEntry[] {
   const item = (key: string, label: string, href: string): EmployeeMenuEntry => ({ kind: "item", item: { key, label, href } });
   const entries: EmployeeMenuEntry[] = [
     ...(reviewer ? [item("growthHome", "My Growth", "/my-growth")] : []),
@@ -135,6 +137,16 @@ export function buildEmployeeMenu({ reviewer, manager, text }: EmployeeMenuInput
     item("appInstall", text.appInstall, "/student/app-install"),
     item("myPage", text.myPage, "/mypage"),
   ];
+  if (reviewer && leader) {
+    entries.push({
+      kind: "group",
+      label: text.leaderGroup,
+      items: [
+        { key: "growthLeader", label: "Learning Leader", href: "/my-growth/learning-leader" },
+        { key: "growthTeamLearning", label: "Team Learning", href: "/my-growth/team-learning" },
+      ],
+    });
+  }
   if (reviewer && manager) {
     entries.push({
       kind: "group",
@@ -143,6 +155,7 @@ export function buildEmployeeMenu({ reviewer, manager, text }: EmployeeMenuInput
         { key: "growthStaff", label: text.staff, href: "/my-growth/workspace/staff" },
         { key: "growthTeam", label: text.team, href: "/my-growth/workspace/team" },
         { key: "growthFollowup", label: text.plans, href: "/my-growth/workspace/plans" },
+        { key: "growthLeaderFollowup", label: text.leaderFollowup, href: "/my-growth/leader-followup" },
         { key: "growthManager", label: text.managerCoaching, href: "/my-growth/workspace/manager-coaching" },
         { key: "growthReport", label: text.report, href: "/my-growth/reports" },
       ],

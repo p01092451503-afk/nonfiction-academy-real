@@ -74,6 +74,16 @@ describe('My Growth 계약: 서버 기능의 공통 조건', () => {
     expect(sql).not.toMatch(/CREATE POLICY[^;]*learning_leader_audit/);
   });
 
+  it('C12: 러닝리더 일정·리포트는 본인 매장 러닝리더만 쓰고, 피드백은 교육팀만 씁니다', () => {
+    const body = (name: string) => sql.split(`FUNCTION public.${name}(`)[1].split('END $function$')[0];
+    for (const name of ['mygrowth_ll_schedule_save', 'mygrowth_ll_schedule_cancel', 'mygrowth_ll_report_save']) {
+      expect(body(name)).toMatch(/mine uuid := public\.mygrowth_ll_leader_branch\(\)[\s\S]*IF mine IS NULL THEN RAISE EXCEPTION[\s\S]*42501/);
+    }
+    expect(body('mygrowth_ll_report_feedback_add')).toMatch(/mygrowth_edu_tenant\(\)[\s\S]*IF t IS NULL[\s\S]*42501/);
+    expect(sql).toMatch(/REVOKE ALL ON public\.mygrowth_ll_schedules, public\.mygrowth_ll_reports, public\.mygrowth_ll_report_feedback FROM PUBLIC, anon, authenticated/);
+    expect(sql).not.toMatch(/CREATE POLICY[^;]*mygrowth_ll_/);
+  });
+
   it('C11: 새 스토어매니저 코칭명은 화면과 저장소가 같은 3개만 받습니다', () => {
     const trigger = sql.split('FUNCTION public.mygrowth_check_manager_title()')[1].split('END $$')[0];
     const allowed = [...trigger.split('NEW.title NOT IN (')[1].split(')')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
