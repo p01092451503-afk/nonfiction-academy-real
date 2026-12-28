@@ -89,6 +89,7 @@
     "goSignUp": "註冊"
   },
   "nav": {
+    "learningHome": "學習首頁",
     "dashboard": "儀表板",
     "myCourses": "我嘅課程",
     "myTracks": "我嘅學習路徑",
@@ -1173,6 +1174,8 @@
     "empty": "冇通知"
   },
   "mandatory": {
+    "notStarted": "未開始",
+    "inProgress": "進行中",
     "title": "必修課程資訊",
     "subtitle": "請務必喺截止日期前完成",
     "daysLeft": "淨番 {{days}} 日",

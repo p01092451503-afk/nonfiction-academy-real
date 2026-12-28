@@ -89,6 +89,7 @@
     "goSignUp": "注册"
   },
   "nav": {
+    "learningHome": "学习首页",
     "dashboard": "仪表板",
     "myCourses": "我的课程",
     "myTracks": "我的学习轨道",
@@ -1173,6 +1174,8 @@
     "empty": "没有通知"
   },
   "mandatory": {
+    "notStarted": "未开始",
+    "inProgress": "进行中",
     "title": "必修课程信息",
     "subtitle": "请务必在截止日期前完成",
     "daysLeft": "还剩 {{days}} 天",
