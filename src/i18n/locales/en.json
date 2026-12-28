@@ -1177,6 +1177,8 @@
     "empty": "No notifications"
   },
   "mandatory": {
+    "notStarted": "Not started",
+    "inProgress": "In progress",
     "title": "Required Training",
     "subtitle": "Must be completed by the deadline",
     "daysLeft": "{{days}} days left",

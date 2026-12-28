@@ -1174,6 +1174,8 @@
     "empty": "通知はありません"
   },
   "mandatory": {
+    "notStarted": "未開始",
+    "inProgress": "受講中",
     "title": "必修教育案内",
     "subtitle": "期日までに必ず完了してください",
     "daysLeft": "残り{{days}}日",

@@ -11,6 +11,7 @@ import { useUser } from "@/contexts/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguageSwitching } from "@/hooks/useLanguageSwitching";
+import { isMandatoryForLearner } from "@/lib/mandatoryCourses";
 import CourseThumbnail from "@/components/CourseThumbnail";
 import { fetchAllPaged } from "@/lib/fetchAllPaged";
 import { localizeCourse } from "@/lib/i18nCourse";
@@ -396,8 +397,11 @@ const CourseCatalog = () => {
   };
   const progressOf = (courseId: string) => Math.min(100, Math.max(0, Math.round(Number(enrollmentMap.get(courseId)?.progress) || 0)));
 
+  // 「필수」 표시는 내게 수강 승인된 과정에만 붙입니다(2026-12-22 회신 9번).
+  const shownCourses = courses.map((c: any) => ({ ...c, is_mandatory: isMandatoryForLearner(c.is_mandatory, enrollmentStatusMap.get(c.id) as string | undefined) }));
+
   const q = search.trim().toLowerCase();
-  const filtered = courses.filter((c: any) => {
+  const filtered = shownCourses.filter((c: any) => {
     const matchCategory =
       (activeCategory === "all" || c.category_id === activeCategory) &&
       (statusFilter === "all" || statusOf(c.id) === statusFilter);
@@ -415,7 +419,7 @@ const CourseCatalog = () => {
   });
 
   const coursesByCategory = new Map<string, any[]>();
-  courses.forEach((c: any) => {
+  shownCourses.forEach((c: any) => {
     if (!c.category_id) return;
     const arr = coursesByCategory.get(c.category_id) || [];
     arr.push(c);
@@ -544,10 +548,10 @@ const CourseCatalog = () => {
               const catCourses = coursesByCategory.get(cat.id) || [];
               return <CategoryCarousel key={cat.id} category={cat} courses={catCourses} helpers={carouselHelpers} />;
             })}
-            {courses.filter((c: any) => !c.category_id).length > 0 && (
+            {shownCourses.filter((c: any) => !c.category_id).length > 0 && (
               <CategoryCarousel
                 category={{ id: "uncategorized", name: t("common.all") }}
-                courses={courses.filter((c: any) => !c.category_id)}
+                courses={shownCourses.filter((c: any) => !c.category_id)}
                 helpers={carouselHelpers}
               />
             )}

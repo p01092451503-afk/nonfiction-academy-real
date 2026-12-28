@@ -1174,6 +1174,8 @@
     "empty": "알림이 없습니다"
   },
   "mandatory": {
+    "notStarted": "미시작",
+    "inProgress": "진행 중",
     "title": "필수교육 안내",
     "subtitle": "마감일까지 반드시 완료해 주세요",
     "daysLeft": "{{days}}일 남음",

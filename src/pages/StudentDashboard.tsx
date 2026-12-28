@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Play, BarChart3, ChevronRight, RotateCcw } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useMandatoryCourses } from "@/hooks/useMandatoryCourses";
+import MandatoryCourseList from "@/components/MandatoryCourseList";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useUser } from "@/contexts/UserContext";
@@ -28,7 +30,6 @@ const StudentDashboard = () => {
   const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1), label: String(i + 1) }));
   const [periodYears, setPeriodYears] = useState<string[]>([]);
   const [periodMonths, setPeriodMonths] = useState<string[]>([]);
-  const [showAllMandatory, setShowAllMandatory] = useState(false);
 
   // Build date ranges (UTC) for the selected years × months. Empty => no filter.
   const periodRanges = useMemo(() => {
@@ -267,81 +268,8 @@ const StudentDashboard = () => {
 
 
 
-  // 필수 강의: 수강 여부와 관계없이 공개된 필수 강의 전체, 미완료 → 완료 순
-  const { data: mandatoryCourses = [] } = useQuery({
-    queryKey: ["dash-mandatory", user?.id, lang],
-    queryFn: async () => {
-      const { data: courses, error } = await supabase
-        .from("courses")
-        .select("id, title, deadline, is_mandatory, course_i18n(language_code, title), course_contents(language_code, title, is_published, order_index)")
-        .eq("is_mandatory", true)
-        .eq("status", "published")
-        .order("deadline", { ascending: true });
-      if (error) throw error;
-      if (!courses || courses.length === 0) return [];
-      const courseIds = courses.map((c) => c.id);
-
-      const { data: myEnrollments, error: enrollError } = await supabase
-        .from("enrollments")
-        .select("id, course_id, progress, completed_at")
-        .eq("user_id", user!.id)
-        .in("course_id", courseIds);
-      if (enrollError) throw enrollError;
-      const enrolledMap = new Map((myEnrollments || []).map((e) => [e.course_id, e]));
-
-      // 정책: 다국어 차시 중 하나라도 완료되면 강의 100% 완료.
-      // enrollment.progress 가 stale 일 수 있으므로 content_progress 로 실측한다.
-      const { data: contents } = await supabase
-        .from("course_contents")
-        .select("id, course_id")
-        .in("course_id", courseIds);
-      const contentIdToCourse = new Map((contents || []).map((c: any) => [c.id, c.course_id]));
-      const allContentIds = (contents || []).map((c: any) => c.id);
-      const completedCourses = new Set<string>();
-      if (allContentIds.length > 0) {
-        const { data: progress } = await supabase
-          .from("content_progress")
-          .select("content_id, completed")
-          .eq("user_id", user!.id)
-          .eq("completed", true)
-          .in("content_id", allContentIds);
-        (progress || []).forEach((p: any) => {
-          const cid = contentIdToCourse.get(p.content_id);
-          if (cid) completedCourses.add(cid);
-        });
-      }
-
-      // 기존 동작 유지: 실제로는 완료됐는데 수강 기록이 미완료로 남은 경우 자동 동기화
-      const toSync = [...completedCourses].filter((id) => {
-        const e = enrolledMap.get(id) as any;
-        return e && !e.completed_at && Number(e.progress) !== 100;
-      });
-      if (toSync.length > 0 && !growth.allowed) {
-        await Promise.all(toSync.map((cid) => {
-          const e = enrolledMap.get(cid) as any;
-          return supabase.from("enrollments")
-            .update({ progress: 100, completed_at: new Date().toISOString() })
-            .eq("id", e.id);
-        }));
-      }
-
-      return courses
-        .map((c) => {
-          const e = enrolledMap.get(c.id) as any;
-          const completed = !!e && (!!e.completed_at || completedCourses.has(c.id));
-          return {
-            ...localizeCourse(c as any, lang),
-            enrolled: !!e,
-            completed,
-            progress: completed ? 100 : Math.min(100, Math.max(0, Math.round(Number(e?.progress) || 0))),
-            daysLeft: c.deadline ? Math.ceil((new Date(c.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null,
-          };
-        })
-        .sort((a, b) => Number(a.completed) - Number(b.completed));
-    },
-    enabled: !!user?.id,
-  });
-
+  // 필수 강의: 내게 수강 승인된 필수 과정만(2026-12-22 회신 9번), 미완료 → 완료 순
+  const { data: mandatoryCourses = [] } = useMandatoryCourses(user?.id, lang, { syncStale: !growth.allowed });
 
   const fmtMinutes = learningMinutes >= 60 ? `${Math.floor(learningMinutes / 60)}h ${learningMinutes % 60}m` : `${learningMinutes}m`;
   // 학습 지표 9개: 숫자와 지표명만 보여 줍니다.
@@ -364,8 +292,6 @@ const StudentDashboard = () => {
   const current: any = enrollments.find((e: any) => getDisplayedCourseProgress(e) > 0) ?? enrollments[0];
   const currentNext = current ? getNextContent(current.course_id) : undefined;
   const currentProgress = current ? getDisplayedCourseProgress(current) : 0;
-  const MANDATORY_VISIBLE = 3;
-  const shownMandatory = showAllMandatory ? mandatoryCourses : mandatoryCourses.slice(0, MANDATORY_VISIBLE);
 
   return (
     <>
@@ -427,49 +353,10 @@ const StudentDashboard = () => {
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="text-base font-semibold text-foreground">{t("mandatory.sectionTitle", "필수 강의")}</h2>
               <span className="text-xs text-muted-foreground">
-                {mandatoryCourses.filter((m: any) => m.completed).length}/{mandatoryCourses.length}
+                {mandatoryCourses.filter((m) => m.state === "completed").length}/{mandatoryCourses.length}
               </span>
             </div>
-            <ul className="min-w-0">
-              {shownMandatory.map((mc: any) => {
-                const isOverdue = !mc.completed && mc.daysLeft !== null && mc.daysLeft < 0;
-                const dueLabel = mc.completed || mc.daysLeft === null
-                  ? ""
-                  : isOverdue ? t("mandatory.overdue") : mc.daysLeft === 0 ? t("mandatory.today") : t("mandatory.daysLeft", { days: mc.daysLeft });
-                return (
-                  <li key={mc.id} className="border-b-2 border-border/80 last:border-b-0">
-                    <Link
-                      to={mc.enrolled ? `/student/courses/${mc.id}?view=learn` : `/student/courses/${mc.id}`}
-                      className="flex min-w-0 items-center gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className={`truncate text-sm font-medium ${mc.completed ? "text-muted-foreground" : "text-foreground"}`}>{mc.title}</p>
-                        <p className={`mt-0.5 text-xs ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>
-                          {mc.completed
-                            ? t("mandatory.completed", "완료")
-                            : [`${t("mandatory.notCompleted", "미완료")} · ${mc.progress}%`, dueLabel].filter(Boolean).join(" · ")}
-                        </p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            {mandatoryCourses.length > MANDATORY_VISIBLE && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="w-full text-xs text-muted-foreground"
-                aria-expanded={showAllMandatory}
-                onClick={() => setShowAllMandatory((v) => !v)}
-              >
-                {showAllMandatory
-                  ? t("mandatory.showLess", "접기")
-                  : `${t("mandatory.showMore", "더 보기")} (${mandatoryCourses.length - MANDATORY_VISIBLE})`}
-              </Button>
-            )}
+            <MandatoryCourseList items={mandatoryCourses} />
           </section>
         )}
 
