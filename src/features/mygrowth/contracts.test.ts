@@ -94,6 +94,12 @@ describe('My Growth 계약: 서버 기능의 공통 조건', () => {
     expect(sql).toMatch(/REVOKE ALL ON public\.mygrowth_cxe_stores FROM PUBLIC, anon, authenticated/);
   });
 
+  it('C9: 「러닝 매니저」 직책 구분은 관리자와 서버 작업만 바꿉니다', () => {
+    const body = sql.split('FUNCTION public.guard_learning_manager_position()')[1].split('END $$')[0];
+    expect(body).toMatch(/auth\.uid\(\) IS NOT NULL[\s\S]*is_learning_manager_position\(OLD\.position\) IS DISTINCT FROM[\s\S]*NOT \(public\.has_role\(auth\.uid\(\),'admin'\)[\s\S]*42501/);
+    expect(sql).toMatch(/CREATE TRIGGER guard_learning_manager_position BEFORE UPDATE OF position ON public\.profiles/);
+  });
+
   it('C11: 새 스토어매니저 코칭명은 화면과 저장소가 같은 3개만 받습니다', () => {
     const trigger = sql.split('FUNCTION public.mygrowth_check_manager_title()')[1].split('END $$')[0];
     const allowed = [...trigger.split('NEW.title NOT IN (')[1].split(')')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);

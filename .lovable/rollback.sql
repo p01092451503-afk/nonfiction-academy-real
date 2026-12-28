@@ -7,6 +7,11 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0081 guard_learning_manager_position (「러닝 매니저」 직책은 관리자만 변경) ─────────
+-- 되돌리면 본인이 직책을 바꿔 러닝리더 권한을 얻을 수 있게 되므로 권장하지 않습니다.
+DROP TRIGGER IF EXISTS guard_learning_manager_position ON public.profiles;
+DROP FUNCTION IF EXISTS public.guard_learning_manager_position();
+
 -- ───────── 0080 mygrowth_survey_anonymous_and_cxe_stores (설문 익명 고정, CXE 매장 설정) ─────────
 -- 되돌리면: 실명 설문을 다시 만들 수 있고, CXE 매장 설정이 지워집니다. 기존 설문·응답은 그대로입니다.
 DROP TRIGGER IF EXISTS mygrowth_surveys_anonymous ON public.mygrowth_surveys;

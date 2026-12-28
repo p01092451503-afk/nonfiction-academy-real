@@ -568,6 +568,13 @@
       "when": 1798424016981,
       "tag": "0080_mygrowth_survey_anonymous_and_cxe_stores",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798424339933,
+      "tag": "0081_guard_learning_manager_position",
+      "breakpoints": true
     }
   ]
 }
