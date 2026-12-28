@@ -2139,6 +2139,48 @@ export type Database = {
           },
         ]
       }
+      mygrowth_coaching_items: {
+        Row: {
+          created_at: string
+          feedback: string | null
+          id: string
+          kind: string
+          observed: string
+          position: number
+          step: string
+          training_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          kind: string
+          observed: string
+          position: number
+          step: string
+          training_id: string
+        }
+        Update: {
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          kind?: string
+          observed?: string
+          position?: number
+          step?: string
+          training_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_coaching_items_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_trainings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_education_team: {
         Row: {
           active: boolean
@@ -4756,6 +4798,22 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      mygrowth_coaching_focus: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          steps: string[]
+          training_id: string
+        }[]
+      }
+      mygrowth_coaching_items_for: {
+        Args: { _training: string }
+        Returns: {
+          feedback: string
+          kind: string
+          observed: string
+          step: string
+        }[]
+      }
       mygrowth_course_company_scope: {
         Args: { _course: string; _tenant: string }
         Returns: boolean
@@ -5023,6 +5081,14 @@ export type Database = {
           title: string
         }[]
       }
+      mygrowth_light_history: {
+        Args: { _year: number }
+        Returns: {
+          keep_count: number
+          problem_count: number
+          step: string
+        }[]
+      }
       mygrowth_manager_coaching_list: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5164,6 +5230,23 @@ export type Database = {
           _branch_id: string
           _coached_on: string
           _content: string
+          _location: string
+          _request_id: string
+          _result: string
+          _started_time: string
+          _target_ids: string[]
+          _title: string
+          _trainer_id: string
+        }
+        Returns: string
+      }
+      mygrowth_record_field_coaching_items: {
+        Args: {
+          _actual_minutes: number
+          _branch_id: string
+          _coached_on: string
+          _content: string
+          _items: Json
           _location: string
           _request_id: string
           _result: string

@@ -2,7 +2,7 @@
 
 - [x] Step 1 메뉴 구조: 직원 5개 메뉴, 트레이너 메뉴 27쪽 구성, My Growth 첫 화면 분리.
 - [x] Step 2 러닝리더 역할 부여·해제(직원관리·지점 관리)·이력·시작 화면.
-- [ ] Step 3 트레이너 코칭 Keep / Problem / Try.
+- [x] Step 3 트레이너 코칭 Keep / Problem / Try 저장·L.I.G.H.T. 이력·집중 성장 영역.
 - [ ] Step 4 스토어매니저 코칭명 3개 고정.
 - [ ] Step 5 필수 과정 대상(수강 승인 + 필수).
 - [ ] Step 6 Learning Leader(6-1 주차별 콘텐츠, 6-2 스케줄·리포트, 6-3 매니저 팔로업·Team Learning).

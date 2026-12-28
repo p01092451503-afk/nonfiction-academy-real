@@ -11,11 +11,14 @@ import { Label } from '@/components/ui/label';
 import CoachingEditor from '../components/CoachingEditor';
 import CoachingText from '../components/CoachingText';
 import TrainingAttendance from '../components/TrainingAttendance';
+import LightItemsEditor from '../components/LightItemsEditor';
+import CoachingItems from '../components/CoachingItems';
+import { filledItems, focusLabel, incompleteItems, lightPayload, type LightItem } from '../lightItems';
 import { coachingRecordIssue, isPostRecord, seoulNow } from '../coachingRecord';
 import { mergeTrainers } from '../trainerOptions';
 import { FormActionBar, QuickPicks, SaveConfirm, StaffPicker, missingItems, touchArea } from '../components/CoachingFormParts';
 
-const blank = () => ({ requestId: crypto.randomUUID(), branch: '', trainer: '', title: '', date: '', time: '', location: '', minutes: '', content: '', result: '', targets: [] as string[] });
+const blank = () => ({ requestId: crypto.randomUUID(), branch: '', trainer: '', title: '', date: '', time: '', location: '', minutes: '', content: '', result: '', targets: [] as string[], items: [] as LightItem[] });
 const selectClass = 'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 
 /** Trainer coaching: recorded after it actually happened. Earlier pre-registered sessions stay listed, marked apart. */
@@ -37,20 +40,23 @@ export default function FieldCoachingRecords() {
     if (list.error) throw list.error;
     const appointed = await supabase.rpc('mygrowth_trainer_options');
     if (appointed.error) throw appointed.error;
-    return { staff: directory.data ?? [], list: list.data ?? [], appointed: appointed.data ?? [] };
+    const focus = await supabase.rpc('mygrowth_coaching_focus');
+    if (focus.error) throw focus.error;
+    return { staff: directory.data ?? [], list: list.data ?? [], appointed: appointed.data ?? [], focus: focus.data ?? [] };
   }});
   const save = useMutation({ mutationFn: async () => {
     const input = { ...form, minutes: Number(form.minutes) };
     const issue = coachingRecordIssue(input);
     if (issue) throw new Error(issue);
-    const { data, error } = await supabase.rpc('mygrowth_record_field_coaching', { _request_id: form.requestId, _branch_id: form.branch, _trainer_id: form.trainer, _title: form.title, _coached_on: form.date, _started_time: form.time, _location: form.location, _actual_minutes: input.minutes, _content: form.content, _result: form.result, _target_ids: form.targets });
+    if (incompleteItems(form.items).length) throw new Error('items');
+    const { data, error } = await supabase.rpc('mygrowth_record_field_coaching_items', { _request_id: form.requestId, _branch_id: form.branch, _trainer_id: form.trainer, _title: form.title, _coached_on: form.date, _started_time: form.time, _location: form.location, _actual_minutes: input.minutes, _content: form.content, _result: form.result, _target_ids: form.targets, _items: lightPayload(form.items) });
     if (error) throw error;
     return data;
   }, onSuccess: async id => {
     await client.invalidateQueries({ queryKey: key });
     setSelected(id); setEditing(false); setForm(blank()); setNotice(k('코칭 기록을 저장했습니다. 코칭받은 직원의 기록에 바로 나타납니다.'));
   }, onError: (e: Error) => setNotice(issueText(e.message)) });
-  const issueText = (issue: string) => issue === 'future' ? k('아직 진행하지 않은 일시입니다. 실제로 진행한 날짜와 시작 시각을 입력해 주십시오.') : issue === 'required' ? k('필수 항목을 모두 입력해 주십시오.') : k('저장하지 못했습니다. 현재 담당 범위와 입력을 확인한 뒤 다시 저장해 주십시오.');
+  const issueText = (issue: string) => issue === 'items' ? k('Keep·Problem 은 단계·관찰 행동·코칭 피드백을, Try 는 단계·실천할 행동을 모두 입력해 주십시오.') : issue === 'future' ? k('아직 진행하지 않은 일시입니다. 실제로 진행한 날짜와 시작 시각을 입력해 주십시오.') : issue === 'required' ? k('필수 항목을 모두 입력해 주십시오.') : k('저장하지 못했습니다. 현재 담당 범위와 입력을 확인한 뒤 다시 저장해 주십시오.');
 
   const data = query.isError ? undefined : query.data;
   const trainers = mergeTrainers(data?.staff ?? [], data?.appointed ?? []);
@@ -62,10 +68,10 @@ export default function FieldCoachingRecords() {
   const now = seoulNow();
   const today = now.date;
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
-  const dirty = Boolean(form.title || form.date || form.time || form.minutes || form.location || form.content || form.result || form.targets.length);
+  const dirty = Boolean(form.title || form.date || form.time || form.minutes || form.location || form.content || form.result || form.targets.length || filledItems(form.items).length);
   const missing = missingItems([[k('코칭 주제'), Boolean(form.title.trim())], [k('지점'), Boolean(form.branch)], [k('코칭한 트레이너'), Boolean(form.trainer)], [k('실제 진행 날짜'), Boolean(form.date)], [k('시작 시각'), Boolean(form.time)], [k('실제 진행 시간 (분)'), Number(form.minutes) >= 1], [k('코칭 장소'), Boolean(form.location.trim())], [k('코칭받은 직원'), form.targets.length > 0], [k('코칭 내용'), Boolean(form.content.trim())], [k('코칭 결과'), Boolean(form.result.trim())]]);
   const submit = () => {
-    const issue = coachingRecordIssue({ ...form, minutes: Number(form.minutes) });
+    const issue = coachingRecordIssue({ ...form, minutes: Number(form.minutes) }) ?? (incompleteItems(form.items).length ? 'items' : null);
     if (issue) { setNotice(issueText(issue)); return; }
     setNotice(''); setConfirming(true);
   };
@@ -107,12 +113,14 @@ export default function FieldCoachingRecords() {
         </div>
         <StaffPicker key={form.branch} title={k('코칭받은 직원')} staff={staff} selected={form.targets} onChange={targets => setForm({ ...form, targets })} branchChosen={Boolean(form.branch)} />
         <div className="grid min-w-0 gap-5">
+          <h3 className="text-lg font-semibold">{k('관찰 및 코칭 기록')}</h3>
+          <LightItemsEditor items={form.items} onChange={items => setForm(f => ({ ...f, items }))} />
           <div className="min-w-0 space-y-2"><Label htmlFor="record-content">{k('코칭 내용')}</Label><p className="text-xs text-muted-foreground">{k('무엇을 보고 어떤 코칭을 했는지 적습니다.')}</p><CoachingEditor id="record-content" required maxLength={5000} rows={6} value={form.content} onChange={content => setForm({ ...form, content })} /></div>
           <div className="min-w-0 space-y-2"><Label htmlFor="record-result">{k('코칭 결과')}</Label><p className="text-xs text-muted-foreground">{k('이번 코칭에서 전달한 피드백과 결과를 적습니다. 직원 실행 계획의 후속 판정과는 별개입니다.')}</p><CoachingEditor id="record-result" required maxLength={5000} rows={6} value={form.result} onChange={result => setForm({ ...form, result })} /></div>
         </div>
       </fieldset>
       <FormActionBar pending={save.isPending} saveLabel={k('코칭 기록 저장')} missing={missing} error={notice} dirty={dirty} onCancel={() => { setEditing(false); setNotice(''); }} />
-      <SaveConfirm open={confirming} onOpenChange={setConfirming} confirmLabel={k('코칭 기록 저장')} onConfirm={() => save.mutate()} rows={[[k('코칭 주제'), form.title], [k('일시'), `${form.date} ${form.time}`], [k('진행 시간'), k('{{n}}분', { n: form.minutes })], [k('지점'), branches.find(b => b.branch_id === form.branch)?.branch_name ?? ''], [k('코칭받은 직원'), staff.filter(p => form.targets.includes(p.user_id)).map(p => p.full_name).join(', ')]]} />
+      <SaveConfirm open={confirming} onOpenChange={setConfirming} confirmLabel={k('코칭 기록 저장')} onConfirm={() => save.mutate()} rows={[[k('코칭 주제'), form.title], [k('일시'), `${form.date} ${form.time}`], [k('진행 시간'), k('{{n}}분', { n: form.minutes })], [k('지점'), branches.find(b => b.branch_id === form.branch)?.branch_name ?? ''], [k('코칭받은 직원'), staff.filter(p => form.targets.includes(p.user_id)).map(p => p.full_name).join(', ')], ['Keep · Problem · Try', (['keep', 'problem', 'try'] as const).map(kind => lightPayload(form.items).filter(i => i.kind === kind).length).join(' · ')]]} />
     </form>
     : selected ? <div className="space-y-6">
       <Button variant="outline" className="h-12 text-base sm:h-10 sm:text-sm" onClick={() => { setSelected(undefined); setNotice(''); }}><ArrowLeft className="h-5 w-5" />{k('코칭 기록 목록')}</Button>
@@ -122,6 +130,7 @@ export default function FieldCoachingRecords() {
           ? [[k('실제 진행 일시'), when(detail)], [k('실제 진행 시간'), k('{{n}}분', { n: detail.actual_minutes ?? 0 })], [k('지점'), detail.branch_name], [k('장소'), detail.location], [k('코칭한 트레이너'), detail.trainer_name], [k('코칭받은 직원'), detail.coached_names.join(', ')]]
           : [[k('일자'), detail.training_date], [k('지점'), detail.branch_name], [k('장소'), detail.location], [k('담당자'), detail.trainer_name], [k('계획 시간'), detail.planned_minutes === null ? k('미기록') : k('{{n}}분', { n: detail.planned_minutes })], [k('실제 시간'), detail.actual_minutes === null ? k('미기록') : k('{{n}}분', { n: detail.actual_minutes })]]
         ).map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 break-words">{value}</dd></div>)}</dl>
+        <CoachingItems trainingId={selected} />
         {isPostRecord(detail) ? <>
           <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 내용')}</h3><CoachingText value={detail.coaching_content} /></section>
           <section className="min-w-0 space-y-2"><h3 className="font-semibold">{k('코칭 결과')}</h3><CoachingText value={detail.coaching_result} /></section>
@@ -139,6 +148,7 @@ export default function FieldCoachingRecords() {
         <div className="flex min-w-0 flex-wrap items-center gap-2"><h2 className="min-w-0 break-words font-semibold">{t.title}</h2>{modeBadge(isPostRecord(t))}</div>
         <p className="mt-1 break-words text-sm text-muted-foreground">{when(t)}{isPostRecord(t) && t.actual_minutes !== null ? ` · ${k('{{n}}분', { n: t.actual_minutes })}` : ''} · {t.branch_name} · {t.trainer_name}</p>
         <p className="mt-1 break-words text-sm text-muted-foreground">{k('코칭받은 직원')}: {t.coached_names.join(', ')}</p>
+        <p className="mt-1 break-words text-sm"><span className="text-muted-foreground">{k('집중 성장 영역')}</span> <span className="font-semibold">{focusLabel(data.focus.find(f => f.training_id === t.id)?.steps ?? []) || '-'}</span></p>
       </div>
       <Button variant="outline" className="h-11 w-full sm:h-10 sm:w-auto" onClick={() => { setSelected(t.id); setNotice(''); }}>{k('상세 보기')}<ChevronRight className="h-4 w-4" /></Button>
     </li>)}</ul>}

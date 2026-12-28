@@ -7,6 +7,14 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0076 mygrowth_coaching_items (Keep/Problem/Try 표 1개와 서버 기능 4개 추가) ─────────
+-- 되돌리면: 저장한 Keep/Problem/Try 항목이 모두 지워집니다. 코칭 기록·내용·결과는 남습니다.
+DROP FUNCTION IF EXISTS public.mygrowth_record_field_coaching_items(uuid,uuid,uuid,text,date,time without time zone,text,integer,text,text,uuid[],jsonb);
+DROP FUNCTION IF EXISTS public.mygrowth_coaching_items_for(uuid);
+DROP FUNCTION IF EXISTS public.mygrowth_light_history(integer);
+DROP FUNCTION IF EXISTS public.mygrowth_coaching_focus();
+DROP TABLE IF EXISTS public.mygrowth_coaching_items;
+
 -- ───────── 0074 learning_leader_role (러닝리더 부여·해제 기능과 이력 추가, 화면 권한 값 1개의 기준 변경) ─────────
 -- 되돌리면: 러닝리더 부여·해제 기능이 동작하지 않고 이력 표가 사라집니다(쌓인 이력 손실). 부여한 「러닝 리더」 권한은 user_roles 에 그대로 남습니다.
 DROP TRIGGER IF EXISTS learning_leader_role_history ON public.user_roles;

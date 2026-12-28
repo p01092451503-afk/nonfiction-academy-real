@@ -80,3 +80,11 @@
 - ensures(해제): teacher 권한만 지움. 남는 권한이 없으면 student 를 넣음. 다른 권한·학습 기록은 그대로.
 - invariant(이력): 어떤 경로로든 teacher 권한이 생기거나 없어지면 `learning_leader_audit`에 누가·언제·누구를·부여/해제가 남음. 이력은 화면에서 직접 읽거나 쓰거나 지울 수 없음.
 - invariant: 일반 직원·러닝리더·비로그인은 42501.
+
+## C10. 트레이너 코칭 Keep / Problem / Try
+
+- 대상: `mygrowth_coaching_items`(RLS 켜짐, 정책·클라이언트 권한 없음).
+- `mygrowth_record_field_coaching_items` requires: C1과 같은 트레이너 코칭 저장 권한(기존 `mygrowth_record_field_coaching`의 검사를 그대로 거침). 항목은 0~30개, 종류 keep/problem/try, 단계 L/I/G/H/T, 관찰(실천) 행동 1~2000자. keep/problem 은 코칭 피드백 1~2000자 필수, try 는 피드백 없음.
+- ensures: 코칭 기록과 항목이 한 번에 저장(하나라도 틀리면 아무것도 저장 안 됨). 기존 코칭 내용·결과 칸은 그대로 저장. 같은 요청 키 + 같은 항목 → 기존 번호, 다른 항목 → 22023.
+- `mygrowth_coaching_items_for`: 참석한 본인, 또는 그 코칭을 볼 수 있는 담당자만. `mygrowth_light_history(연도)`: 호출자 본인의 참석 코칭만, 단계별 keep·problem 건수. `mygrowth_coaching_focus`: 코칭 목록 범위의 problem 단계만.
+- invariant: 기존 코칭 기록은 지우거나 옮기지 않음. 명단 밖·비로그인은 42501. 저장한 항목은 화면에서 고치거나 지울 수 없음.
