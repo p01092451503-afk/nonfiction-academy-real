@@ -575,6 +575,13 @@
       "when": 1798424339933,
       "tag": "0081_guard_learning_manager_position",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798428496535,
+      "tag": "0082_mygrowth_ll_weekly_guide_and_files",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,99 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0082 mygrowth_ll_weekly_guide_and_files (칸 6개·표 1개·서버 기능 추가, 기존 기능 3개 교체) ─────────
+-- 주의: 되돌리면 새 구조로 저장한 Product·Main Topic·주차별 가이드와 관련 자료 목록이 사라집니다. 먼저 건수를 확인하십시오.
+--   SELECT count(*) FROM public.mygrowth_ll_weekly_contents WHERE guide_rows IS NOT NULL;
+--   SELECT count(*) FROM public.mygrowth_ll_files;
+-- 저장소의 실제 파일(mygrowth-materials 의 ll/ 경로)은 지우지 않습니다. 함수 mygrowth-ll-files 도 함께 삭제합니다.
+-- 앱 화면을 0082 이전 버전으로 되돌린 뒤에 실행합니다.
+CREATE OR REPLACE FUNCTION public.mygrowth_ll_content_save(_id uuid, _year integer, _month integer, _week integer, _title text, _content_type text, _items jsonb)
+ RETURNS uuid
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+DECLARE t uuid := public.mygrowth_edu_tenant(); r uuid; clean jsonb;
+BEGIN
+ IF t IS NULL THEN RAISE EXCEPTION '본사 교육팀만 작성할 수 있습니다.' USING ERRCODE='42501'; END IF;
+ IF _year IS NULL OR _year NOT BETWEEN 2000 AND 2100 OR _month IS NULL OR _month NOT BETWEEN 1 AND 12 OR _week IS NULL OR _week NOT BETWEEN 1 AND 6
+   OR length(btrim(coalesce(_title,''))) NOT BETWEEN 1 AND 200 OR coalesce(_content_type,'') NOT IN ('new','review')
+   OR _items IS NULL OR jsonb_typeof(_items)<>'array' OR jsonb_array_length(_items) NOT BETWEEN 1 AND 20
+   OR EXISTS(SELECT 1 FROM jsonb_array_elements(_items) e WHERE jsonb_typeof(e)<>'object' OR NOT (
+       (e->>'type'='text' AND length(btrim(coalesce(e->>'body',''))) BETWEEN 1 AND 500)
+       OR (e->>'type'='course' AND EXISTS(SELECT 1 FROM public.courses c WHERE c.id::text=e->>'course_id' AND c.status='published')))) THEN
+   RAISE EXCEPTION '주차와 제목, 내용을 확인해 주십시오.' USING ERRCODE='22023';
+ END IF;
+ SELECT jsonb_agg(CASE WHEN e->>'type'='text' THEN jsonb_build_object('type','text','body',btrim(e->>'body'))
+   ELSE jsonb_build_object('type','course','course_id',e->>'course_id') END ORDER BY n) INTO clean
+   FROM jsonb_array_elements(_items) WITH ORDINALITY x(e,n);
+ IF _id IS NULL THEN
+  INSERT INTO public.mygrowth_ll_weekly_contents(tenant_id,year,month,week,title,content_type,items,created_by)
+  VALUES(t,_year,_month,_week,btrim(_title),_content_type,clean,auth.uid()) RETURNING id INTO r;
+ ELSE
+  UPDATE public.mygrowth_ll_weekly_contents SET year=_year,month=_month,week=_week,title=btrim(_title),content_type=_content_type,items=clean,updated_at=now()
+   WHERE id=_id AND tenant_id=t AND archived_at IS NULL RETURNING id INTO r;
+  IF r IS NULL THEN RAISE EXCEPTION '콘텐츠를 찾을 수 없습니다.' USING ERRCODE='42501'; END IF;
+ END IF;
+ RETURN r;
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.mygrowth_ll_content_list(_year integer, _month integer)
+ RETURNS TABLE(id uuid, year integer, month integer, week integer, title text, content_type text, items jsonb)
+ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+DECLARE t uuid := public.mygrowth_ll_viewer_tenant();
+BEGIN
+ IF t IS NULL THEN RAISE EXCEPTION '접근 권한이 없습니다.' USING ERRCODE='42501'; END IF;
+ RETURN QUERY SELECT w.id, w.year, w.month, w.week, w.title, w.content_type,
+   (SELECT jsonb_agg(CASE WHEN e->>'type'='course' THEN e || jsonb_build_object('title', c.title) ELSE e END ORDER BY n)
+      FROM jsonb_array_elements(w.items) WITH ORDINALITY x(e,n)
+      LEFT JOIN public.courses c ON c.id::text=e->>'course_id' AND c.status='published')
+   FROM public.mygrowth_ll_weekly_contents w
+   WHERE w.tenant_id=t AND w.archived_at IS NULL AND w.year=_year AND (_month IS NULL OR w.month=_month)
+   ORDER BY w.month DESC, w.week DESC, w.created_at DESC;
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.mygrowth_ll_schedule_save(_date date, _kind text, _content_id uuid, _attendee_ids uuid[], _note text)
+ RETURNS uuid
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+DECLARE mine uuid := public.mygrowth_ll_leader_branch(); t uuid; r uuid; people uuid[];
+BEGIN
+ IF mine IS NULL THEN RAISE EXCEPTION '러닝리더만 본인 매장 일정을 작성할 수 있습니다.' USING ERRCODE='42501'; END IF;
+ SELECT tenant_id INTO t FROM public.mygrowth_staff_registry WHERE user_id=auth.uid();
+ SELECT coalesce(array_agg(DISTINCT u ORDER BY u),'{}') INTO people FROM unnest(coalesce(_attendee_ids,'{}')) u;
+ IF _date IS NULL OR coalesce(_kind,'') NOT IN ('relay','off') OR length(coalesce(_note,''))>1000
+   OR (_kind='off' AND (_content_id IS NOT NULL OR cardinality(people)>0)) OR array_position(people,NULL) IS NOT NULL THEN
+   RAISE EXCEPTION '날짜와 유형을 확인해 주십시오.' USING ERRCODE='22023';
+ END IF;
+ IF EXISTS(SELECT 1 FROM unnest(people) u WHERE u NOT IN (SELECT s.user_id FROM public.mygrowth_ll_staff() s)) THEN
+   RAISE EXCEPTION '본인 매장의 현재 직원만 선택할 수 있습니다.' USING ERRCODE='42501';
+ END IF;
+ IF _content_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.mygrowth_ll_weekly_contents w WHERE w.id=_content_id AND w.tenant_id=t AND w.archived_at IS NULL) THEN
+   RAISE EXCEPTION '콘텐츠를 확인해 주십시오.' USING ERRCODE='22023';
+ END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('ll_schedule:'||mine::text||_date::text,0));
+ UPDATE public.mygrowth_ll_schedules SET leader_id=auth.uid(), kind=_kind, content_id=_content_id, attendee_ids=people, note=nullif(btrim(coalesce(_note,'')),''), updated_at=now()
+   WHERE branch_id=mine AND schedule_date=_date AND canceled_at IS NULL RETURNING id INTO r;
+ IF r IS NULL THEN
+  INSERT INTO public.mygrowth_ll_schedules(tenant_id,branch_id,leader_id,schedule_date,kind,content_id,attendee_ids,note)
+  VALUES(t,mine,auth.uid(),_date,_kind,_content_id,people,nullif(btrim(coalesce(_note,'')),'')) RETURNING id INTO r;
+ END IF;
+ RETURN r;
+END $function$;
+
+DROP FUNCTION IF EXISTS public.mygrowth_ll_guide_save(uuid,integer,integer,text,text,text,text,jsonb,boolean);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_guide_list(integer,integer,text);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_file_reserve(uuid,text,bigint);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_file_access(uuid);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_file_archive(uuid);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_can_edit(uuid);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_country_visible(text);
+DROP TABLE IF EXISTS public.mygrowth_ll_files;
+ALTER TABLE public.mygrowth_ll_weekly_contents DROP CONSTRAINT IF EXISTS mygrowth_ll_weekly_contents_guide_check;
+ALTER TABLE public.mygrowth_ll_weekly_contents DROP COLUMN IF EXISTS guide_rows, DROP COLUMN IF EXISTS common_apply,
+  DROP COLUMN IF EXISTS monthly_meeting, DROP COLUMN IF EXISTS main_topic, DROP COLUMN IF EXISTS product, DROP COLUMN IF EXISTS target_country;
+DROP FUNCTION IF EXISTS public.mygrowth_ll_guide_rows_valid(jsonb);
+
 -- ───────── 0081 guard_learning_manager_position (「러닝 매니저」 직책은 관리자만 변경) ─────────
 -- 되돌리면 본인이 직책을 바꿔 러닝리더 권한을 얻을 수 있게 되므로 권장하지 않습니다.
 DROP TRIGGER IF EXISTS guard_learning_manager_position ON public.profiles;

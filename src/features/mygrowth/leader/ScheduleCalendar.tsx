@@ -10,7 +10,8 @@ import { k } from '../uiText';
 import { QueryState } from '../screens/Shared';
 import { useLeaderSchedule, type ScheduleEntry } from './data';
 import { monthCells } from './period';
-import { useWeeklyContents } from './WeeklyContents';
+import { useGuides } from './WeeklyContents';
+import { weeksLabel } from './GuideView';
 
 const selectClass = 'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
 const kindLabel = (kind: 'relay' | 'off') => (kind === 'relay' ? k('전파교육') : k('휴무'));
@@ -24,7 +25,7 @@ function DayEditor({ date, entry, year, month, onDone }: { date: string; entry?:
   const [people, setPeople] = useState<string[]>(entry?.attendees?.map((a) => a.user_id) ?? []);
   const [note, setNote] = useState(entry?.note ?? '');
   const [error, setError] = useState('');
-  const contents = useWeeklyContents(year, month);
+  const contents = useGuides(year, month);
   const staff = useQuery({ queryKey: ['mygrowth-ll-staff', user?.id], enabled: Boolean(user?.id), staleTime: 0, gcTime: 0, retry: false, queryFn: async () => { const { data, error: e } = await supabase.rpc('mygrowth_ll_staff'); if (e) throw e; return data ?? []; } });
   const refresh = async () => { await client.invalidateQueries({ queryKey: ['mygrowth-ll-schedule'] }); await client.invalidateQueries({ queryKey: ['mygrowth-ll-branches'] }); };
   const save = useMutation({
@@ -47,7 +48,7 @@ function DayEditor({ date, entry, year, month, onDone }: { date: string; entry?:
       <div className="min-w-0 space-y-2"><Label htmlFor="ll-kind">{k('유형')}</Label><select id="ll-kind" className={selectClass} value={kind} onChange={(e) => setKind(e.target.value as 'relay' | 'off')}><option value="relay">{k('전파교육')}</option><option value="off">{k('휴무')}</option></select></div>
       {kind === 'relay' && (
         <>
-          <div className="min-w-0 space-y-2"><Label htmlFor="ll-content">{k('주차별 콘텐츠 · 선택')}</Label><select id="ll-content" className={selectClass} value={content} onChange={(e) => setContent(e.target.value)}><option value="">{k('선택 안 함')}</option>{(contents.data ?? []).map((c) => <option key={c.id} value={c.id}>{k('{{month}}월 {{week}}주차', { month: c.month, week: c.week })} · {c.title}</option>)}</select></div>
+          <div className="min-w-0 space-y-2"><Label htmlFor="ll-content">{k('주차별 콘텐츠 · 선택')}</Label><select id="ll-content" className={selectClass} value={content} onChange={(e) => setContent(e.target.value)}><option value="">{k('선택 안 함')}</option>{(contents.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.product} · {weeksLabel(c.guide_rows)}</option>)}</select></div>
           <fieldset className="min-w-0 space-y-2">
             <legend className="text-sm font-medium">{k('참석 직원')} <span className="text-muted-foreground">{people.length}{k('명 선택')}</span></legend>
             {staff.isError ? <p role="alert" className="text-sm text-muted-foreground">{k('직원 목록을 불러오지 못했습니다.')}</p>

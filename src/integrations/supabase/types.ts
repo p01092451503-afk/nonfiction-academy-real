@@ -2719,6 +2719,54 @@ export type Database = {
           },
         ]
       }
+      mygrowth_ll_files: {
+        Row: {
+          archived_at: string | null
+          archived_by: string | null
+          bytes: number
+          content_id: string
+          created_at: string
+          filename: string
+          id: string
+          object_path: string
+          ready: boolean
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
+          bytes: number
+          content_id: string
+          created_at?: string
+          filename: string
+          id?: string
+          object_path: string
+          ready?: boolean
+          uploaded_by: string
+        }
+        Update: {
+          archived_at?: string | null
+          archived_by?: string | null
+          bytes?: number
+          content_id?: string
+          created_at?: string
+          filename?: string
+          id?: string
+          object_path?: string
+          ready?: boolean
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_ll_files_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "mygrowth_ll_weekly_contents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_ll_report_feedback: {
         Row: {
           author_id: string
@@ -2878,12 +2926,18 @@ export type Database = {
       mygrowth_ll_weekly_contents: {
         Row: {
           archived_at: string | null
+          common_apply: boolean
           content_type: string
           created_at: string
           created_by: string
+          guide_rows: Json | null
           id: string
           items: NonNullable<Json>
+          main_topic: string | null
           month: number
+          monthly_meeting: string | null
+          product: string | null
+          target_country: string | null
           tenant_id: string
           title: string
           updated_at: string
@@ -2893,12 +2947,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          common_apply?: boolean
           content_type: string
           created_at?: string
           created_by: string
+          guide_rows?: Json | null
           id?: string
           items: NonNullable<Json>
+          main_topic?: string | null
           month: number
+          monthly_meeting?: string | null
+          product?: string | null
+          target_country?: string | null
           tenant_id: string
           title: string
           updated_at?: string
@@ -2907,12 +2967,18 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          common_apply?: boolean
           content_type?: string
           created_at?: string
           created_by?: string
+          guide_rows?: Json | null
           id?: string
           items?: NonNullable<Json>
+          main_topic?: string | null
           month?: number
+          monthly_meeting?: string | null
+          product?: string | null
+          target_country?: string | null
           tenant_id?: string
           title?: string
           updated_at?: string
@@ -5360,6 +5426,7 @@ export type Database = {
           schedule_count: number
         }[]
       }
+      mygrowth_ll_can_edit: { Args: { _content: string }; Returns: boolean }
       mygrowth_ll_content_archive: { Args: { _id: string }; Returns: undefined }
       mygrowth_ll_content_list: {
         Args: { _month: number; _year: number }
@@ -5385,12 +5452,53 @@ export type Database = {
         }
         Returns: string
       }
+      mygrowth_ll_country_visible: {
+        Args: { _country: string }
+        Returns: boolean
+      }
       mygrowth_ll_course_search: {
         Args: { _keyword: string }
         Returns: {
           id: string
           title: string
         }[]
+      }
+      mygrowth_ll_file_access: { Args: { _file: string }; Returns: Json }
+      mygrowth_ll_file_archive: { Args: { _file: string }; Returns: undefined }
+      mygrowth_ll_file_reserve: {
+        Args: { _bytes: number; _content: string; _filename: string }
+        Returns: Json
+      }
+      mygrowth_ll_guide_list: {
+        Args: { _country: string; _month: number; _year: number }
+        Returns: {
+          common_apply: boolean
+          created_at: string
+          files: Json
+          guide_rows: Json
+          id: string
+          main_topic: string
+          month: number
+          monthly_meeting: string
+          product: string
+          target_country: string
+          year: number
+        }[]
+      }
+      mygrowth_ll_guide_rows_valid: { Args: { _rows: Json }; Returns: boolean }
+      mygrowth_ll_guide_save: {
+        Args: {
+          _common: boolean
+          _country: string
+          _id: string
+          _main_topic: string
+          _meeting: string
+          _month: number
+          _product: string
+          _rows: Json
+          _year: number
+        }
+        Returns: string
       }
       mygrowth_ll_leader_branch: {
         Args: Record<PropertyKey, never>

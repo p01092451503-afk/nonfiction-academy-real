@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { koreanToday } from '../resultEntry';
 
 /** 주소(?year=&month=)의 연·월. 없거나 잘못되면 한국 시간의 이번 달. */
@@ -20,8 +19,3 @@ export function monthCells(year: number, month: number): (string | null)[] {
   const pad = (n: number) => String(n).padStart(2, '0');
   return [...Array.from({ length: first }, () => null), ...Array.from({ length: days }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`)];
 }
-
-export const contentItemSchema = z.object({ type: z.enum(['course', 'text']), course_id: z.string().optional(), title: z.string().nullable().optional(), body: z.string().optional() });
-export type ContentItem = z.infer<typeof contentItemSchema>;
-export const contentSchema = z.object({ id: z.string(), year: z.number(), month: z.number(), week: z.number(), title: z.string(), content_type: z.enum(['new', 'review']), items: z.array(contentItemSchema) });
-export type WeeklyContent = z.infer<typeof contentSchema>;

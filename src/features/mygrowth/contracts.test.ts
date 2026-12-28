@@ -94,6 +94,20 @@ describe('My Growth 계약: 서버 기능의 공통 조건', () => {
     expect(sql).toMatch(/REVOKE ALL ON public\.mygrowth_cxe_stores FROM PUBLIC, anon, authenticated/);
   });
 
+  it('C15: 주차별 콘텐츠·관련 자료는 교육팀만 쓰고, 조회는 국가 범위를 거칩니다', () => {
+    // 마지막으로 정의한 본문(권한 문장이 아니라 CREATE 문)을 봅니다.
+    const body = (name: string) => [...sql.matchAll(new RegExp(`CREATE (?:OR REPLACE )?FUNCTION public\\.${name}\\([\\s\\S]*?\\$function\\$([\\s\\S]*?)\\$function\\$`, 'g'))].at(-1)![1];
+    for (const name of ['mygrowth_ll_guide_save', 'mygrowth_ll_file_reserve', 'mygrowth_ll_file_archive']) {
+      expect(body(name)).toMatch(/mygrowth_edu_tenant\(\)[\s\S]*42501/);
+    }
+    for (const name of ['mygrowth_ll_guide_list', 'mygrowth_ll_content_list', 'mygrowth_ll_file_access', 'mygrowth_ll_schedule_save']) {
+      expect(body(name)).toContain('mygrowth_ll_country_visible(');
+    }
+    expect(sql).toMatch(/REVOKE ALL ON public\.mygrowth_ll_files FROM PUBLIC, anon, authenticated/);
+    expect(sql).toMatch(/ALTER TABLE public\.mygrowth_ll_files ENABLE ROW LEVEL SECURITY/);
+    expect(sql).not.toMatch(/CREATE POLICY[^;]*mygrowth_ll_files/);
+  });
+
   it('C9: 「러닝 매니저」 직책 구분은 관리자와 서버 작업만 바꿉니다', () => {
     const body = sql.split('FUNCTION public.guard_learning_manager_position()')[1].split('END $$')[0];
     expect(body).toMatch(/auth\.uid\(\) IS NOT NULL[\s\S]*is_learning_manager_position\(OLD\.position\) IS DISTINCT FROM[\s\S]*NOT \(public\.has_role\(auth\.uid\(\),'admin'\)[\s\S]*42501/);
