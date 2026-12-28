@@ -7,6 +7,11 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0077 mygrowth_manager_coaching_titles (새 스토어매니저 코칭의 코칭명 3개 제한) ─────────
+-- 되돌리면: 코칭명 제한만 풀립니다. 자료 변화 없음.
+DROP TRIGGER IF EXISTS mygrowth_manager_title_check ON public.mygrowth_trainings;
+DROP FUNCTION IF EXISTS public.mygrowth_check_manager_title();
+
 -- ───────── 0076 mygrowth_coaching_items (Keep/Problem/Try 표 1개와 서버 기능 4개 추가) ─────────
 -- 되돌리면: 저장한 Keep/Problem/Try 항목이 모두 지워집니다. 코칭 기록·내용·결과는 남습니다.
 DROP FUNCTION IF EXISTS public.mygrowth_record_field_coaching_items(uuid,uuid,uuid,text,date,time without time zone,text,integer,text,text,uuid[],jsonb);

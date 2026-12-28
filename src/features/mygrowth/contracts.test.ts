@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MANAGER_COACHING_TITLES } from './resultEntry';
 
 /**
  * .lovable/contracts.md 의 공통 조건(I1·I2·I3)을 저장 구조 변경 파일에서 직접 확인합니다.
@@ -70,5 +71,12 @@ describe('My Growth 계약: 서버 기능의 공통 조건', () => {
     }
     expect(sql).toMatch(/REVOKE ALL ON public\.learning_leader_audit FROM PUBLIC, anon, authenticated/);
     expect(sql).not.toMatch(/CREATE POLICY[^;]*learning_leader_audit/);
+  });
+
+  it('C11: 새 스토어매니저 코칭명은 화면과 저장소가 같은 3개만 받습니다', () => {
+    const trigger = sql.split('FUNCTION public.mygrowth_check_manager_title()')[1].split('END $$')[0];
+    const allowed = [...trigger.split('NEW.title NOT IN (')[1].split(')')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(allowed).toEqual(['세일즈 및 고객응대', '직급별 역량 및 팀워크', '오퍼레이션']);
+    expect([...MANAGER_COACHING_TITLES]).toEqual(allowed);
   });
 });

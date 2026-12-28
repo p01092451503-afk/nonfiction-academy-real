@@ -23,3 +23,5 @@ export function parseResultEntry(date: string, actual: string, now = new Date())
     actual: z.string().trim().min(1).transform(Number).pipe(z.number().int().positive().max(MAX_SESSION_MINUTES)),
   }).parse({ date, actual });
 }
+/** 스토어매니저 코칭명(2026-12-22 고객 회신 6번). 서버도 이 3개만 저장합니다. */
+export const MANAGER_COACHING_TITLES = ['세일즈 및 고객응대', '직급별 역량 및 팀워크', '오퍼레이션'] as const;
