@@ -11,11 +11,12 @@ const dir = join(process.cwd(), 'drizzle/migrations');
 const files = readdirSync(dir).filter((f) => /^\d{4}_.*\.sql$/.test(f) && Number(f.slice(0, 4)) >= 67).sort();
 const sql = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
 
-const GATES = /is_mygrowth_reviewer\(|mygrowth_edu_tenant\(|mygrowth_session_scope\(|mygrowth_owner_read_target\(|mygrowth_employee_read_scope\(|mygrowth_material_scope\(|mygrowth_create_manager_coaching\(/;
+const GATES = /is_mygrowth_reviewer\(|mygrowth_edu_tenant\(|mygrowth_session_scope\(|mygrowth_owner_read_target\(|mygrowth_employee_read_scope\(|mygrowth_material_scope\(|mygrowth_create_manager_coaching\(|mygrowth_ll_viewer_tenant\(|mygrowth_ll_leader_branch\(/;
 
 function definerFunctions() {
   const out: { name: string; body: string; created: boolean }[] = [];
-  const re = /CREATE (OR REPLACE )?FUNCTION public\.(mygrowth_[a-z_]+)\(([\s\S]*?)\$function\$([\s\S]*?)\$function\$/g;
+  // 한 기능의 머리말이 다음 CREATE 까지 넘어가지 않게 합니다($$ 로 쓴 다른 기능을 잘못 묶지 않도록).
+  const re = /CREATE (OR REPLACE )?FUNCTION public\.(mygrowth_[a-z_]+)\(((?:(?!CREATE )[\s\S])*?)\$function\$([\s\S]*?)\$function\$/g;
   for (let m = re.exec(sql); m; m = re.exec(sql)) {
     if (/SECURITY DEFINER/.test(m[3])) out.push({ name: m[2], body: m[4], created: !m[1] });
   }

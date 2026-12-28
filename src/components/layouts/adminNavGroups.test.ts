@@ -30,7 +30,7 @@ describe("트레이너 메뉴", () => {
     expect(menu[0].items.map((i) => i.label)).toEqual(["대시보드", "직원별 성장 현황"]);
     expect(menu[1].items.map((i) => i.label)).toEqual(["이러닝 대시보드", "온라인 강의 관리", "학습 관리", "학습 트랙 관리", "수강승인", "동영상 관리", "다국어 관리", "이관 학습 이력"]);
     expect(menu[2].items.map((i) => i.label)).toEqual(["과정 관리", "교육 피드백", "교육 자료 관리"]);
-    expect(menu[3].items.map((i) => i.label)).toEqual(["트레이너 코칭 관리&등록", "스토어 매니저 코칭 관리"]);
+    expect(menu[3].items.map((i) => i.label)).toEqual(["트레이너 코칭 관리&등록", "스토어 매니저 코칭 관리", "Learning Leader 관리"]);
     expect(menu[4].items.slice(0, 4).map((i) => i.label)).toEqual(["직원관리", "지점 관리", "지점 담당자 지정", "알림 관리"]);
   });
 

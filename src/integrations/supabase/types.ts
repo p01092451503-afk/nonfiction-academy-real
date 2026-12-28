@@ -2686,6 +2686,60 @@ export type Database = {
           },
         ]
       }
+      mygrowth_ll_weekly_contents: {
+        Row: {
+          archived_at: string | null
+          content_type: string
+          created_at: string
+          created_by: string
+          id: string
+          items: NonNullable<Json>
+          month: number
+          tenant_id: string
+          title: string
+          updated_at: string
+          week: number
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          content_type: string
+          created_at?: string
+          created_by: string
+          id?: string
+          items: NonNullable<Json>
+          month: number
+          tenant_id: string
+          title: string
+          updated_at?: string
+          week: number
+          year: number
+        }
+        Update: {
+          archived_at?: string | null
+          content_type?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          items?: NonNullable<Json>
+          month?: number
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          week?: number
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_ll_weekly_contents_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_manager_coaching: {
         Row: {
           feedback: string
@@ -5088,6 +5142,46 @@ export type Database = {
           problem_count: number
           step: string
         }[]
+      }
+      mygrowth_ll_content_archive: { Args: { _id: string }; Returns: undefined }
+      mygrowth_ll_content_list: {
+        Args: { _month: number; _year: number }
+        Returns: {
+          content_type: string
+          id: string
+          items: Json
+          month: number
+          title: string
+          week: number
+          year: number
+        }[]
+      }
+      mygrowth_ll_content_save: {
+        Args: {
+          _content_type: string
+          _id: string
+          _items: Json
+          _month: number
+          _title: string
+          _week: number
+          _year: number
+        }
+        Returns: string
+      }
+      mygrowth_ll_course_search: {
+        Args: { _keyword: string }
+        Returns: {
+          id: string
+          title: string
+        }[]
+      }
+      mygrowth_ll_leader_branch: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      mygrowth_ll_viewer_tenant: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       mygrowth_manager_coaching_list: {
         Args: Record<PropertyKey, never>

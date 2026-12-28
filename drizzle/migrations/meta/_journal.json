@@ -547,6 +547,13 @@
       "when": 1798423072979,
       "tag": "0077_mygrowth_manager_coaching_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798423309980,
+      "tag": "0078_mygrowth_learning_leader_contents",
+      "breakpoints": true
     }
   ]
 }

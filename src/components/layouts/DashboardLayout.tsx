@@ -9,7 +9,7 @@ import {
   PanelLeftClose, PanelLeftOpen, ChevronsLeftRight, ChevronsRightLeft, Languages, Layers, Archive, Smartphone,
   Info, Globe2, Database, BookMarked,
   Sprout,
-  TrendingUp,
+  TrendingUp, UsersRound,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ const MENU_ICONS: Record<string, React.ElementType> = {
   dashboard: LayoutDashboard, catalog: Compass, myTracks: Layers, board: FileText, appInstall: Smartphone, myPage: UserCircle,
   growthHome: Sprout, growthStaff: Users, growthTeam: Building2, growthFollowup: ClipboardCheck, growthManager: ClipboardCheck, growthReport: BarChart3,
   growthStats: TrendingUp, growthStaffStatus: Users, growthCourses: BookOpen, growthSurveys: ClipboardList, growthMaterials: FileText,
-  growthVisitCoaching: ClipboardCheck, growthCoachingAdmin: ClipboardCheck, growthAppointments: Building2, growthStatus: ListChecks, growthReviewAccess: ShieldCheck,
+  growthVisitCoaching: ClipboardCheck, growthLeaderAdmin: UsersRound, growthLeader: UsersRound, growthTeamLearning: GraduationCap, growthLeaderFollowup: ClipboardList, growthCoachingAdmin: ClipboardCheck, growthAppointments: Building2, growthStatus: ListChecks, growthReviewAccess: ShieldCheck,
   courseManagement: BookOpen, learningManagement: GraduationCap, trackManagement: Layers, enrollmentManagement: ClipboardCheck,
   videoManagement: Video, i18nManagement: Languages, migrationRecords: Database, userManagement: Users, branchManagement: Building2,
   notificationManagement: Bell, announcementManagement: Megaphone, boardManagement: FileText, settings: Settings,

@@ -7,6 +7,16 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0078 mygrowth_learning_leader_contents (주차별 콘텐츠 표 1개와 서버 기능 추가) ─────────
+-- 되돌리면: 작성한 주차별 콘텐츠가 모두 지워집니다. 0079 를 먼저 되돌려야 합니다.
+DROP FUNCTION IF EXISTS public.mygrowth_ll_content_list(integer,integer);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_content_archive(uuid);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_content_save(uuid,integer,integer,integer,text,text,jsonb);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_course_search(text);
+DROP FUNCTION IF EXISTS public.mygrowth_ll_viewer_tenant();
+DROP FUNCTION IF EXISTS public.mygrowth_ll_leader_branch();
+DROP TABLE IF EXISTS public.mygrowth_ll_weekly_contents;
+
 -- ───────── 0077 mygrowth_manager_coaching_titles (새 스토어매니저 코칭의 코칭명 3개 제한) ─────────
 -- 되돌리면: 코칭명 제한만 풀립니다. 자료 변화 없음.
 DROP TRIGGER IF EXISTS mygrowth_manager_title_check ON public.mygrowth_trainings;

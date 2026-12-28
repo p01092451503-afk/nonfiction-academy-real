@@ -64,6 +64,7 @@ export function buildConsoleMenu({ adminAccess, growthRoot, canAppoint, canEduca
       items: [
         ...when(canEducate, item("growthVisitCoaching", "트레이너 코칭 관리&등록", `${growthRoot}/workspace/coaching`)),
         ...when(administrator, item("growthCoachingAdmin", "스토어 매니저 코칭 관리", `${growthRoot}/workspace/manager-coaching`)),
+        ...when(canAppoint, item("growthLeaderAdmin", "Learning Leader 관리", `${growthRoot}/learning-leader`)),
       ],
     },
     // TODO(회신 12번 대기): CXE 고객 경험 진단 묶음(전사&권역 대시보드 / 매장별 심층 분석 / 액션 플랜 & 코칭)은 화면을 만들 때 넣습니다.
