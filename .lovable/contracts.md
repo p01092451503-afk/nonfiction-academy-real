@@ -108,3 +108,9 @@
 - 새 서버 기능은 6-2(C12)의 일정·리포트 기능뿐이며, 매니저 팔로업은 같은 조회 기능을 `detail`(본인 매장) 범위로만 보여 줍니다.
 - Team Learning 은 새 저장·조회 기능이 없고 기존 `dashboard_metrics`·`dashboard_learner_details`(본인 지점 범위, C8 호출자 검사)를 그대로 씁니다.
 - invariant: 매니저 화면에는 작성·취소·피드백 입력이 없고, 서버도 거부합니다(시험 `contract-tests/08_ll_schedule_report.result.txt`).
+
+## C14. 설문 익명 고정 · CXE 매장 설정 (회신 10·8번)
+
+- 설문: ensures 새 설문은 `anonymous=true` 로만 저장(22023), 이미 만든 설문의 익명 설정은 바꿀 수 없음(22023). 저장 구조의 트리거가 모든 저장 경로를 검사. invariant: 기존 설문·응답은 바꾸지 않음.
+- CXE 설정 표 `mygrowth_cxe_stores`: RLS 켜짐, 정책·클라이언트 권한 없음. 지점 자료(`departments`)는 수정하지 않음.
+- `mygrowth_cxe_store_list` / `mygrowth_cxe_store_save` requires: 검수 명단의 본사 교육팀(그 밖은 42501). 저장은 활성 매장(상위 지점)만, CXE 매장명 100자 이내이며 한 이름은 한 매장에만(23505).

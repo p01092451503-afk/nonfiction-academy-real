@@ -84,6 +84,16 @@ describe('My Growth 계약: 서버 기능의 공통 조건', () => {
     expect(sql).not.toMatch(/CREATE POLICY[^;]*mygrowth_ll_/);
   });
 
+  it('C14: 새 설문은 익명만 받고, CXE 매장 설정은 교육팀만 다룹니다', () => {
+    const trigger = sql.split('FUNCTION public.mygrowth_check_survey_anonymous()')[1].split('END $function$')[0];
+    expect(trigger).toMatch(/TG_OP='INSERT' AND NEW\.anonymous IS DISTINCT FROM true/);
+    expect(trigger).toMatch(/NEW\.anonymous IS DISTINCT FROM OLD\.anonymous/);
+    for (const name of ['mygrowth_cxe_store_list', 'mygrowth_cxe_store_save']) {
+      expect(sql.split(`FUNCTION public.${name}(`)[1].split('END $function$')[0]).toMatch(/mygrowth_edu_tenant\(\) IS NULL[\s\S]*42501/);
+    }
+    expect(sql).toMatch(/REVOKE ALL ON public\.mygrowth_cxe_stores FROM PUBLIC, anon, authenticated/);
+  });
+
   it('C11: 새 스토어매니저 코칭명은 화면과 저장소가 같은 3개만 받습니다', () => {
     const trigger = sql.split('FUNCTION public.mygrowth_check_manager_title()')[1].split('END $$')[0];
     const allowed = [...trigger.split('NEW.title NOT IN (')[1].split(')')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);

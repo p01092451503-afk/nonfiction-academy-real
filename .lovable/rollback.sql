@@ -7,6 +7,14 @@
 -- ═════════ 2차 개발(2026-12-28) ═════════
 -- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
 
+-- ───────── 0080 mygrowth_survey_anonymous_and_cxe_stores (설문 익명 고정, CXE 매장 설정) ─────────
+-- 되돌리면: 실명 설문을 다시 만들 수 있고, CXE 매장 설정이 지워집니다. 기존 설문·응답은 그대로입니다.
+DROP TRIGGER IF EXISTS mygrowth_surveys_anonymous ON public.mygrowth_surveys;
+DROP FUNCTION IF EXISTS public.mygrowth_check_survey_anonymous();
+DROP FUNCTION IF EXISTS public.mygrowth_cxe_store_save(uuid,boolean,text);
+DROP FUNCTION IF EXISTS public.mygrowth_cxe_store_list();
+DROP TABLE IF EXISTS public.mygrowth_cxe_stores;
+
 -- ───────── 0079 mygrowth_learning_leader_schedules_reports (일정·리포트·피드백 표 3개와 서버 기능) ─────────
 -- 되돌리면: 러닝리더의 일정·리포트와 트레이너 피드백이 모두 지워집니다.
 DROP FUNCTION IF EXISTS public.mygrowth_ll_report_feedback_add(uuid,text);

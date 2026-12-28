@@ -2181,6 +2181,39 @@ export type Database = {
           },
         ]
       }
+      mygrowth_cxe_stores: {
+        Row: {
+          branch_id: string
+          cxe_name: string | null
+          enabled: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          branch_id: string
+          cxe_name?: string | null
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          cxe_name?: string | null
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mygrowth_cxe_stores_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: true
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mygrowth_education_team: {
         Row: {
           active: boolean
@@ -5123,6 +5156,22 @@ export type Database = {
       mygrowth_current_owner_target: {
         Args: { _training: string }
         Returns: boolean
+      }
+      mygrowth_cxe_store_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          branch_id: string
+          branch_name: string
+          configured: boolean
+          country: string
+          cxe_name: string
+          enabled: boolean
+          updated_at: string
+        }[]
+      }
+      mygrowth_cxe_store_save: {
+        Args: { _branch: string; _cxe_name: string; _enabled: boolean }
+        Returns: undefined
       }
       mygrowth_edu_tenant: { Args: Record<PropertyKey, never>; Returns: string }
       mygrowth_elearning_reference: {

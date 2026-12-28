@@ -7,7 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,7 +20,7 @@ import QuestionEditor from './QuestionEditor';
 import { surveyKey, templateKey, useSurveyResults, useSurveys, useSurveyTemplates, type SurveyRow, type SurveyTemplate } from './surveyData';
 
 type Draft = { id: string | null; training: string; template: string; title: string; description: string; questions: SurveyQuestion[]; anonymous: boolean; status: 'open' | 'closed'; locked: boolean };
-const blank = (): Draft => ({ id: null, training: '', template: '', title: '', description: '', questions: [newQuestion()], anonymous: false, status: 'open', locked: false });
+const blank = (): Draft => ({ id: null, training: '', template: '', title: '', description: '', questions: [newQuestion()], anonymous: true, status: 'open', locked: false });
 const saveError = (e: { code?: string; message?: string }) => e.code === '42501' ? k('저장 권한이 없습니다. 본사 교육팀 권한을 확인해 주십시오.') : e.code === '23505' ? k('이 교육에는 이미 설문이 있습니다.') : e.code === '22023' ? (e.message || k('설문 제목과 문항을 확인해 주십시오.')) : k('저장하지 못했습니다. 다시 시도해 주십시오.');
 
 /** 집합 교육 설문 관리(2026-12-08 검수 T5): 설문 목록·생성과 템플릿 등록·수정·복제. 기존 온라인 강의용 설문과는 별개입니다. */
@@ -66,7 +65,7 @@ export default function SurveyAdmin() { useTranslation();
       </div>}
       <div className="min-w-0 space-y-2"><Label htmlFor="survey-title">{isTemplate ? k('템플릿 제목') : k('설문 제목')}</Label><Input id="survey-title" maxLength={200} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></div>
       <div className="min-w-0 space-y-2"><Label htmlFor="survey-description">{k('안내 문구 · 선택')}</Label><Textarea id="survey-description" rows={2} maxLength={2000} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} /></div>
-      {!isTemplate && <div className="flex min-w-0 flex-wrap items-center gap-2"><Switch id="survey-anonymous" checked={draft.anonymous} disabled={draft.locked} onCheckedChange={anonymous => setDraft({ ...draft, anonymous })} /><Label htmlFor="survey-anonymous">{k('익명으로 받기')}</Label><span className="text-sm text-muted-foreground">{draft.anonymous ? k('결과에 응답자 이름과 제출 시각이 나오지 않습니다.') : k('기본은 실명입니다. 결과에 응답자 이름이 나옵니다.')}</span></div>}
+      {!isTemplate && <p className="text-sm text-muted-foreground">{draft.anonymous ? k('익명 설문입니다. 결과에 응답자 이름과 제출 시각이 나오지 않습니다.') : k('이전에 만든 실명 설문입니다. 설정은 바꾸지 않습니다.')}</p>}
       <QuestionEditor questions={draft.questions} locked={draft.locked} onChange={questions => setDraft({ ...draft, questions })} />
       {problem && <p className="text-sm text-muted-foreground">{k(problem)}</p>}
       <div className="flex min-w-0 flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={save.isPending} onClick={() => { setDraft(undefined); setNotice(''); }}>{k('취소')}</Button><Button type="submit" disabled={Boolean(problem) || save.isPending}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Save className="h-4 w-4" />}{k('저장')}</Button></div>

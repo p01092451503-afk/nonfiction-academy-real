@@ -20,7 +20,7 @@ export default function QuestionEditor({ questions, onChange, locked = false }: 
   };
   return <fieldset disabled={locked} className="min-w-0 space-y-4">
     <legend className="text-sm font-medium">{k('문항')} <span className="font-normal text-muted-foreground">{k('{{n}}개', { n: questions.length })}</span></legend>
-    {locked && <p className="text-sm text-muted-foreground">{k('응답이 들어온 설문은 문항과 익명 설정을 바꿀 수 없습니다.')}</p>}
+    {locked && <p className="text-sm text-muted-foreground">{k('응답이 들어온 설문은 문항을 바꿀 수 없습니다.')}</p>}
     <ol className="min-w-0 space-y-4">{questions.map((q, i) => <li key={q.id} className="min-w-0 space-y-3 rounded-lg border border-border p-4">
       <div className="flex min-w-0 flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 basis-64 space-y-2"><Label htmlFor={`q-text-${q.id}`}>{k('{{n}}번 질문', { n: i + 1 })}</Label><Textarea id={`q-text-${q.id}`} rows={2} maxLength={500} value={q.text} onChange={e => patch(i, { text: e.target.value })} /></div>
