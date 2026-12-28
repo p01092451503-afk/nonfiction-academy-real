@@ -61,4 +61,14 @@ describe('My Growth 계약: 서버 기능의 공통 조건', () => {
     expect(sql).toMatch(/dashboard_caller_allowed\(/);
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.%I\(%s\) FROM PUBLIC, anon/);
   });
+
+  it('C9: 러닝리더 부여·해제·이력은 관리자 검사를 거치고, 이력 표는 화면에서 직접 읽거나 쓸 수 없습니다', () => {
+    for (const name of ['admin_set_learning_leader', 'admin_learning_leader_history']) {
+      const body = sql.split(`FUNCTION public.${name}(`)[1].split('END $$')[0];
+      expect(body).toMatch(/has_role\(auth\.uid\(\),'admin'\)[\s\S]*42501/);
+      expect(sql).toMatch(new RegExp(`REVOKE EXECUTE ON FUNCTION public\\.${name}\\([^)]*\\) FROM PUBLIC, anon`));
+    }
+    expect(sql).toMatch(/REVOKE ALL ON public\.learning_leader_audit FROM PUBLIC, anon, authenticated/);
+    expect(sql).not.toMatch(/CREATE POLICY[^;]*learning_leader_audit/);
+  });
 });

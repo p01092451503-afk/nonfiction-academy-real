@@ -10,6 +10,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import StaffEditDialog, { type StaffEditDraft, type StaffRole } from "@/components/admin/StaffEditDialog";
+import RevokeLeaderDialog from "@/components/admin/RevokeLeaderDialog";
+import { isLearningLeader, planRoleChanges, type RoleChangePlan } from "@/lib/staffRoles";
+import { applyRolesAfterProfile, applyRolesBeforeProfile } from "@/lib/staffRoleSave";
 import { useUser } from "@/contexts/UserContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
@@ -24,6 +27,7 @@ const ROLE_PRIORITY = ["super_admin", "admin", "teacher", "student"] as const;
 
 const AdminUsers = () => {
   const [search, setSearch] = useState("");
+  const [revokeTarget, setRevokeTarget] = useState<StaffEditDraft | null>(null);
   const growthAllowed = useAdminGrowthTab();
   const [growthTarget, setGrowthTarget] = useState<{ name: string; employeeId: string } | null>(null);
   const [deptFilter, setDeptFilter] = useState("all");
@@ -286,6 +290,21 @@ const AdminUsers = () => {
     mutationFn: async (draft: StaffEditDraft) => {
       const departmentId = draft.departmentId !== "__none__" ? draft.departmentId : (draft.branchId !== "__none__" ? draft.branchId : null);
       const position = draft.position.trim();
+      let plan: RoleChangePlan | null = null;
+
+      if (!draft.roleLocked) {
+        const [rolesRead, profileRead] = await Promise.all([
+          supabase.from("user_roles").select("role").eq("user_id", draft.userId),
+          supabase.from("profiles").select("position").eq("user_id", draft.userId).maybeSingle(),
+        ]);
+        if (rolesRead.error) throw rolesRead.error;
+        if (profileRead.error) throw profileRead.error;
+        const current = (rolesRead.data ?? []).map((item) => item.role as string);
+        if (current.includes("super_admin")) throw new Error("Cannot delete super admin");
+        if (draft.roles.length === 0) throw new Error("At least one role is required");
+        plan = planRoleChanges(current, draft.roles, profileRead.data?.position, position);
+        await applyRolesBeforeProfile(draft.userId, plan);
+      }
 
       const { error: profileError } = await supabase
         .from("profiles")
@@ -293,36 +312,13 @@ const AdminUsers = () => {
         .eq("user_id", draft.userId);
       if (profileError) throw profileError;
 
-      if (draft.roleLocked) return;
-
-      const { data: currentRoles, error: roleReadError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", draft.userId);
-      if (roleReadError) throw roleReadError;
-
-      if ((currentRoles ?? []).some((item) => item.role === "super_admin")) {
-        throw new Error("Cannot delete super admin");
-      }
-
-      const { error: deleteRoleError } = await supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", draft.userId)
-        .neq("role", "super_admin");
-      if (deleteRoleError) throw deleteRoleError;
-
-      const uniqueRoles = Array.from(new Set(draft.roles));
-      if (uniqueRoles.length === 0) throw new Error("At least one role is required");
-      const { error: insertRoleError } = await supabase
-        .from("user_roles")
-        .insert(uniqueRoles.map((r) => ({ user_id: draft.userId, role: r as StaffRole })));
-      if (insertRoleError) throw insertRoleError;
+      if (plan) await applyRolesAfterProfile(draft.userId, plan);
     },
     onSuccess: () => {
       toast.success(t("admin.staffUpdated"));
       queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
       queryClient.invalidateQueries({ queryKey: ["admin-user-roles"] });
+      queryClient.invalidateQueries({ queryKey: ["learning-leader-history"] });
       setStaffEdit(null);
     },
     onError: (err: any) => {
@@ -637,7 +633,20 @@ const AdminUsers = () => {
         departments={departments}
         isEn={isEn}
         saving={updateStaffMutation.isPending}
-        onSave={() => staffEdit && updateStaffMutation.mutate(staffEdit)}
+        onSave={() => {
+          if (!staffEdit) return;
+          const before = profiles.find((profile: any) => profile.user_id === staffEdit.userId);
+          const revoking = !staffEdit.roleLocked && !staffEdit.roles.includes("teacher")
+            && isLearningLeader(rolesByUser.get(staffEdit.userId) ?? [], before?.position);
+          if (revoking) setRevokeTarget(staffEdit);
+          else updateStaffMutation.mutate(staffEdit);
+        }}
+      />
+      <RevokeLeaderDialog
+        open={!!revokeTarget}
+        name={revokeTarget?.name ?? ""}
+        onCancel={() => setRevokeTarget(null)}
+        onConfirm={() => { if (revokeTarget) updateStaffMutation.mutate(revokeTarget); setRevokeTarget(null); }}
       />
 
       <BulkEnrollDialog open={bulkEnrollOpen} onOpenChange={setBulkEnrollOpen} />

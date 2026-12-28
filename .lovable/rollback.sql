@@ -4,6 +4,26 @@
 -- 되돌리기 전에 화면 코드도 해당 커밋 이전으로 돌려야 합니다(새 기능을 부르는 화면이 오류를 냅니다).
 -- 작성 시점(2026-12-20) 자료: 설문 템플릿 0건, 설문 0건, 응답 0건, 관련 자료 값 0건 → 지금 되돌리면 잃는 자료 없음.
 
+-- ═════════ 2차 개발(2026-12-28) ═════════
+-- 최신 변경부터 거꾸로 실행합니다. 화면 코드를 먼저 2차 개발 이전으로 돌려야 합니다.
+
+-- ───────── 0074 learning_leader_role (러닝리더 부여·해제 기능과 이력 추가, 화면 권한 값 1개의 기준 변경) ─────────
+-- 되돌리면: 러닝리더 부여·해제 기능이 동작하지 않고 이력 표가 사라집니다(쌓인 이력 손실). 부여한 「러닝 리더」 권한은 user_roles 에 그대로 남습니다.
+DROP TRIGGER IF EXISTS learning_leader_role_history ON public.user_roles;
+DROP FUNCTION IF EXISTS public.log_learning_leader_role();
+DROP FUNCTION IF EXISTS public.admin_set_learning_leader(uuid, boolean);
+DROP FUNCTION IF EXISTS public.admin_learning_leader_history(uuid);
+DO $rb$
+DECLARE d text := pg_get_functiondef('public.mygrowth_screen_capabilities()'::regprocedure); n text;
+BEGIN
+  n := regexp_replace(d, '''learning_leader'',.*?,''employee''', '''learning_leader'',public.has_role(auth.uid(),''teacher''),''employee''');
+  IF n = d THEN RAISE EXCEPTION 'mygrowth_screen_capabilities 정의가 예상과 다릅니다'; END IF;
+  EXECUTE n;
+END $rb$;
+DROP FUNCTION IF EXISTS public.is_learning_leader(uuid);
+DROP FUNCTION IF EXISTS public.is_learning_manager_position(text);
+DROP TABLE IF EXISTS public.learning_leader_audit;
+
 -- ───────── 0073 mygrowth_idempotent_requests (2026-12-20, 기능 3개의 중복 요청 처리만 변경, 자료·표 구조 변경 없음) ─────────
 -- 되돌리면: 같은 요청에 「관련 자료」만 다른 재전송이 다시 조용히 통과하고(처음 내용 유지), 같은 답변 재제출이 오류가 됩니다.
 CREATE OR REPLACE FUNCTION public.mygrowth_record_manager_coaching(_request_id uuid, _branch_id uuid, _trainer_id uuid, _title text, _training_date date, _location text, _actual_minutes integer, _topic text, _content text, _related_material text, _original_language text, _target_ids uuid[])

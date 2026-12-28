@@ -1620,6 +1620,31 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_leader_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          id: string
+          occurred_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          id?: string
+          occurred_at?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          id?: string
+          occurred_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learning_tracks: {
         Row: {
           created_at: string
@@ -4499,6 +4524,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_learning_leader_history: {
+        Args: { _user_id: string }
+        Returns: {
+          action: string
+          actor_name: string
+          occurred_at: string
+        }[]
+      }
+      admin_set_learning_leader: {
+        Args: { _grant: boolean; _user_id: string }
+        Returns: boolean
+      }
       admin_site_summary_today: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -4641,6 +4678,11 @@ export type Database = {
       }
       is_course_completion_eligible: {
         Args: { _course_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_learning_leader: { Args: { _user_id: string }; Returns: boolean }
+      is_learning_manager_position: {
+        Args: { _position: string }
         Returns: boolean
       }
       is_mygrowth_reviewer: {

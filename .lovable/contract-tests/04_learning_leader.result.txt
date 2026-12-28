@@ -1,0 +1,9 @@
+실행: 2026-12-28 (0074 적용 뒤, 운영 저장소, 전부 되돌림. 실행 뒤 이력 0건·teacher 권한 25건으로 시험 전과 같음)
+러닝리더 수=17 (고객 회신의 17명과 일치)
+부여=true
+다시 부여 뒤 이력=grant 1건(중복 부여는 기록·변경 없음)
+본인 부여=거부(22023)
+겸직자(스토어매니저+러닝리더) 권한: manager=true, learning_leader=true, trainer=false, administrator=false
+해제 뒤 이력=grant,revoke (둘 다 「트레이너」가 한 것으로 기록)
+남은 권한=student
+일반직원·러닝리더·비로그인: admin_set_learning_leader, admin_learning_leader_history, learning_leader_audit 직접 읽기, is_learning_leader 모두 거부(42501)

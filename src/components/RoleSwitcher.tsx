@@ -14,7 +14,7 @@ import { useSystemSettings } from "@/hooks/useSystemSettings";
 import { getTeacherRoleLabelKey } from "@/lib/teacherSubtype";
 import { useMyGrowthAccess } from "@/features/mygrowth/useMyGrowthAccess";
 import { useCapabilities } from "@/features/mygrowth/screens/data";
-import { trainerKeepsLearnerSwitch } from "@/features/mygrowth/access";
+import { showsRoleSwitch, trainerKeepsLearnerSwitch } from "@/features/mygrowth/access";
 
 const roleConfig = {
   admin: { icon: Shield, path: "/admin", labelKey: "roles.admin" },
@@ -32,14 +32,15 @@ const RoleSwitcher = () => {
 
   const teacherLabelKey = getTeacherRoleLabelKey(profile?.position);
 
-  // 2026-12-08 검수 E2: 역할 전환은 관리자에게만 남깁니다(트레이너 ↔ 학습자).
-  // 기존 아카데미 「러닝 리더」 권한 사용자는 러닝 리더 화면과 학습 화면을 오가는 유일한 길이므로 그대로 둡니다.
-  // TODO(고객 확인 대기): 새 러닝리더 역할이 확정되면 이 예외를 정리합니다.
-  const keepsSwitch = isAdmin || (isTeacher && teacherRoleEnabled);
   // 2026-12-20: 관리자 권한이 없는 트레이너는 고객 확인 전까지 학습 화면으로 가는 길을 유지합니다.
   const growth = useMyGrowthAccess();
   const caps = useCapabilities(growth.navigationAllowed && !isAdmin);
   const trainerSwitch = growth.navigationAllowed && !caps.isError && trainerKeepsLearnerSwitch(roles, caps.data);
+  const keepsSwitch = showsRoleSwitch({
+    admin: isAdmin,
+    teacher: isTeacher && teacherRoleEnabled,
+    growthLeader: growth.navigationAllowed && !caps.isError && caps.data?.learning_leader === true,
+  });
 
   // Map roles to switchable dashboard roles (super_admin → admin)
   const switchableRoles = (Array.from(

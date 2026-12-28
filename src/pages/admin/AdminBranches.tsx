@@ -12,6 +12,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import RevokeLeaderDialog from "@/components/admin/RevokeLeaderDialog";
+import LearningLeaderHistory from "@/components/admin/LearningLeaderHistory";
+import { isLearningLeader, planRoleChanges } from "@/lib/staffRoles";
+import { applyRolesAfterProfile, applyRolesBeforeProfile } from "@/lib/staffRoleSave";
 import AdminGrowthTab, { useAdminGrowthTab } from '@/features/mygrowth/components/AdminGrowthTab';
 import { Activity } from 'lucide-react';
 
@@ -43,6 +47,7 @@ const AdminBranches = () => {
   const [uploadBranch, setUploadBranch] = useState<string>("__csv__");
   const [editStaffDialog, setEditStaffDialog] = useState(false);
   const [editingStaff, setEditingStaff] = useState<any>(null);
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [staffForm, setStaffForm] = useState<{ department_id: string; position: string; roles: ("student" | "teacher" | "admin")[] }>({ department_id: "__none__", position: "", roles: ["student"] });
 
   // Fetch all departments
@@ -216,18 +221,24 @@ const AdminBranches = () => {
     mutationFn: async () => {
       if (!editingStaff) return;
       const deptId = staffForm.department_id === "__none__" ? null : staffForm.department_id;
+      const [rolesRead, profileRead] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", editingStaff.user_id),
+        supabase.from("profiles").select("position").eq("user_id", editingStaff.user_id).maybeSingle(),
+      ]);
+      if (rolesRead.error) throw rolesRead.error;
+      if (profileRead.error) throw profileRead.error;
+      const current = (rolesRead.data ?? []).map((row) => row.role as string);
+      // 바뀐 권한만 저장합니다. super_admin 은 건드리지 않고, 러닝리더 부여·해제는 서버 기능으로 처리합니다.
+      const plan = planRoleChanges(current, staffForm.roles.length ? staffForm.roles : ["student"], profileRead.data?.position, staffForm.position);
+      await applyRolesBeforeProfile(editingStaff.user_id, plan);
       const { error: pErr } = await supabase.from("profiles").update({ department_id: deptId, position: staffForm.position || null }).eq("user_id", editingStaff.user_id);
       if (pErr) throw pErr;
-      // Replace non-super_admin role rows with the chosen multi-role set.
-      const { error: deleteRoleError } = await supabase.from("user_roles").delete().eq("user_id", editingStaff.user_id).neq("role", "super_admin");
-      if (deleteRoleError) throw deleteRoleError;
-      const rolesToInsert = (staffForm.roles.length ? staffForm.roles : ["student"]).map((role) => ({ user_id: editingStaff.user_id, role: role as any }));
-      const { error: insertRoleError } = await supabase.from("user_roles").insert(rolesToInsert);
-      if (insertRoleError) throw insertRoleError;
+      await applyRolesAfterProfile(editingStaff.user_id, plan);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-branch-profiles"] });
       queryClient.invalidateQueries({ queryKey: ["admin-branch-roles"] });
+      queryClient.invalidateQueries({ queryKey: ["learning-leader-history"] });
       toast({ title: t("admin.staffUpdated") });
       setEditStaffDialog(false);
       setEditingStaff(null);
@@ -585,15 +596,26 @@ const AdminBranches = () => {
                 {t("admin.branchLeaderMultiHint", "한 지점에 러닝 리더(강사)를 여러 명 지정할 수 있습니다.")}
               </p>
             </div>
+            {editingStaff && <LearningLeaderHistory userId={editingStaff.user_id} />}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditStaffDialog(false)}>{t("common.cancel")}</Button>
-            <Button onClick={() => updateStaffMutation.mutate()} disabled={updateStaffMutation.isPending}>
+            <Button onClick={() => {
+              const before = userRoles.filter((r: any) => r.user_id === editingStaff?.user_id).map((r: any) => r.role as string);
+              if (!staffForm.roles.includes("teacher") && isLearningLeader(before, editingStaff?.position)) setConfirmRevoke(true);
+              else updateStaffMutation.mutate();
+            }} disabled={updateStaffMutation.isPending}>
               {updateStaffMutation.isPending ? t("common.processing") : t("common.save")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <RevokeLeaderDialog
+        open={confirmRevoke}
+        name={editingStaff?.full_name ?? ""}
+        onCancel={() => setConfirmRevoke(false)}
+        onConfirm={() => { setConfirmRevoke(false); updateStaffMutation.mutate(); }}
+      />
     </>
   );
 };

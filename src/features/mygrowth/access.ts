@@ -32,7 +32,7 @@ export function usesAdminShell(roles: readonly string[] | null | undefined, serv
  * 로그인 직후 검수 계정이 처음 보는 화면. 관리자 권한도 가진 트레이너는 마이그로스가 합쳐진 기존 관리자 화면에서 시작한다.
  * 이동할 주소만 정하며, 각 화면의 접근은 기존 관리자 권한과 서버 범위가 따로 지킨다.
  */
-export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean; manager?: boolean; can_appoint?: boolean } | undefined): string {
+export function growthLanding(roles: readonly string[] | null | undefined, caps: { trainer?: boolean; administrator?: boolean; manager?: boolean; can_appoint?: boolean; learning_leader?: boolean } | undefined): string {
   // 2026-12-08 검수 E2: 관리자·트레이너 → 트레이너 My Growth 대시보드(현재는 코칭 통계 화면), 스토어매니저 → 매니저 화면, 그 외 직원 → 직원 My Growth 대시보드.
   if (caps?.trainer === true) {
     const adminShell = usesAdminShell(roles, true);
@@ -41,8 +41,9 @@ export function growthLanding(roles: readonly string[] | null | undefined, caps:
     return adminShell ? '/admin' : '/trainer/my-growth/workspace/training';
   }
   if (caps?.administrator === true) return caps.can_appoint === true ? '/admin/my-growth/stats' : '/admin/my-growth/status';
+  // 2026-12-22 고객 회신 1번: 러닝리더는 러닝리더 화면(My Growth 대시보드)에서 시작합니다. 스토어매니저를 겸해도 같습니다.
+  if (caps?.learning_leader === true) return '/my-growth';
   if (caps?.manager === true) return '/my-growth/workspace/staff';
-  // TODO(고객 확인 대기): 러닝리더(매장 전파교육 담당) 시작 화면은 역할 정의가 확정되면 여기에 분기를 추가한다.
   return existingHome(roles ?? []) === '/admin' ? '/admin' : '/my-growth';
 }
 
@@ -54,4 +55,14 @@ export function growthLanding(roles: readonly string[] | null | undefined, caps:
 export function trainerKeepsLearnerSwitch(roles: readonly string[] | null | undefined, caps: { trainer?: boolean } | undefined): boolean {
   const admin = (roles ?? []).some((r) => r === 'admin' || r === 'super_admin');
   return !admin && caps?.trainer === true;
+}
+
+/**
+ * 역할 전환 버튼(2026-12-22 고객 회신 2번): 관리자의 트레이너↔학습자 전환만 남깁니다.
+ * My Growth 가 열린 러닝리더는 러닝리더 메뉴가 있으므로 전환이 없습니다.
+ * 아직 My Growth 가 열리지 않은 기존 러닝 리더는 두 화면을 오갈 다른 길이 없어 유지합니다(.lovable/decisions.md).
+ */
+export function showsRoleSwitch(input: { admin: boolean; teacher: boolean; growthLeader: boolean }): boolean {
+  if (input.admin) return true;
+  return input.teacher && !input.growthLeader;
 }

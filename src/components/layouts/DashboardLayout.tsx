@@ -132,6 +132,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   // 2026-12-08 검수 E2·M1: 일반 사용자의 역할 전환을 없애고, 스토어매니저는 직원 메뉴와 매니저 메뉴를 함께 봅니다.
   // 기록 권한은 계속 서버가 판단합니다.
   const managerView = isSeniorManager;
+  const leaderView = activeRole === "student" && growth.navigationAllowed && !!caps?.learning_leader;
   // 현재 활성 역할 컨텍스트를 sessionStorage에 저장 (역할 비종속 페이지에서 활용)
   useEffect(() => {
     if (role) {
@@ -241,7 +242,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     setCollapsedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   const roleLabel = trainerView ? '트레이너' : isGrowthAdmin && caps?.administrator ? '관리자' : isGrowthAdmin ? '트레이너'
     : managerView
-      ? '스토어매니저'
+      ? (leaderView ? '스토어매니저·러닝리더' : '스토어매니저')
+    : leaderView ? '러닝리더'
     : activeRole === 'student' && growth.navigationAllowed ? '직원'
     : activeRole === "teacher"
     ? t(getTeacherRoleLabelKey(profile?.position))

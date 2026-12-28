@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getTeacherSubtype } from "@/lib/teacherSubtype";
+import LearningLeaderHistory from "@/components/admin/LearningLeaderHistory";
 
 export type StaffRole = "admin" | "teacher" | "student" | "super_admin";
 export type AssignableStaffRole = Exclude<StaffRole, "super_admin">;
@@ -95,7 +96,8 @@ const StaffEditDialog = ({
       current.delete("teacher");
       onDraftChange({
         ...draft,
-        roles: Array.from(current),
+        // 러닝리더만 가진 분을 해제하면 학습자로 남깁니다(권한이 하나도 없으면 저장할 수 없었습니다).
+        roles: current.size === 0 ? (["student"] as AssignableStaffRole[]) : Array.from(current),
         position: "",
       });
     }
@@ -204,6 +206,7 @@ const StaffEditDialog = ({
               </label>
             </div>
             {draft.roleLocked && <p className="text-xs text-muted-foreground">{t("admin.roleLockedHint")}</p>}
+            <LearningLeaderHistory userId={draft.userId} />
           </div>
 
           <div className="space-y-2">

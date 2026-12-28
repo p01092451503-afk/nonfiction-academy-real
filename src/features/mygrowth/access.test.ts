@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trainerKeepsLearnerSwitch, canAccessMyGrowth, existingHome, growthLanding, usesAdminShell } from './access';
+import { trainerKeepsLearnerSwitch, canAccessMyGrowth, existingHome, growthLanding, usesAdminShell, showsRoleSwitch } from './access';
 
 describe('마이그로스 접근 경계', () => {
   const approved = { enabled: true, verifiedUserId: 'reviewer', serverConfirmedReviewer: true };
@@ -21,7 +21,7 @@ describe('마이그로스 접근 경계', () => {
     expect(growthLanding(['admin', 'student'], { administrator: true, can_appoint: true })).toBe('/admin/my-growth/stats');
     expect(growthLanding(['student'], { manager: true })).toBe('/my-growth/workspace/staff');
     expect(growthLanding(['student'], {})).toBe('/my-growth');
-    // 러닝리더 분기는 아직 없으므로 기존 러닝 리더 권한만으로는 직원 화면에서 시작합니다.
+    // 서버가 My Growth 러닝리더로 확인하지 않은 기존 러닝 리더 권한만으로는 직원 화면에서 시작합니다.
     expect(growthLanding(['student', 'teacher'], {})).toBe('/my-growth');
   });
 });
@@ -32,5 +32,19 @@ describe('관리자 권한이 없는 트레이너의 학습 화면 경로', () =
   it('직원과 스토어매니저에게는 역할 전환을 만들지 않습니다', () => {
     expect(trainerKeepsLearnerSwitch(['student'], { trainer: false })).toBe(false);
     expect(trainerKeepsLearnerSwitch(['student'], undefined)).toBe(false);
+  });
+});
+
+describe('러닝리더 시작 화면과 역할 전환(2026-12-22 회신)', () => {
+  it('러닝리더는 러닝리더 화면에서 시작하고, 스토어매니저를 겸해도 같습니다', () => {
+    expect(growthLanding(['student', 'teacher'], { learning_leader: true })).toBe('/my-growth');
+    expect(growthLanding(['student', 'teacher'], { learning_leader: true, manager: true })).toBe('/my-growth');
+    expect(growthLanding(['student'], { manager: true })).toBe('/my-growth/workspace/staff');
+  });
+  it('역할 전환은 관리자만 남기고, My Growth 러닝리더에게는 없습니다', () => {
+    expect(showsRoleSwitch({ admin: true, teacher: false, growthLeader: false })).toBe(true);
+    expect(showsRoleSwitch({ admin: false, teacher: false, growthLeader: false })).toBe(false);
+    expect(showsRoleSwitch({ admin: false, teacher: true, growthLeader: true })).toBe(false);
+    expect(showsRoleSwitch({ admin: false, teacher: true, growthLeader: false })).toBe(true);
   });
 });

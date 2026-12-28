@@ -9,16 +9,16 @@ export const TEACHER_SUBTYPE_VALUES = {
   manager: "러닝매니저",
 } as const;
 
+/** 직함이 「러닝매니저」인지. 「스토어매니저」 같은 직함은 해당하지 않습니다(서버와 같은 기준). */
+export const isLearningManagerPosition = (position?: string | null): boolean =>
+  ["러닝매니저", "learningmanager"].includes((position ?? "").replace(/ /g, "").toLowerCase());
+
 /**
  * Detect the teacher subtype from a free-text position value.
  * Defaults to "leader" (러닝리더) when nothing matches.
  */
-export const getTeacherSubtype = (position?: string | null): TeacherSubtype => {
-  if (!position) return "leader";
-  const p = position.toLowerCase();
-  if (p.includes("매니저") || p.includes("manager")) return "manager";
-  return "leader";
-};
+export const getTeacherSubtype = (position?: string | null): TeacherSubtype =>
+  isLearningManagerPosition(position) ? "manager" : "leader";
 
 /**
  * i18n key for the teacher label, taking subtype into account.
