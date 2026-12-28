@@ -1,7 +1,7 @@
 export type GrowthSection = 'home' | 'learning' | 'coaching' | 'feedback';
 // Bottom menu follows the customer mockup: 코칭 = trainer field coaching, 피드백 = store-manager field coaching.
 export const growthDestinations: Record<GrowthSection, string> = {
-  home: '/student', learning: '/dashboard/courses',
+  home: '/my-growth', learning: '/dashboard/courses',
   coaching: '/my-growth/coaching?type=field', feedback: '/my-growth/manager-coaching?type=manager',
 };
 export function listReturnPath(value: unknown, fallback: string) {

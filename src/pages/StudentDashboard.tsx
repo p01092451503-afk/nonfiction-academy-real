@@ -12,8 +12,6 @@ import { localizeCourse } from "@/lib/i18nCourse";
 import { computeCourseProgress } from "@/lib/courseCompletion";
 import { MultiSelectPopover } from "@/components/ui/MultiSelectPopover";
 
-import GrowthHome from "@/features/mygrowth/screens/Home";
-import HomeTasks from "@/features/mygrowth/screens/HomeTasks";
 import { useMyGrowthAccess } from "@/features/mygrowth/useMyGrowthAccess";
 
 const StudentDashboard = () => {
@@ -376,13 +374,10 @@ const StudentDashboard = () => {
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center gap-2">
             <BarChart3 className="h-5 w-5 sm:h-6 sm:w-6 text-primary" aria-hidden="true" />
-            {t("dashboard.learningDashboard")}
+            {t("nav.learningHome", "학습 홈")}
           </h1>
-          {!growth.allowed && <p className="text-xs sm:text-sm text-muted-foreground mt-1">{t("dashboard.hello")}</p>}
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">{t("dashboard.hello")}</p>
         </div>
-
-        {growth.allowed && <GrowthHome embedded />}
-        {growth.allowed && <HomeTasks />}
 
         {/* 이어서 학습하기 */}
         <section className="stat-card !p-5 sm:!p-6 space-y-4" aria-label={t("dashboard.continueLearning", "이어서 학습하기")}>

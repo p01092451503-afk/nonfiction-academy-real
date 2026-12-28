@@ -9,7 +9,8 @@ import MyGrowthRecords from './MyGrowthRecords';
 import MyGrowthTraining from './MyGrowthTraining';
 import FieldCoachingRecords from './FieldCoachingRecords';
 import MyGrowthPlans from './MyGrowthPlans';
-import { MonthTimeline } from '../screens/Home';
+import EmployeeHome, { MonthTimeline } from '../screens/Home';
+import HomeTasks from '../screens/HomeTasks';
 import GrowthList from '../screens/Lists';
 import GrowthDetail from '../screens/Detail';
 import Workspace, { StaffGuard } from '../screens/Workspace';
@@ -24,13 +25,15 @@ import KpiAdmin from '../kpi/KpiAdmin';
 import KpiGuide from '../kpi/KpiGuide';
 import KpiValues from '../kpi/KpiValues';
 import { MaterialOverview, OfflineCourses } from './MyGrowthCatalog';
-/** 마이그로스 첫 화면은 기존 역할의 홈이다. 관리자 권한이 있으면 관리자 홈으로 간다. */
+/** 「My Growth」 메뉴의 첫 화면. 트레이너·관리자는 각자의 대시보드로, 직원·스토어매니저·러닝리더는 내 성장 대시보드를 봅니다. */
 function GrowthHome() {
   const { roles } = useUser();
   const caps = useCapabilities();
   if (caps.isPending) return null;
-  const landing = growthLanding(roles, caps.isError ? undefined : caps.data);
-  return <Navigate to={landing === '/my-growth' ? existingHome(roles ?? []) : landing} replace/>;
+  const data = caps.isError ? undefined : caps.data;
+  if (data?.trainer || data?.administrator) return <Navigate to={growthLanding(roles, data)} replace/>;
+  if (!data) return <Navigate to={existingHome(roles ?? [])} replace/>;
+  return <div className="growth-ui min-w-0 space-y-6"><EmployeeHome/><HomeTasks/></div>;
 }
 export default function MyGrowthScaffold() { return <Routes><Route index element={<GrowthHome/>}/><Route path="kpi" element={<KpiValues/>}/><Route path="workspace/kpi-values" element={<KpiValues/>}/><Route path="workspace/kpi" element={<StaffGuard kind="can_appoint"><KpiAdmin/></StaffGuard>}/><Route path="workspace/kpi/guide" element={<StaffGuard kind="can_appoint"><KpiGuide/></StaffGuard>}/><Route path="timeline/:yyyymm" element={<MonthTimeline/>}/><Route path="learning" element={<Navigate to="/dashboard/courses" replace/>}/><Route path="followup" element={<GrowthList kind="field" followup/>}/><Route path="coaching" element={<GrowthList kind="field"/>}/><Route path="manager-coaching" element={<GrowthList kind="manager"/>}/><Route path="detail/:key" element={<GrowthDetail/>}/><Route path="material-download/:ticket" element={<MaterialDownload/>}/><Route path="plans" element={<MyGrowthPlans/>}/><Route path="records" element={<MyGrowthRecords/>}/><Route path="workspace/staff" element={<StaffGuard kind="plans"><StaffDirectory/></StaffGuard>}/><Route path="workspace/staff/:employee" element={<StaffGuard kind="plans"><StaffJourney/></StaffGuard>}/><Route path="workspace/staff/:employee/detail/:training" element={<StaffGuard kind="plans"><StaffRecordDetail/></StaffGuard>}/><Route path="workspace/team" element={<StaffGuard kind="team"><TeamGrowth/></StaffGuard>}/><Route path="workspace" element={<Workspace/>}/><Route path="workspace/assignments" element={<Navigate to="/student" replace/>}/><Route path="workspace/training" element={<Navigate to="/student" replace/>}/><Route path="workspace/coaching" element={<StaffGuard kind="manager"><MyGrowthTraining coaching/></StaffGuard>}/><Route path="workspace/manager-coaching" element={<StaffGuard kind="manager"><MyGrowthTraining manager/></StaffGuard>}/><Route path="workspace/plans" element={<StaffGuard kind="plans"><MyGrowthPlans staffOnly/></StaffGuard>}/><Route path="training" element={<Navigate to="/my-growth/workspace/training" replace/>}/><Route path="assignments" element={<Navigate to="/student" replace/>}/><Route path="stats" element={<StaffGuard kind="can_appoint"><GrowthStats/></StaffGuard>}/><Route path="reports" element={<TimeReport/>}/><Route path="*" element={<Navigate to="/student" replace/>}/></Routes>; }
 

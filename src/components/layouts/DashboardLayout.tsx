@@ -4,7 +4,7 @@ import { k } from '@/features/mygrowth/uiText';
 import { useState, useEffect, createContext, useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, ListChecks, ShieldCheck, BookOpen, ClipboardList, Trophy, Users, Settings, Compass, UserCircle, ClipboardCheck,
+  LayoutDashboard, ListChecks, ShieldCheck, BookOpen, ClipboardList, Users, Settings, Compass, UserCircle, ClipboardCheck,
   LogOut, Menu, X, ChevronRight, ChevronDown, GraduationCap, CalendarCheck, Activity, Building2, Bell, Megaphone, FileText, BarChart3, Video,
   PanelLeftClose, PanelLeftOpen, ChevronsLeftRight, ChevronsRightLeft, Languages, Layers, Archive, Smartphone,
   Info, Globe2, Database, BookMarked,
@@ -25,10 +25,9 @@ import GuidedTourButton from "@/components/GuidedTourButton";
 import nonfictionLogo from "@/assets/nonfiction-logo.png";
 import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
 import { usesAdminShell } from '@/features/mygrowth/access';
-import { buildAdminNavGroups, type GrowthPlacement } from './adminNavGroups';
+import { buildConsoleMenu, buildEmployeeMenu, type MenuItemSpec } from './adminNavGroups';
 import { useCapabilities } from '@/features/mygrowth/screens/data';
 import { canOpenGrowthWork } from '@/features/mygrowth/rolePolicy';
-import { OFFLINE_COURSE_MENU_LABEL } from '@/features/mygrowth/roleViews';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
@@ -53,6 +52,29 @@ interface NavGroup {
   label: string;
   items: NavItem[];
 }
+
+const MENU_ICONS: Record<string, React.ElementType> = {
+  dashboard: LayoutDashboard, catalog: Compass, myTracks: Layers, board: FileText, appInstall: Smartphone, myPage: UserCircle,
+  growthHome: Sprout, growthStaff: Users, growthTeam: Building2, growthFollowup: ClipboardCheck, growthManager: ClipboardCheck, growthReport: BarChart3,
+  growthStats: TrendingUp, growthStaffStatus: Users, growthCourses: BookOpen, growthSurveys: ClipboardList, growthMaterials: FileText,
+  growthVisitCoaching: ClipboardCheck, growthCoachingAdmin: ClipboardCheck, growthAppointments: Building2, growthStatus: ListChecks, growthReviewAccess: ShieldCheck,
+  courseManagement: BookOpen, learningManagement: GraduationCap, trackManagement: Layers, enrollmentManagement: ClipboardCheck,
+  videoManagement: Video, i18nManagement: Languages, migrationRecords: Database, userManagement: Users, branchManagement: Building2,
+  notificationManagement: Bell, announcementManagement: Megaphone, boardManagement: FileText, settings: Settings,
+  platformUpdates: Megaphone, kpiIntegration: Activity, pwaSettings: Smartphone, systemInfo: Info, platformHealth: Activity, userManual: BookMarked,
+};
+const TOUR_IDS: Record<string, string> = {
+  dashboard: "nav-dashboard", catalog: "nav-catalog", userManagement: "nav-user-mgmt", branchManagement: "nav-branch-mgmt",
+  courseManagement: "nav-course-mgmt", enrollmentManagement: "nav-enrollment-mgmt", settings: "nav-settings",
+};
+/** 메뉴 설정에서 숨길 수 없는 항목. */
+const PROTECTED_KEYS = new Set(["dashboard", "myPage", "settings"]);
+const toNavItem = (spec: MenuItemSpec): NavItem => ({
+  ...spec,
+  icon: MENU_ICONS[spec.key] ?? FileText,
+  tourId: TOUR_IDS[spec.key],
+  protected: PROTECTED_KEYS.has(spec.key) || spec.key.startsWith("growth"),
+});
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -92,9 +114,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       return next;
     });
   };
-  const [hasNewAnnouncement, setHasNewAnnouncement] = useState(false);
   const [hasNewBoardPost, setHasNewBoardPost] = useState(false);
-  const [hasAssignedTracks, setHasAssignedTracks] = useState(false);
   const { user, profile, signOut } = useUser();
   const { primaryRole, roles } = useUserRole();
   const { t, i18n } = useTranslation();
@@ -112,12 +132,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   // 2026-12-08 검수 E2·M1: 일반 사용자의 역할 전환을 없애고, 스토어매니저는 직원 메뉴와 매니저 메뉴를 함께 봅니다.
   // 기록 권한은 계속 서버가 판단합니다.
   const managerView = isSeniorManager;
-  const growthItems: NavItem[] = growth.navigationAllowed ? [
-    { key: 'coachingPlans', label: growthText("코칭·실행 계획"), href: '/my-growth/coaching?type=both', icon: ClipboardList, protected: true },
-    ...(caps?.manager && managerView ? [{ key: 'growthStaff', label: growthText("담당 직원"), href: '/my-growth/workspace/staff', icon: Users, protected: true }, { key: 'growthTeam', label: growthText("매장 성장 현황"), href: '/my-growth/workspace/team', icon: Building2, protected: true }, { key: 'growthFollowup', label: growthText("직원 계획·후속 확인"), href: '/my-growth/workspace/plans', icon: ClipboardCheck, protected: true }, { key: 'growthManager', label: k('스토어매니저 코칭 등록'), href: '/my-growth/workspace/manager-coaching', icon: ClipboardCheck, protected: true }] : []),
-    { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: '/my-growth/reports', icon: BarChart3, protected: true },
-  ] : [];
-
   // 현재 활성 역할 컨텍스트를 sessionStorage에 저장 (역할 비종속 페이지에서 활용)
   useEffect(() => {
     if (role) {
@@ -147,17 +161,9 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     });
   };
 
-  // Check for new announcements & board posts (published within last 24 hours)
+  // Check for new board posts (published within last 24 hours)
   useEffect(() => {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const checkNew = async () => {
-      const { count } = await supabase
-        .from("announcements")
-        .select("id", { count: "exact", head: true })
-        .eq("is_published", true)
-        .gte("created_at", since);
-      setHasNewAnnouncement((count ?? 0) > 0);
-    };
     const checkNewBoard = async () => {
       const { count } = await supabase
         .from("board_posts")
@@ -166,26 +172,8 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
         .gte("created_at", since);
       setHasNewBoardPost((count ?? 0) > 0);
     };
-    checkNew();
     checkNewBoard();
   }, []);
-
-  // Show "내 학습 트랙" only when the student has at least one assigned track
-  useEffect(() => {
-    if (activeRole !== "student" || !profile?.user_id) {
-      setHasAssignedTracks(false);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      const { count } = await supabase
-        .from("track_enrollments")
-        .select("track_id", { count: "exact", head: true })
-        .eq("user_id", profile.user_id);
-      if (!cancelled) setHasAssignedTracks((count ?? 0) > 0);
-    })();
-    return () => { cancelled = true; };
-  }, [activeRole, profile?.user_id]);
 
   // Preload user avatar for instant rendering
   useEffect(() => {
@@ -194,20 +182,6 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
       img.src = profile.avatar_url;
     }
   }, [profile?.avatar_url]);
-
-  const studentNav: NavItem[] = [
-    { key: "dashboard", label: t("nav.dashboard"), href: "/student", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
-    { key: "catalog", label: t("nav.courseCatalog"), href: "/catalog", icon: Compass, tourId: "nav-catalog" },
-    // 「내 강의」 메뉴는 삭제(2026-12-08 검수 A3). 마이그로스 검수 계정의 「내 학습」만 유지합니다.
-    ...(growth.navigationAllowed ? [{ key: "myCourses", label: growthText("내 학습"), href: "/dashboard/courses", icon: BookOpen, tourId: "nav-courses" } as NavItem] : []),
-    ...growthItems,
-    ...(hasAssignedTracks ? [{ key: "myTracks", label: t("nav.myTracks", "내 학습 트랙"), href: "/student/tracks", icon: Layers } as NavItem] : []),
-    { key: "assignments", label: t("nav.assignments"), href: "/dashboard/assignments", icon: ClipboardList, tourId: "nav-assignments" },
-    { key: "announcements", label: t("nav.announcements", "공지사항"), href: "/student/announcements", icon: Megaphone, showNew: hasNewAnnouncement },
-    { key: "board", label: t("nav.board", "게시판"), href: "/student/board", icon: FileText, showNew: hasNewBoardPost },
-    { key: "appInstall", label: t("nav.appInstall", "앱 설치"), href: "/student/app-install", icon: Smartphone },
-    { key: "myPage", label: t("nav.myPage"), href: "/mypage", icon: UserCircle, protected: true },
-  ];
 
   const teacherNav: NavItem[] = [
     { key: "dashboard", label: t("nav.dashboard"), href: "/teacher", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
@@ -220,121 +194,47 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
     { key: "attendanceManagement", label: t("nav.attendanceManagement"), href: "/teacher/attendance", icon: CalendarCheck },
     // 사용자 매뉴얼은 관리자 전용
   ];
-  const adminGroups: NavGroup[] = [
-    {
-      label: "인사이트",
-      items: [
-        // 「통계 현황」·「글로벌 대시보드」는 이러닝 대시보드 하나로 통합(2026-12-08 검수 A4)
-        { key: "dashboard", label: t("admin.elearningDashboard", "이러닝 대시보드"), href: "/admin", icon: LayoutDashboard, tourId: "nav-dashboard", protected: true },
-      ],
-    },
-    {
-      label: "회원·조직",
-      items: [
-        { key: "userManagement", label: t("nav.userManagement"), href: "/admin/users", icon: Users, tourId: "nav-user-mgmt" },
-        { key: "branchManagement", label: t("nav.branchManagement", "조직 관리"), href: "/admin/branches", icon: Building2, tourId: "nav-branch-mgmt" },
-      ],
-    },
-    {
-      label: "콘텐츠",
-      items: [
-        { key: "courseManagement", label: "온라인 강의/평가 관리", href: "/admin/courses", icon: BookOpen, tourId: "nav-course-mgmt" },
-        { key: "trackManagement", label: t("nav.trackManagement", "학습 트랙 관리"), href: "/admin/tracks", icon: Layers },
-        { key: "videoManagement", label: t("nav.videoManagement", "동영상 관리"), href: "/admin/videos", icon: Video },
-        { key: "videoHealthCheck", label: t("nav.videoHealthCheck", "영상 자동 점검"), href: "/admin/video-health", icon: Activity },
-        { key: "videoMobileCheck", label: t("nav.videoMobileCheck", "모바일 영상 점검"), href: "/admin/video-mobile-check", icon: Smartphone },
-        { key: "i18nManagement", label: t("nav.i18nManagement", "다국어 관리"), href: "/admin/i18n", icon: Languages },
-      ],
-    },
-    {
-      label: "학습 운영",
-      items: [
-        { key: "enrollmentManagement", label: t("nav.enrollmentManagement"), href: "/admin/enrollments", icon: ClipboardCheck, tourId: "nav-enrollment-mgmt" },
-        { key: "learningManagement", label: t("nav.learningManagement"), href: "/admin/learning", icon: GraduationCap },
-        { key: "attendanceManagement", label: t("nav.attendanceManagement"), href: "/admin/attendance", icon: CalendarCheck },
-        { key: "completionManagement", label: t("nav.completionManagement"), href: "/admin/completion", icon: Trophy, tourId: "nav-completion-mgmt" },
-        { key: "surveyManagement", label: t("nav.surveyManagement", "설문 관리"), href: "/admin/surveys", icon: ClipboardList },
-        { key: "migrationRecords", label: t("nav.migrationRecords", "이관 학습 이력"), href: "/admin/migration-records", icon: Database },
-      ],
-    },
-    // 마이그로스 교육·코칭 운영 메뉴가 들어가는 묶음. 항목이 없으면 화면에 나타나지 않는다.
-    { label: "교육·코칭 운영", items: [] },
-    {
-      label: "커뮤니케이션",
-      items: [
-        { key: "notificationManagement", label: t("nav.notificationManagement", "알림 관리"), href: "/admin/notifications", icon: Bell },
-        { key: "announcementManagement", label: t("nav.announcementManagement", "공지사항 관리"), href: "/admin/announcements", icon: Megaphone },
-        { key: "boardManagement", label: t("nav.boardManagement", "게시판 관리"), href: "/admin/board", icon: FileText },
-      ],
-    },
-    {
-      label: "시스템",
-      items: [
-        { key: "settings", label: t("nav.settings"), href: "/admin/settings", icon: Settings, tourId: "nav-settings", protected: true },
-        { key: "platformUpdates", label: t("nav.platformUpdates", "플랫폼 업데이트 푸시"), href: "/admin/platform-updates", icon: Megaphone },
-        { key: "kpiIntegration", label: t("nav.kpiIntegration", "외부 KPI 연동"), href: "/admin/kpi", icon: Activity },
-        { key: "pwaSettings", label: t("nav.pwaSettings", "PWA 앱 설정"), href: "/admin/pwa-settings", icon: Smartphone },
-        { key: "systemInfo", label: t("nav.systemInfo", "시스템 정보"), href: "/admin/system-info", icon: Info },
-        { key: "platformHealth", label: t("nav.platformHealth", "플랫폼 자가진단"), href: "/admin/platform-health", icon: Activity },
-        { key: "userManual", label: t("nav.userManual", "사용자 매뉴얼"), href: "/manual", icon: BookMarked },
-      ],
-    },
-  ];
-
   // Apply visibility rules from system settings
   const filterItems = (items: NavItem[], menuRole: string = activeRole) =>
     items.filter((it) => it.protected || isMenuVisible(menuRole as "student" | "teacher" | "admin", it.key));
 
-  const trainerNav: NavItem[] = [
-    { key: 'growthStats', label: growthText("코칭 통계"), href: '/trainer/my-growth/stats', icon: TrendingUp, protected: true },
-    { key: 'growthTraining', label: '집합 교육', href: '/trainer/my-growth/workspace/training', icon: GraduationCap, protected: true },
-    { key: 'growthVisitCoaching', label: k('트레이너 코칭 기록'), href: '/trainer/my-growth/workspace/coaching', icon: ClipboardCheck, protected: true },
-    { key: 'growthTeam', label: '직원 성장 현황', href: '/trainer/my-growth/workspace/team', icon: Users, protected: true },
-    { key: 'growthStaffStatus', label: k('직원별 성장 현황'), href: '/trainer/my-growth/staff-growth', icon: Users, protected: true },
-    { key: 'growthAppointments', label: '지점 담당자 지정', href: '/trainer/my-growth/workspace/assignments', icon: Building2, protected: true },
-    { key: 'growthCourses', label: '강의 관리', href: '/trainer/my-growth/courses', icon: BookOpen, protected: true },
-    { key: 'growthMaterials', label: '교육자료 관리', href: '/trainer/my-growth/materials', icon: FileText, protected: true },
-    { key: 'growthSurveys', label: k('교육 피드백(설문)'), href: '/trainer/my-growth/surveys', icon: ClipboardList, protected: true },
-    { key: 'growthReport', label: '교육·코칭 시간 보고서', href: '/trainer/my-growth/reports', icon: BarChart3, protected: true },
-    { key: 'growthStatus', label: '개발 현황 요약', href: '/trainer/my-growth/status', icon: ListChecks, protected: true },
-    { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: '/trainer/my-growth/review-access', icon: ShieldCheck, protected: true },
-  ];
-  const flatNav = filterItems(trainerView ? trainerNav : activeRole === "teacher" ? teacherNav : studentNav);
   const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
   const showGrowthAdminItems = isGrowthAdmin || trainerAdminShell;
-  // 트레이너 주소에서 들어왔으면 그 주소 안에서 이동해 현재 메뉴 표시가 유지된다.
-  const growthRoot = trainerAdminShell ? '/trainer/my-growth' : '/admin/my-growth';
-  const place = (group: string, item: NavItem): GrowthPlacement<NavItem> => ({ group, item: { ...item, protected: true } });
-  // 마이그로스 메뉴는 별도 묶음이 아니라 기존 관리자 묶음 안에 들어간다.
-  const growthAdminItems: GrowthPlacement<NavItem>[] = [
-    place("회원·조직", { key: 'growthAppointments', label: growthText("지점 담당자 지정"), href: `${growthRoot}/workspace/assignments`, icon: Building2 }),
-    // 기존 「강의/평가 관리」(온라인)와 헷갈리지 않도록 오프라인 과정임을 이름에 밝힌다.
-    place("콘텐츠", { key: 'growthCourses', label: OFFLINE_COURSE_MENU_LABEL, href: `${growthRoot}/courses`, icon: BookOpen }),
-    place("콘텐츠", { key: 'growthMaterials', label: growthText("교육자료 관리"), href: `${growthRoot}/materials`, icon: FileText }),
-    // 2026-12-08 검수 T5: 집합 교육용 설문. 기존 온라인 강의 「설문 관리」와는 별개 메뉴입니다.
-    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthSurveys', label: k('교육 피드백(설문)'), href: `${growthRoot}/surveys`, icon: ClipboardList })] : []),
-    // 코칭 통계는 묶음 맨 위, 집합 교육 위에 둔다.
-    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStats', label: growthText("코칭 통계"), href: `${growthRoot}/stats`, icon: TrendingUp })] : []),
-    ...(canOpenGrowthWork(caps, 'can_educate') ? [
-      place("교육·코칭 운영", { key: 'growthTraining', label: growthText("집합 교육"), href: `${growthRoot}/workspace/training`, icon: GraduationCap }),
-      place("교육·코칭 운영", { key: 'growthVisitCoaching', label: '트레이너 코칭 관리·등록', href: `${growthRoot}/workspace/coaching`, icon: ClipboardCheck }),
-    ] : []),
-    ...(caps?.administrator ? [
-      place("교육·코칭 운영", { key: 'growthCoachingAdmin', label: '스토어매니저 코칭 관리', href: `${growthRoot}/workspace/manager-coaching`, icon: ClipboardCheck }),
-      place("교육·코칭 운영", { key: 'growthPlanAdmin', label: '직원 계획·후속 관리', href: `${growthRoot}/workspace/plans`, icon: ClipboardList }),
-    ] : []),
-    place("교육·코칭 운영", { key: 'growthReport', label: growthText("교육·코칭 시간 보고서"), href: `${growthRoot}/reports`, icon: BarChart3 }),
-    place("교육·코칭 운영", { key: 'growthTeam', label: growthText("직원 성장 현황"), href: `${growthRoot}/workspace/team`, icon: Users }),
-    // 2026-12-08 검수 T3: 검색 → 매장 → 직원 → 개인 현황. TODO(고객 확인 대기): 트레이너 메뉴 재구성 때 「My Growth」 묶음으로 옮깁니다.
-    ...(caps?.can_appoint ? [place("교육·코칭 운영", { key: 'growthStaffStatus', label: k('직원별 성장 현황'), href: `${growthRoot}/staff-growth`, icon: Users })] : []),
-    place("시스템", { key: 'growthStatus', label: "개발 현황 요약", href: `${growthRoot}/status`, icon: ListChecks }),
-    place("시스템", { key: 'growthReviewAccess', label: '검수 계정 공개 현황', href: `${growthRoot}/review-access`, icon: ShieldCheck }),
-  ];
-  const navGroups: NavGroup[] | null = adminMenu
-    ? buildAdminNavGroups<NavItem, NavGroup>(adminGroups, showGrowthAdminItems ? growthAdminItems : null)
-        .map((g) => ({ ...g, items: filterItems(g.items, "admin") }))
+  // 관리자 화면·트레이너 화면은 같은 구성을 씁니다. 마이그로스 메뉴는 서버가 확인한 권한이 있을 때만 들어갑니다.
+  const consoleView = adminMenu || trainerView;
+  const growthCaps = trainerView || showGrowthAdminItems ? caps : undefined;
+  const navGroups: NavGroup[] | null = consoleView
+    ? buildConsoleMenu({
+        adminAccess: adminMenu,
+        // 트레이너 주소에서 들어왔으면 그 주소 안에서 이동해 현재 메뉴 표시가 유지된다.
+        growthRoot: trainerView ? '/trainer/my-growth' : '/admin/my-growth',
+        canAppoint: !!growthCaps?.can_appoint,
+        canEducate: canOpenGrowthWork(growthCaps, 'can_educate'),
+        administrator: !!growthCaps?.administrator,
+      })
+        .map((g) => ({ label: g.label, items: filterItems(g.items.map(toNavItem), "admin") }))
         .filter((g) => g.items.length > 0)
     : null;
+
+  const employeeMenu = buildEmployeeMenu({
+    reviewer: growth.navigationAllowed,
+    manager: managerView,
+    text: {
+      learningHome: t("nav.learningHome", "학습 홈"),
+      catalog: t("nav.courseCatalog"),
+      myTracks: t("nav.myTracks", "내 학습 트랙"),
+      board: t("nav.board", "게시판"),
+      appInstall: t("nav.appInstall", "앱 설치"),
+      myPage: t("nav.myPage"),
+      storeGroup: k('매장 관리'),
+      staff: growthText("담당 직원"),
+      team: growthText("매장 성장 현황"),
+      plans: growthText("직원 계획·후속 확인"),
+      managerCoaching: k('스토어매니저 코칭 등록'),
+      report: growthText("교육·코칭 시간 보고서"),
+    },
+  });
+
   // Track collapsed groups (admin only)
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const toggleGroup = (label: string) =>
@@ -359,7 +259,7 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
   const renderNavLink = (item: NavItem) => {
     const isActive = location.pathname === item.href.split('?')[0];
     // 마이그로스로 새로 생긴 메뉴 표시 (표시 전용)
-    const isGrowthItem = item.key.startsWith('growth') || item.key === 'coachingPlans';
+    const isGrowthItem = item.key.startsWith('growth') && item.key !== 'growthHome';
     return (
       <Link key={item.href} to={item.href} onClick={() => setSidebarOpen(false)}
         className={`nav-item relative min-w-0 whitespace-nowrap ${isActive ? "nav-item-active" : ""} ${sidebarCollapsed ? "justify-center px-2" : ""}`}
@@ -458,8 +358,36 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
                 </div>
               );
             })
+          ) : activeRole === "teacher" ? (
+            <div className="space-y-1">{filterItems(teacherNav).map((item) => renderNavLink(item))}</div>
           ) : (
-            <div className="space-y-1">{flatNav.map((item) => renderNavLink(item))}</div>
+            <div className="space-y-1">
+              {employeeMenu.map((entry) => {
+                if (entry.kind === "item") {
+                  const [item] = filterItems([toNavItem(entry.item)], "student");
+                  if (!item) return null;
+                  return renderNavLink(item.key === "board" ? { ...item, showNew: hasNewBoardPost } : item);
+                }
+                const children = filterItems(entry.items.map(toNavItem), "student");
+                const closed = !!collapsedGroups[entry.label];
+                return (
+                  <div key={entry.label} className="space-y-1">
+                    {!sidebarCollapsed && (
+                      <button type="button" onClick={() => toggleGroup(entry.label)} aria-expanded={!closed}
+                        className="nav-item w-full min-w-0 justify-between whitespace-nowrap">
+                        <span className="min-w-0 truncate">{entry.label}</span>
+                        <ChevronRight className={`h-3.5 w-3.5 shrink-0 transition-transform ${closed ? "" : "rotate-90"}`} aria-hidden="true" />
+                      </button>
+                    )}
+                    {(sidebarCollapsed || !closed) && (
+                      <div className={sidebarCollapsed ? "space-y-1" : "ml-4 space-y-1 border-l border-sidebar-border pl-2"}>
+                        {children.map((item) => renderNavLink(item))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
         </nav>
 

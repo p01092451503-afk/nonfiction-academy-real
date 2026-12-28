@@ -1,6 +1,8 @@
 import { growthText } from '@/features/mygrowth/localization';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { k } from '../uiText';
+import { managementRoot } from '../roleViews';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
@@ -34,6 +36,7 @@ function Meter({ value, color = 'hsl(var(--primary))' }: { value: number; color?
 
 export default function GrowthStats() { useTranslation();
   const { user } = useUser();
+  const root = managementRoot(useLocation().pathname);
   const today = koreanToday();
   const [params, setParams] = useSearchParams();
   const init = quickPeriod('year', today);
@@ -63,7 +66,7 @@ export default function GrowthStats() { useTranslation();
     { icon: Target, label: growthText("이행완료율"), value: pctText(pct(t.plans_completed, t.plans_written)), sub: `${t.plans_completed} / ${t.plans_written}${growthText("건")}`, meter: pct(t.plans_completed, t.plans_written) },
   ] : [];
   return <div className="min-w-0 space-y-6">
-    <header className="border-b-2 border-border/80 pb-4"><h1 className="flex min-w-0 items-center gap-2 text-xl sm:text-2xl font-semibold"><TrendingUp className="h-6 w-6 shrink-0" />{growthText("코칭 통계")}</h1><p className="text-muted-foreground mt-1">{growthText("교육·코칭·실행 계획 기록을 기간과 지점별로 모아 보여 줍니다.")}</p></header>
+    <header className="border-b-2 border-border/80 pb-4"><h1 className="flex min-w-0 items-center gap-2 text-xl sm:text-2xl font-semibold"><TrendingUp className="h-6 w-6 shrink-0" />{k('대시보드')}</h1><p className="text-muted-foreground mt-1">{growthText("교육·코칭·실행 계획 기록을 기간과 지점별로 모아 보여 줍니다.")}</p><div className="mt-3 flex min-w-0 flex-wrap gap-2"><Button asChild variant="outline" size="sm"><Link to={`${root}/workspace/team`}>{k('직원 성장 현황·후속 확인')}</Link></Button><Button asChild variant="outline" size="sm"><Link to={`${root}/reports`}>{k('교육·코칭 시간 보고서')}</Link></Button></div></header>
     <div className="grid min-w-0 gap-3 sm:grid-cols-3">
       <label className="min-w-0 text-sm">{growthText("시작일")}<Input type="date" value={from} max={to} onChange={e => set({ from: e.target.value })} className="mt-1" /></label>
       <label className="min-w-0 text-sm">{growthText("종료일")}<Input type="date" value={to} min={from} onChange={e => set({ to: e.target.value })} className="mt-1" /></label>

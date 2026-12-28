@@ -38,7 +38,7 @@ const sel = 'flex h-10 w-full rounded-md border border-input bg-background px-3 
 
 type CourseForm = { id: string | null; title: string; type: string; minutes: string; location: string; description: string; active: boolean };
 
-export function OfflineCourses() { const { i18n } = useTranslation();
+export function OfflineCourses() { const catalogPath = useLocation().pathname; const { i18n } = useTranslation();
   // 이 화면은 오프라인 교육만 다루며 온라인 강의 안내·연결은 두지 않는다. 제목은 메뉴 이름과 같게 쓴다.
   const client = useQueryClient();
   const query = useOfflineCourses();
@@ -72,7 +72,7 @@ export function OfflineCourses() { const { i18n } = useTranslation();
     </div>
   </li>;
   return <div className="min-w-0 space-y-6">
-    <Header icon={BookOpen} title={OFFLINE_COURSE_MENU_LABEL} sub={growthText("오프라인 교육 과정 · 장소 · 교육 일정")} action={!form && <Button onClick={() => { setNotice(''); setForm({ id: null, title: '', type: '', minutes: '', location: '', description: '', active: true }); }}><Plus className="h-4 w-4" />{growthText("과정 추가")}</Button>} />
+    <Header icon={BookOpen} title={OFFLINE_COURSE_MENU_LABEL} sub={growthText("오프라인 교육 과정 · 장소 · 교육 일정")} action={<div className="flex min-w-0 flex-wrap gap-2"><Button asChild variant="outline"><Link to={`${managementRoot(catalogPath)}/workspace/training`}>{k('교육 결과 등록·참석 관리')}</Link></Button>{!form && <Button onClick={() => { setNotice(''); setForm({ id: null, title: '', type: '', minutes: '', location: '', description: '', active: true }); }}><Plus className="h-4 w-4" />{growthText("과정 추가")}</Button>}</div>} />
     {notice && <Alert><AlertDescription role="status">{notice}</AlertDescription></Alert>}
     {form && <form className="grid min-w-0 gap-4 border-b-2 border-border/80 pb-6" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">

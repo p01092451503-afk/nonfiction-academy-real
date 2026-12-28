@@ -1,48 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { buildAdminNavGroups, GROWTH_FALLBACK_GROUP } from "./adminNavGroups";
+import { buildConsoleMenu, buildEmployeeMenu } from "./adminNavGroups";
 
-const adminGroups = [
-  { label: "인사이트", items: ["대시보드"] },
-  { label: "회원·조직", items: ["회원 관리"] },
-  { label: "콘텐츠", items: ["강의/평가 관리"] },
-  { label: "학습 운영", items: ["수강 관리"] },
-  { label: "커뮤니케이션", items: ["알림 관리"] },
-  { label: "시스템", items: ["설정"] },
-];
-const growth = [
-  { group: "인사이트", item: "교육·코칭 시간 보고서" },
-  { group: "학습 운영", item: "집합 교육" },
-  { group: "학습 운영", item: "트레이너 코칭 기록" },
-];
-const labels = adminGroups.map((g) => g.label);
+const trainer = { adminAccess: true, growthRoot: "/admin/my-growth", canAppoint: true, canEducate: true, administrator: true };
+const text = { learningHome: "학습 홈", catalog: "강의 탐색", myTracks: "내 학습 트랙", board: "게시판", appInstall: "앱 설치", myPage: "마이페이지", storeGroup: "매장 관리", staff: "담당 직원", team: "매장 성장 현황", plans: "직원 계획·후속 확인", managerCoaching: "스토어매니저 코칭 등록", report: "교육·코칭 시간 보고서" };
+const labels = (entries: ReturnType<typeof buildEmployeeMenu>) => entries.map((e) => (e.kind === "group" ? e.label : e.item.label));
 
-describe("buildAdminNavGroups", () => {
-  it("마이그로스 메뉴는 별도 묶음 없이 기존 관리자 묶음 안에 들어간다", () => {
-    const result = buildAdminNavGroups(adminGroups, growth);
-    expect(result.map((g) => g.label)).toEqual(labels);
-    expect(result[0].items).toEqual(["대시보드", "교육·코칭 시간 보고서"]);
-    expect(result[3].items).toEqual(["수강 관리", "집합 교육", "트레이너 코칭 기록"]);
+describe("직원 메뉴", () => {
+  it("My Growth·NONFICTION Academy·게시판·앱 설치·마이페이지 다섯 개만 보입니다", () => {
+    const menu = buildEmployeeMenu({ reviewer: true, manager: false, text });
+    expect(labels(menu)).toEqual(["My Growth", "NONFICTION Academy", "게시판", "앱 설치", "마이페이지"]);
+    const academy = menu.find((e) => e.kind === "group");
+    expect(academy?.kind === "group" && academy.items.map((i) => i.label)).toEqual(["학습 홈", "강의 탐색", "내 학습 트랙"]);
   });
 
-  it("기존 관리자 메뉴는 하나도 빠지지 않고 순서도 유지된다", () => {
-    const result = buildAdminNavGroups(adminGroups, growth);
-    adminGroups.forEach((g, i) => expect(result[i].items.slice(0, g.items.length)).toEqual(g.items));
+  it("검수 명단 밖 직원에게는 My Growth 가 없습니다", () => {
+    expect(labels(buildEmployeeMenu({ reviewer: false, manager: true, text }))).toEqual(["NONFICTION Academy", "게시판", "앱 설치", "마이페이지"]);
   });
 
-  it("마이그로스 권한이 없으면 기존 관리자 메뉴만 표시된다", () => {
-    expect(buildAdminNavGroups(adminGroups, null)).toEqual(adminGroups);
-    expect(buildAdminNavGroups(adminGroups, [])).toEqual(adminGroups);
+  it("스토어매니저는 직원 메뉴에 매장 관리 묶음이 더해집니다", () => {
+    const menu = buildEmployeeMenu({ reviewer: true, manager: true, text });
+    expect(labels(menu)).toEqual(["My Growth", "NONFICTION Academy", "게시판", "앱 설치", "마이페이지", "매장 관리"]);
+  });
+});
+
+describe("트레이너 메뉴", () => {
+  it("검수본 27쪽의 묶음·순서·이름 그대로입니다", () => {
+    const menu = buildConsoleMenu(trainer);
+    expect(menu.map((g) => g.label)).toEqual(["My Growth", "NONFICTION Academy", "집합 교육", "코칭", "회원 조직"]);
+    expect(menu[0].items.map((i) => i.label)).toEqual(["대시보드", "직원별 성장 현황"]);
+    expect(menu[1].items.map((i) => i.label)).toEqual(["이러닝 대시보드", "온라인 강의 관리", "학습 관리", "학습 트랙 관리", "수강승인", "동영상 관리", "다국어 관리", "이관 학습 이력"]);
+    expect(menu[2].items.map((i) => i.label)).toEqual(["과정 관리", "교육 피드백", "교육 자료 관리"]);
+    expect(menu[3].items.map((i) => i.label)).toEqual(["트레이너 코칭 관리&등록", "스토어 매니저 코칭 관리"]);
+    expect(menu[4].items.slice(0, 4).map((i) => i.label)).toEqual(["직원관리", "지점 관리", "지점 담당자 지정", "알림 관리"]);
   });
 
-  it("들어갈 묶음이 없는 마이그로스 메뉴는 사라지지 않고 맨 아래 묶음에 모인다", () => {
-    const result = buildAdminNavGroups(adminGroups, [{ group: "없는 묶음", item: "개발 현황 요약" }]);
-    expect(result.map((g) => g.label)).toEqual([...labels, GROWTH_FALLBACK_GROUP]);
-    expect(result[6].items).toEqual(["개발 현황 요약"]);
+  it("구성에 없는 기존 메뉴는 보이지 않습니다", () => {
+    const hrefs = buildConsoleMenu(trainer).flatMap((g) => g.items.map((i) => i.href));
+    for (const hidden of ["/admin/attendance", "/admin/completion", "/admin/surveys", "/admin/video-health", "/admin/video-mobile-check", "/admin/my-growth/reports", "/admin/my-growth/workspace/team", "/admin/my-growth/workspace/plans"]) {
+      expect(hrefs).not.toContain(hidden);
+    }
   });
 
-  it("원본 배열을 바꾸지 않는다", () => {
-    buildAdminNavGroups(adminGroups, growth);
-    expect(adminGroups[0].items).toEqual(["대시보드"]);
-    expect(adminGroups).toHaveLength(6);
+  it("검수 명단 밖 관리자에게는 마이그로스 메뉴가 하나도 없습니다", () => {
+    const menu = buildConsoleMenu({ ...trainer, canAppoint: false, canEducate: false, administrator: false });
+    expect(menu.map((g) => g.label)).toEqual(["NONFICTION Academy", "회원 조직"]);
+    expect(menu.flatMap((g) => g.items).some((i) => i.key.startsWith("growth"))).toBe(false);
+  });
+
+  it("관리자 권한 없는 트레이너에게는 아카데미 관리 메뉴가 없습니다", () => {
+    const menu = buildConsoleMenu({ ...trainer, adminAccess: false, administrator: false, growthRoot: "/trainer/my-growth" });
+    expect(menu.flatMap((g) => g.items).every((i) => i.href.startsWith("/trainer/my-growth/"))).toBe(true);
   });
 });
