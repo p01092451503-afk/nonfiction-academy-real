@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildConsoleMenu, buildEmployeeMenu } from "./adminNavGroups";
+import { buildAdminMenu, buildConsoleMenu, buildEmployeeMenu } from "./adminNavGroups";
 
 const trainer = { adminAccess: true, growthRoot: "/admin/my-growth", canAppoint: true, canEducate: true, administrator: true };
 const text = { learningHome: "학습 홈", catalog: "강의 탐색", myTracks: "내 학습 트랙", board: "게시판", appInstall: "앱 설치", myPage: "마이페이지", storeGroup: "매장 관리", staff: "담당 직원", team: "매장 성장 현황", plans: "직원 계획·후속 확인", managerCoaching: "스토어매니저 코칭 등록", report: "교육·코칭 시간 보고서", leaderGroup: "러닝리더", leaderFollowup: "Learning Leader 팔로업" };
@@ -31,6 +31,41 @@ describe("직원 메뉴", () => {
 
   it("검수 명단 밖 러닝리더에게는 러닝리더 메뉴가 없습니다", () => {
     expect(labels(buildEmployeeMenu({ reviewer: false, manager: false, leader: true, text }))).toEqual(["NONFICTION Academy", "게시판", "앱 설치", "마이페이지"]);
+  });
+});
+
+describe("기존 관리자 분류", () => {
+  it("검수 명단 밖 관리자는 기존 여섯 분류를 봅니다", () => {
+    const menu = buildAdminMenu({ ...trainer, canAppoint: false, canEducate: false, administrator: false });
+    expect(menu.map((group) => group.label)).toEqual(["인사이트", "회원·조직", "콘텐츠", "학습 운영", "커뮤니케이션", "시스템"]);
+    expect(menu.map((group) => group.items.map((item) => item.key))).toEqual([
+      ["dashboard"], ["userManagement", "branchManagement"],
+      ["courseManagement", "trackManagement", "videoManagement", "i18nManagement"],
+      ["enrollmentManagement", "learningManagement", "migrationRecords"],
+      ["notificationManagement", "announcementManagement", "boardManagement"],
+      ["settings", "platformUpdates", "kpiIntegration", "pwaSettings", "systemInfo", "platformHealth", "userManual"],
+    ]);
+  });
+
+  it("분류 복원은 항목·주소·권한 조건을 바꾸거나 중복시키지 않습니다", () => {
+    for (const adminAccess of [true, false]) {
+      for (const canAppoint of [true, false]) {
+        for (const canEducate of [true, false]) {
+          for (const administrator of [true, false]) {
+            const input = { ...trainer, adminAccess, canAppoint, canEducate, administrator };
+            const sorted = (menu: ReturnType<typeof buildConsoleMenu>) => menu.flatMap((group) => group.items).sort((a, b) => a.key.localeCompare(b.key));
+            expect(sorted(buildAdminMenu(input))).toEqual(sorted(buildConsoleMenu(input)));
+          }
+        }
+      }
+    }
+  });
+
+  it("검수 관리자의 마이그로스 메뉴는 기존 분류 안에 배치합니다", () => {
+    const menu = buildAdminMenu(trainer);
+    expect(menu.map((group) => group.label)).toEqual(["인사이트", "회원·조직", "콘텐츠", "학습 운영", "교육·코칭 운영", "커뮤니케이션", "시스템"]);
+    expect(menu.find((group) => group.label === "회원·조직")?.items.map((item) => item.key)).toContain("growthAppointments");
+    expect(menu.find((group) => group.label === "교육·코칭 운영")?.items.map((item) => item.key)).toContain("growthLeaderAdmin");
   });
 });
 

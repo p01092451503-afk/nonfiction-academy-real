@@ -25,7 +25,7 @@ import GuidedTourButton from "@/components/GuidedTourButton";
 import nonfictionLogo from "@/assets/nonfiction-logo.png";
 import { useMyGrowthAccess } from '@/features/mygrowth/useMyGrowthAccess';
 import { usesAdminShell } from '@/features/mygrowth/access';
-import { buildConsoleMenu, buildEmployeeMenu, type MenuItemSpec } from './adminNavGroups';
+import { buildAdminMenu, buildConsoleMenu, buildEmployeeMenu, type MenuItemSpec } from './adminNavGroups';
 import { useCapabilities } from '@/features/mygrowth/screens/data';
 import { canOpenGrowthWork } from '@/features/mygrowth/rolePolicy';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -201,11 +201,11 @@ const DashboardLayout = ({ children, role, contentClassName }: DashboardLayoutPr
 
   const isGrowthAdmin = activeRole === "admin" && !!caps?.can_appoint;
   const showGrowthAdminItems = isGrowthAdmin || trainerAdminShell;
-  // 관리자 화면·트레이너 화면은 같은 구성을 씁니다. 마이그로스 메뉴는 서버가 확인한 권한이 있을 때만 들어갑니다.
+  // 관리자 주소는 기존 분류, 트레이너 주소는 검수본 구성을 씁니다. 권한 조건은 그대로 유지합니다.
   const consoleView = adminMenu || trainerView;
   const growthCaps = trainerView || showGrowthAdminItems ? caps : undefined;
   const navGroups: NavGroup[] | null = consoleView
-    ? buildConsoleMenu({
+    ? (adminMenu && !trainerView ? buildAdminMenu : buildConsoleMenu)({
         adminAccess: adminMenu,
         // 트레이너 주소에서 들어왔으면 그 주소 안에서 이동해 현재 메뉴 표시가 유지된다.
         growthRoot: trainerView ? '/trainer/my-growth' : '/admin/my-growth',

@@ -99,6 +99,24 @@ export function buildConsoleMenu({ adminAccess, growthRoot, canAppoint, canEduca
   return groups.filter((group) => group.items.length > 0);
 }
 
+/** 기존 관리자 분류를 복원합니다. 항목·주소·권한 조건은 트레이너 구성과 동일하게 유지합니다. */
+export function buildAdminMenu(input: ConsoleMenuInput): MenuGroupSpec[] {
+  const items = buildConsoleMenu(input).flatMap((group) => group.items);
+  const groups: { label: string; keys: string[] }[] = [
+    { label: "인사이트", keys: ["dashboard"] },
+    { label: "회원·조직", keys: ["userManagement", "branchManagement", "growthAppointments"] },
+    { label: "콘텐츠", keys: ["courseManagement", "trackManagement", "videoManagement", "i18nManagement", "growthCourses", "growthMaterials"] },
+    { label: "학습 운영", keys: ["enrollmentManagement", "learningManagement", "migrationRecords"] },
+    { label: "교육·코칭 운영", keys: ["growthSurveys", "growthStats", "growthVisitCoaching", "growthCoachingAdmin", "growthLeaderAdmin", "growthStaffStatus"] },
+    { label: "커뮤니케이션", keys: ["notificationManagement", "announcementManagement", "boardManagement"] },
+    { label: "시스템", keys: ["settings", "platformUpdates", "kpiIntegration", "pwaSettings", "systemInfo", "platformHealth", "userManual", "growthStatus", "growthReviewAccess"] },
+  ];
+  return groups.map(({ label, keys }) => ({
+    label,
+    items: keys.flatMap((key) => items.filter((item) => item.key === key)),
+  })).filter((group) => group.items.length > 0);
+}
+
 export const ACADEMY_GROUP_LABEL = "NONFICTION Academy";
 
 export type EmployeeMenuEntry =
